@@ -33,6 +33,7 @@ Skip: Gottman 69% and love languages (already made). Strip utm_source=chatgpt.co
 Every post gets a cover image (videoThumbnailUrl; TikTok uses it only on Business accounts).
 
 ## Done
+- 2026-11-30 (scripts sent): which one is worse (30.1, 18:30), arguments no couple has won (30.2, 21:30)
 - 2026-11-29 (scripts sent): would you rather (29.1, 18:30), "you're the chaotic one if" (29.2, 21:30)
 - 2026-11-28 (scripts sent): red flag / green flag (28.1, 18:30), rate your partner 1-10 (28.2, 21:30)
 - 2026-11-27 (scripts sent): 3-minute phones-down game (18:30), this-or-that couples edition (21:30)
