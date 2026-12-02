@@ -17,6 +17,7 @@ import { getProfile } from "@/lib/gameData";
 import { foldText } from "@/lib/hintFilter";
 import { recordScore } from "@/lib/scoreStats";
 import { getStreakData } from "@/lib/retention";
+import { getRemainingFreeGames, isPeakPaywallMoment, isPremiumUser, premiumOffered } from "@/lib/premium";
 import { toast } from "sonner";
 
 interface Props {
@@ -28,9 +29,11 @@ interface Props {
   onReport?: () => void;
   /** Daily challenge: open today's leaderboard. */
   onLeaderboard?: () => void;
+  /** Last free game finished: open the Premium offer (source limit_peak). */
+  onPeakOffer?: () => void;
 }
 
-export default function ResultScreen({ result, onPlayAgain, onHome, onReport, onLeaderboard, partnerName }: Props) {
+export default function ResultScreen({ result, onPlayAgain, onHome, onReport, onLeaderboard, onPeakOffer, partnerName }: Props) {
   const { t } = useLocale();
   const score = useRef(Number.isFinite(result.aiScore) ? Math.max(1, Math.min(100, Math.round(result.aiScore!))) : 3).current;
   const comment = useRef(result.aiComment || getRoast(score, result.word)).current;
@@ -65,6 +68,8 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
     return () => window.clearTimeout(timer);
   }, [correct, score]);
 
+  // The last free game of the day (rounds in a Premium player's room are free and never count).
+  const peak = useRef(!!onPeakOffer && !result.premiumRoom && isPeakPaywallMoment(getRemainingFreeGames(), isPremiumUser(), premiumOffered())).current;
   const [videoProgress, setVideoProgress] = useState<number | null>(null);
 
   // "Yusuf 💞 Elif" (or "Yusuf 🤖 Yapay Zekâ" against the AI)
@@ -253,12 +258,21 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
 
       <footer className="relative z-10 px-5 pb-7 pt-3 bg-[#07060A]">
         <div className="mx-auto w-full max-w-[380px] flex flex-col gap-2">
+          {peak && <p className="text-center text-xs text-[#FBBF24]">{t("result.lastFreeNote")}</p>}
           <button
-            onClick={() => { playTap(); onPlayAgain(); }}
+            onClick={() => { playTap(); if (peak) onPeakOffer?.(); else onPlayAgain(); }}
             className="cc-press w-full h-14 rounded-2xl bg-[#FF1A6C] text-white font-bold text-base"
           >
-            {t("result.playAgain")}
+            {peak ? t("result.oneMore") : t("result.playAgain")}
           </button>
+          {peak && (
+            <button
+              onClick={() => { playTap(); onHome(); }}
+              className="cc-press w-full h-12 rounded-2xl bg-[#17141D] text-[#F7F3FF] text-sm font-semibold"
+            >
+              {t("result.tomorrow")}
+            </button>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => void handleVideo()}
@@ -278,9 +292,11 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
             </button>
           </div>
           <div className="flex justify-center gap-6">
-            <button onClick={() => { playTap(); onHome(); }} className="text-[#8C8798] text-sm font-medium py-2">
-              {t("common.home")}
-            </button>
+            {!peak && (
+              <button onClick={() => { playTap(); onHome(); }} className="text-[#8C8798] text-sm font-medium min-h-11 px-2">
+                {t("common.home")}
+              </button>
+            )}
             {onReport && (
               <button onClick={() => { playTap(); onReport(); }} className="text-red-300/70 text-sm font-medium py-2">
                 {t("report.link")}

@@ -12,7 +12,6 @@ import { playError, playTap } from "@/lib/sounds";
 import {
   FREE_DAILY_LIMIT,
   PREMIUM_EVENT,
-  PREMIUM_TOKEN_MULTIPLIER,
   TERMS_URL,
   WEEKLY_BONUS_TOKENS,
   buyPremium,
@@ -27,7 +26,7 @@ import {
 } from "@/lib/premium";
 
 interface Props {
-  reason: "limit" | "upgrade";
+  reason: "limit" | "limit_peak" | "upgrade" | "album";
   onBack: () => void;
   onPurchased: () => void;
 }
@@ -36,6 +35,8 @@ interface Props {
 const PERK_ICONS: Record<string, ReactNode> = {
   unlimited: <path d="M7 12c0-2.2 1.6-4 3.6-4 3.6 0 4.2 8 7.8 8 2 0 3.6-1.8 3.6-4s-1.6-4-3.6-4c-3.6 0-4.2 8-7.8 8C8.6 16 7 14.2 7 12z" transform="translate(-3 0)" />,
   partner: <path d="M9 19s-6-3.6-6-8.2C3 8.6 4.6 7 6.6 7 7.8 7 9 7.8 9 9c0-1.2 1.2-2 2.4-2 2 0 3.6 1.6 3.6 3.8M15 21s-4.5-2.7-4.5-6.1c0-1.6 1.2-2.9 2.7-2.9.9 0 1.8.6 1.8 1.5 0-.9.9-1.5 1.8-1.5 1.5 0 2.7 1.3 2.7 2.9 0 3.4-4.5 6.1-4.5 6.1z" />,
+  packs: <path d="M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4" />,
+  album: <><rect x="4" y="5" width="16" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M4 16l5-4 4 3 3-2 4 3" /></>,
   weekly: <><circle cx="12" cy="12" r="8" /><path d="M12 7.5l1.4 2.9 3.2.4-2.4 2.2.6 3.1L12 14.6l-2.8 1.5.6-3.1-2.4-2.2 3.2-.4z" /></>,
   double: <path d="M5 8l5 8M10 8l-5 8M14.5 9.5c0-1.4 1.1-2.5 2.6-2.5s2.6 1 2.6 2.4c0 2.6-5.2 3.9-5.2 6.6h5.4" />,
 };
@@ -158,14 +159,15 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
   const minutes = Math.floor((msLeft % 3_600_000) / 60_000);
   const renewDate = status.expiresAt ? new Date(status.expiresAt).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) : "";
 
+  const limited = reason === "limit" || reason === "limit_peak";
   const title = status.isPremium
     ? t("premium.activeTitle")
-    : reason === "limit"
+    : limited
       ? t("premium.limitTitle").replace("{n}", String(FREE_DAILY_LIMIT))
       : t("premium.title");
   const lead = status.isPremium
     ? (status.willRenew ? t("premium.renews") : t("premium.ends")).replace("{date}", renewDate)
-    : reason === "limit"
+    : limited
       ? t("premium.limitLead").replace("{n}", String(FREE_DAILY_LIMIT))
       : t("premium.lead");
 
@@ -203,17 +205,18 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
         </div>
         <h1 className="mt-3 text-center font-display text-[1.85rem] leading-[1.05] font-bold tracking-[-0.02em] text-balance">{title}</h1>
         <p className="mt-2 text-center text-[#B9B3C7] text-base leading-snug text-balance">{lead}</p>
-        {reason === "limit" && !status.isPremium && (
+        {limited && !status.isPremium && (
           <p className="mt-2 text-center text-sm text-[#FBBF24]">
             {t("premium.refill").replace("{h}", String(hours)).replace("{m}", String(minutes))}
           </p>
         )}
 
         <ul className="mt-7 flex flex-col gap-4">
-          <Perk kind="unlimited" color="#FF1A6C" delay={80} title={t("premium.perk.unlimited")} text={t("premium.perk.unlimitedText").replace("{n}", String(FREE_DAILY_LIMIT))} />
-          <Perk kind="partner" color="#8B5CF6" delay={140} title={t("premium.perk.partner")} text={t("premium.perk.partnerText")} />
-          <Perk kind="weekly" color="#FBBF24" delay={200} title={t("premium.perk.weekly").replace("{n}", String(WEEKLY_BONUS_TOKENS))} text={t("premium.perk.weeklyText")} />
-          <Perk kind="double" color="#F7F3FF" delay={260} title={t("premium.perk.double")} text={t("premium.perk.doubleText")} />
+          <Perk kind="partner" color="#8B5CF6" delay={80} title={t("premium.perk.couple")} text={t("premium.perk.coupleText")} />
+          <Perk kind="unlimited" color="#FF1A6C" delay={130} title={t("premium.perk.unlimited")} text={t("premium.perk.unlimitedText").replace("{n}", String(FREE_DAILY_LIMIT))} />
+          <Perk kind="packs" color="#22C55E" delay={180} title={t("premium.perk.packs")} text={t("premium.perk.packsText")} />
+          <Perk kind="album" color="#F7F3FF" delay={230} title={t("premium.perk.album")} text={t("premium.perk.albumText")} />
+          <Perk kind="weekly" color="#FBBF24" delay={280} title={t("premium.perk.weekly").replace("{n}", String(WEEKLY_BONUS_TOKENS))} text={t("premium.perk.weeklyText")} />
         </ul>
         {selected?.trialDays ? (
           <ol className="mt-7 rounded-[22px] bg-[#121016] border border-white/[0.06] px-4 py-4 flex flex-col gap-3">

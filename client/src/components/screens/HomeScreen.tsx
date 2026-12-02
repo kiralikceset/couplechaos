@@ -26,6 +26,7 @@ interface Props {
   onProfile: () => void;
   onPremium: () => void;
   onAchievements: () => void;
+  onAlbum?: () => void;
   partnerName: string | null;
 }
 
@@ -83,6 +84,7 @@ export default function HomeScreen({
   onProfile,
   onPremium,
   onAchievements,
+  onAlbum,
 }: Props) {
   const { t } = useLocale();
   const [streak, setStreak] = useState(0);
@@ -181,9 +183,9 @@ export default function HomeScreen({
         </h1>
         <p className="mt-1.5 text-[#8C8798] text-base">{t("home.whatToDraw")}</p>
         {selling && !premium && freeLeft <= 2 && (
-          <button onClick={tap(onPremium)} className="mt-3 inline-flex items-center gap-2 h-9 pl-3 pr-3.5 rounded-full bg-[#17141D] text-sm">
+          <button onClick={tap(onPremium)} className="mt-3 inline-flex items-center gap-2 min-h-11 py-1 pl-3 pr-3.5 rounded-full bg-[#17141D] text-sm">
             <span className="text-[#FBBF24] font-semibold">
-              {freeLeft > 0 ? t("home.freeLeft").replace("{n}", String(freeLeft)) : t("home.freeUsed")}
+              {freeLeft === 1 ? t("home.lastFree") : freeLeft > 0 ? t("home.freeLeft").replace("{n}", String(freeLeft)) : t("home.freeUsed")}
             </span>
             <span className="text-[#F7F3FF] font-semibold">{t("home.goUnlimited")}</span>
           </button>
@@ -274,6 +276,16 @@ export default function HomeScreen({
             </button>
           </div>
         </div>
+
+        {onAlbum && (
+          <button
+            onClick={tap(onAlbum)}
+            className="cc-press mt-3 w-full min-h-12 px-4 rounded-2xl bg-[#17141D] text-sm font-semibold inline-flex items-center justify-between"
+          >
+            <span>📸 {t("home.album")}</span>
+            <span className="text-[#8C8798]" aria-hidden>›</span>
+          </button>
+        )}
       </main>
     </div>
   );

@@ -102,6 +102,7 @@ export default function InviteScreen({ code, onCancel }: Props) {
               {t("invite.title").replace("{name}", info.hostName || t("invite.someone"))}
             </h1>
             <p className="mt-2 text-[#B9B3C7] text-base">{t("invite.lead").replace("{mode}", mode)}</p>
+            {isPremiumUser() && <p className="mt-2 text-[#FBBF24] text-sm font-semibold">{t("invite.partnerFree")}</p>}
 
             <label className="mt-8 block text-sm font-semibold text-[#B9B3C7]" htmlFor="invite-name">{t("invite.yourName")}</label>
             <input

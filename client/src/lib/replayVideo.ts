@@ -331,3 +331,135 @@ export async function makeResultCard(input: Omit<ReplayInput, "onProgress">): Pr
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("card_failed"))), "image/png");
   });
 }
+
+const SLIDE_MS = 4000;
+const SLIDE_SPEED = 2.2; // a slide plays the replay timeline faster so the verdict is shown in 4 s
+
+/** One video from several scenes, one after another (e.g. "our worst drawings"). */
+export async function makeSlideshowVideo(
+  inputs: Omit<ReplayInput, "onProgress">[],
+  onProgress?: (progress: number) => void,
+): Promise<{ blob: Blob; extension: "mp4" | "webm" }> {
+  const mimeType = MIME_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
+  if (!mimeType || !inputs.length) throw new Error("no_video_support");
+  const scenes: Awaited<ReturnType<typeof buildScene>>[] = [];
+  for (const input of inputs) scenes.push(await buildScene({ ...input }));
+  const master = document.createElement("canvas");
+  master.width = W;
+  master.height = H;
+  const ctx = master.getContext("2d")!;
+  const total = SLIDE_MS * scenes.length;
+  const draw = (elapsed: number) => {
+    const index = Math.min(scenes.length - 1, Math.floor(elapsed / SLIDE_MS));
+    const local = Math.min(SLIDE_MS, elapsed - index * SLIDE_MS);
+    scenes[index].render(Math.min(TOTAL, local * SLIDE_SPEED));
+    ctx.drawImage(scenes[index].canvas, 0, 0, W, H);
+  };
+
+  const stream = master.captureStream(30);
+  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 4_000_000 });
+  const chunks: Blob[] = [];
+  recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+  const stopped = new Promise<void>((resolve) => { recorder.onstop = () => resolve(); });
+  draw(0);
+  recorder.start(250);
+  const started = performance.now();
+  await new Promise<void>((resolve) => {
+    const frameLoop = () => {
+      const elapsed = Math.min(total, performance.now() - started);
+      draw(Math.min(elapsed, total - 1));
+      onProgress?.(elapsed / total);
+      if (elapsed >= total) resolve();
+      else requestAnimationFrame(frameLoop);
+    };
+    requestAnimationFrame(frameLoop);
+  });
+  recorder.stop();
+  await stopped;
+  stream.getTracks().forEach((track) => track.stop());
+  const type = mimeType.split(";")[0];
+  return { blob: new Blob(chunks, { type }), extension: type === "video/mp4" ? "mp4" : "webm" };
+}
+
+export interface RecapCardInput {
+  title: string;
+  lines: string[];
+  bestLabel: string;
+  worstLabel: string;
+  best?: { image: string; caption: string };
+  worst?: { image: string; caption: string };
+  cta: string;
+}
+
+function loadPicture(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = src;
+  });
+}
+
+/** Shareable 1080x1920 recap card (stats plus best and worst drawing). */
+export async function makeRecapCard(input: RecapCardInput): Promise<Blob> {
+  try {
+    await Promise.all([document.fonts.load(`700 64px ${DISPLAY}`), document.fonts.load(`500 30px ${BODY}`)]);
+  } catch { /* system fonts */ }
+  const scale = 1.5;
+  const canvas = document.createElement("canvas");
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+  const ctx = canvas.getContext("2d")!;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.fillStyle = INK;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(247,243,255,0.06)";
+  for (let y = 12; y < H; y += 26) for (let x = 12; x < W; x += 26) ctx.fillRect(x, y, 2, 2);
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = PAPER;
+  ctx.font = `700 40px ${DISPLAY}`;
+  ctx.fillText("Couple Chaos", 60, 96);
+  ctx.font = `700 64px ${DISPLAY}`;
+  let size = 64;
+  while (ctx.measureText(input.title).width > 600 && size > 32) { size -= 4; ctx.font = `700 ${size}px ${DISPLAY}`; }
+  ctx.fillText(input.title, 60, 190);
+  ctx.fillStyle = YELLOW;
+  ctx.font = `600 34px ${BODY}`;
+  input.lines.slice(0, 4).forEach((line, index) => ctx.fillText(line, 60, 270 + index * 52));
+
+  const tiles = [
+    { data: input.best, label: input.bestLabel, color: "#22C55E", x: 60 },
+    { data: input.worst, label: input.worstLabel, color: PINK, x: 370 },
+  ];
+  for (const tile of tiles) {
+    if (!tile.data) continue;
+    const picture = await loadPicture(tile.data.image);
+    ctx.fillStyle = tile.color;
+    roundRect(ctx, tile.x, 560, 290, 420, 30);
+    ctx.fill();
+    ctx.fillStyle = "#0A0A0A";
+    roundRect(ctx, tile.x + 12, 600, 266, 266, 18);
+    ctx.fill();
+    if (picture) {
+      const ratio = picture.width / Math.max(1, picture.height);
+      let pw = 266;
+      let ph = pw / ratio;
+      if (ph > 266) { ph = 266; pw = ph * ratio; }
+      ctx.drawImage(picture, tile.x + 12 + (266 - pw) / 2, 600 + (266 - ph) / 2, pw, ph);
+    }
+    ctx.fillStyle = INK;
+    ctx.font = `700 24px ${BODY}`;
+    ctx.fillText(tile.label, tile.x + 16, 588);
+    ctx.font = `600 26px ${BODY}`;
+    const caption = wrap(ctx, tile.data.caption, 262, 2);
+    caption.forEach((line, index) => ctx.fillText(line, tile.x + 16, 910 + index * 32));
+  }
+  ctx.fillStyle = MUTED;
+  ctx.font = `500 26px ${BODY}`;
+  ctx.textAlign = "center";
+  ctx.fillText(`${input.cta}: Couple Chaos`, W / 2, H - 26);
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("card_failed"))), "image/png");
+  });
+}

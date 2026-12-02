@@ -5,7 +5,8 @@
  * After saving profile for first time, auto-navigates back
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { loadAlbum } from "@/lib/album";
 import { m as motion } from "framer-motion";
 import { getProfile, saveProfile, AVATARS } from "@/lib/gameData";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -16,7 +17,7 @@ import { isPremiumUser, premiumOffered } from "@/lib/premium";
 import { deleteAccountAndData, getAccount, signOut, type Account } from "@/lib/auth";
 import PrivacySheet, { type LegalPage } from "@/components/PrivacySheet";
 import { toast } from "sonner";
-import { Globe, Volume2, VolumeX, UserRound, Trophy, Lock, FileText, MessageCircle, ChevronRight, Gamepad2, Target, Flame } from "lucide-react";
+import { Globe, Volume2, VolumeX, UserRound, Trophy, Lock, FileText, MessageCircle, ChevronRight, Gamepad2, Target, Flame, Images } from "lucide-react";
 
 const APP_VERSION = "1.3.0";
 import { getPlayerStats, getStreakData } from "@/lib/retention";
@@ -29,15 +30,6 @@ interface HistoryItem {
   imageData?: string;
   emoji?: string;
   guessCorrect?: boolean;
-}
-
-function readHistory(): HistoryItem[] {
-  try {
-    const parsed = JSON.parse(localStorage.getItem("cc_game_history") || "[]");
-    return Array.isArray(parsed) ? parsed.slice(0, 12) : [];
-  } catch {
-    return [];
-  }
 }
 
 /** 100 XP for level 2, +50 more per level after that. */
@@ -61,9 +53,10 @@ interface Props {
   onAccountDeleted?: () => void;
   onSignedOut?: () => void;
   onAchievements?: () => void;
+  onAlbum?: () => void;
 }
 
-export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn, onAccountDeleted, onSignedOut, onAchievements }: Props) {
+export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn, onAccountDeleted, onSignedOut, onAchievements, onAlbum }: Props) {
   const { t, locale, setLocale } = useLocale();
   const [profile, setProfile] = useState(getProfile());
   const [editing, setEditing] = useState(!profile.username.trim());
@@ -119,7 +112,12 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
     if (newState) playTap();
   }
 
-  const history = readHistory();
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void loadAlbum(isPremiumUser()).then((items) => { if (alive) setHistory(items.slice(0, 12)); });
+    return () => { alive = false; };
+  }, []);
   const correctGuesses = Number(localStorage.getItem("cc_correct_guesses")) || 0;
   const playerStats = getPlayerStats();
   const level = computeLevel((profile.gamesPlayed ?? 0) * 10 + correctGuesses * 15 + playerStats.perfectGuesses * 20);
@@ -333,6 +331,12 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
               ) : null}
             </div>
 
+            {onAlbum && (
+              <button onClick={() => { playTap(); onAlbum(); }} className="w-full flex items-center justify-between px-4 py-3 min-h-[52px] text-sm text-white/75">
+                <span className="inline-flex items-center gap-2.5"><Images className="size-4 text-white/45" aria-hidden />{t("album.row")}</span>
+                <ChevronRight className="size-4 text-white/30" aria-hidden />
+              </button>
+            )}
             {onAchievements && (
               <button onClick={() => { playTap(); onAchievements(); }} className="w-full flex items-center justify-between px-4 py-3 min-h-[52px] text-sm text-white/75">
                 <span className="inline-flex items-center gap-2.5"><Trophy className="size-4 text-white/45" aria-hidden />{t("profile.achievements")}</span>

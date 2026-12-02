@@ -49,6 +49,7 @@ import {
   setDailyChallenge,
   updateCompatibility,
 } from "@/lib/retention";
+import { addToAlbum } from "@/lib/album";
 import { canPlayFree, claimWeeklyBonus, initPremium, isPremiumUser, recordFreeGame, tokenMultiplier } from "@/lib/premium";
 import { getLocale, t } from "@/lib/i18n";
 import { findWordEmoji, getDailyWord } from "@/lib/wordPool";
@@ -72,6 +73,7 @@ import { refreshFeatures } from "@/lib/features";
 
 // These screens are packaged in the APK but parsed only when needed.
 import HowItWorksScreen from "@/components/screens/HowItWorksScreen";
+const AlbumScreen = lazy(() => import("@/components/screens/AlbumScreen"));
 const PremiumScreen = lazy(() => import("@/components/screens/PremiumScreen"));
 const AchievementsScreen = lazy(
   () => import("@/components/screens/AchievementsScreen")
@@ -98,6 +100,7 @@ export type ScreenState =
   | "profile"
   | "category"
   | "premium"
+  | "album"
   | "achievements"
   | "leaderboard"
   | "invite";
@@ -231,8 +234,8 @@ export default function GameApp({
   useEffect(() => trackScreen(screen), [screen]);
 
   /** Why the Premium screen is open: the free limit was hit, or the player opened it. */
-  const [paywallReason, setPaywallReason] = useState<"limit" | "upgrade">("upgrade");
-  function openPaywall(reason: "limit" | "upgrade") {
+  const [paywallReason, setPaywallReason] = useState<"limit" | "limit_peak" | "upgrade" | "album">("upgrade");
+  function openPaywall(reason: "limit" | "limit_peak" | "upgrade" | "album") {
     setPaywallReason(reason);
     navigate("premium");
   }
@@ -661,44 +664,22 @@ export default function GameApp({
     wordEmoji?: string;
     guessCorrect?: boolean;
   }) {
-    let savedHistory: Array<Record<string, unknown>> = [];
-    try {
-      const parsed = JSON.parse(
-        localStorage.getItem("cc_game_history") || "[]"
-      );
-      if (Array.isArray(parsed)) savedHistory = parsed;
-    } catch {
-      savedHistory = [];
-    }
-    const thumbnail = await createThumbnail(game.imageData);
-    savedHistory.unshift({
-      id: Date.now().toString(),
+    const premium = isPremiumUser();
+    const thumbnail = await createThumbnail(game.imageData, premium ? 240 : 160);
+    const now = Date.now();
+    await addToAlbum({
+      id: now.toString(),
+      ts: now,
       mode: game.mode || "classic",
       partner: partnerName || "Partner",
       word: game.word,
       score: game.aiScore ?? 3,
       emoji: game.wordEmoji || "",
       guessCorrect: game.guessCorrect,
+      category: selectedCategory || undefined,
       date: new Date().toLocaleDateString(),
       imageData: thumbnail,
-    });
-    try {
-      localStorage.setItem(
-        "cc_game_history",
-        JSON.stringify(savedHistory.slice(0, 20))
-      );
-    } catch {
-      try {
-        localStorage.setItem(
-          "cc_game_history",
-          JSON.stringify(
-            savedHistory.slice(0, 5).map(item => ({ ...item, imageData: "" }))
-          )
-        );
-      } catch {
-        // History is optional; a completed round must still reach its result.
-      }
-    }
+    }, premium);
   }
 
   /** Report + block the stranger: ends the game for both, never matched again. */
@@ -847,6 +828,7 @@ export default function GameApp({
             onProfile={() => navigate("profile")}
             onPremium={() => openPaywall("upgrade")}
             onAchievements={() => navigate("achievements")}
+            onAlbum={() => navigate("album")}
             partnerName={partnerName}
           />
         )}
@@ -928,6 +910,7 @@ export default function GameApp({
             partnerName={partnerName}
             onPlayAgain={playAgain}
             onReport={isRandom ? reportPartner : undefined}
+            onPeakOffer={() => openPaywall("limit_peak")}
             onLeaderboard={result.dailyRank ? () => navigate("leaderboard") : undefined}
             onHome={() => {
               leaveGame();
@@ -952,6 +935,7 @@ export default function GameApp({
             }}
             partnerName={partnerName}
             onPremium={() => openPaywall("upgrade")}
+            onAlbum={() => navigate("album")}
             onSignIn={() => navigate("login")}
             onAchievements={() => navigate("achievements")}
             onSignedOut={() => {
@@ -980,6 +964,7 @@ export default function GameApp({
             }}
           />
         )}
+        {screen === "album" && <AlbumScreen onBack={goBack} onPremium={() => openPaywall("album")} />}
         {screen === "achievements" && <AchievementsScreen onBack={goBack} />}
 
       </Suspense>
