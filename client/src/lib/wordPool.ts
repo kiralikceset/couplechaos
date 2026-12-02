@@ -8,7 +8,10 @@
 
 import type { Locale } from "./i18n";
 
-export type WordCategory = "mixed" | "home" | "date" | "travel" | "food" | "pets" | "everyday" | "love" | "special";
+type FreeTheme = "home" | "date" | "travel" | "food" | "pets" | "everyday" | "love" | "special";
+type PremiumTheme = "romance" | "twist" | "screen" | "season";
+/** "custom" = the couple's own words (Premium); they live on the phone and are sent with the room. */
+export type WordCategory = "mixed" | FreeTheme | PremiumTheme | "custom";
 
 export interface WordEntry {
   id: number;
@@ -37,6 +40,11 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: "everyday", emoji: "☕", premium: false, nameKey: "cat.everyday" },
   { id: "love", emoji: "💕", premium: false, nameKey: "cat.love" },
   { id: "special", emoji: "🎉", premium: false, nameKey: "cat.special" },
+  { id: "romance", emoji: "🌹", premium: true, nameKey: "cat.romance" },
+  { id: "twist", emoji: "🙃", premium: true, nameKey: "cat.twist" },
+  { id: "screen", emoji: "🎬", premium: true, nameKey: "cat.screen" },
+  { id: "season", emoji: "⛄", premium: true, nameKey: "cat.season" },
+  { id: "custom", emoji: "💭", premium: true, nameKey: "cat.custom" },
 ];
 
 /** Themes from older versions (saved on phones, sent by old apps) → today's themes. */
@@ -242,7 +250,188 @@ const SPECIAL_SCENES: WordEntry[] = [
   { id: 17019, tr: "Kamp ateşi", en: "Campfire", de: "Lagerfeuer", es: "Fogata", emoji: "🔥" },
 ];
 
-const THEMES: Record<Exclude<WordCategory, "mixed">, WordEntry[]> = {
+// ── Premium packs ──────────────────────────────────────────────────────────
+const ROMANCE_SCENES: WordEntry[] = [
+  { id: 18001, tr: "Yavaş dans", en: "Slow dance", de: "Langsamer Tanz", es: "Baile lento", emoji: "🕺" },
+  { id: 18002, tr: "Sıkı sarılma", en: "Bear hug", de: "Bärenumarmung", es: "Abrazo de oso", emoji: "🤗" },
+  { id: 18003, tr: "El ele tutuşmak", en: "Holding hands", de: "Händchenhalten", es: "Cogidos de la mano", emoji: "🤝" },
+  { id: 18004, tr: "Sürpriz not", en: "Love note", de: "Zettelchen mit Herz", es: "Notita de amor", emoji: "💌" },
+  { id: 18005, tr: "Aşk kilidi", en: "Love lock", de: "Liebesschloss", es: "Candado de amor", emoji: "🔐" },
+  { id: 18006, tr: "Gün batımı yürüyüşü", en: "Sunset walk", de: "Sonnenuntergangsspaziergang", es: "Paseo al atardecer", emoji: "🚶" },
+  { id: 18007, tr: "Mumlu akşam yemeği", en: "Candlelit dinner", de: "Candle-Light-Dinner", es: "Cena con velas", emoji: "🍽️" },
+  { id: 18008, tr: "Ortak şemsiye", en: "Shared umbrella", de: "Gemeinsamer Regenschirm", es: "Paraguas compartido", emoji: "☔" },
+  { id: 18009, tr: "Yıldızları izlemek", en: "Stargazing", de: "Sterne beobachten", es: "Mirar las estrellas", emoji: "🌠" },
+  { id: 18010, tr: "Piknik örtüsü", en: "Picnic blanket", de: "Picknickdecke", es: "Manta de pícnic", emoji: "🧺" },
+  { id: 18011, tr: "Ortak battaniye", en: "Shared blanket", de: "Gemeinsame Decke", es: "Manta compartida", emoji: "🛋️" },
+  { id: 18012, tr: "Sevgililer Günü kartı", en: "Valentine card", de: "Valentinskarte", es: "Tarjeta de San Valentín", emoji: "💝" },
+  { id: 18013, tr: "Evlilik teklifi", en: "Proposal", de: "Heiratsantrag", es: "Propuesta de matrimonio", emoji: "💍" },
+  { id: 18014, tr: "Gece atıştırması", en: "Midnight snack", de: "Mitternachtssnack", es: "Tentempié de medianoche", emoji: "🍪" },
+  { id: 18015, tr: "Yatakta kahvaltı", en: "Breakfast in bed", de: "Frühstück im Bett", es: "Desayuno en la cama", emoji: "🥐" },
+  { id: 18016, tr: "Tandem bisiklet", en: "Tandem bike", de: "Tandem", es: "Bicicleta tándem", emoji: "🚲" },
+  { id: 18017, tr: "Gondol", en: "Gondola", de: "Gondel", es: "Góndola", emoji: "🛶" },
+  { id: 18018, tr: "Kumda kalp", en: "Heart in the sand", de: "Herz im Sand", es: "Corazón en la arena", emoji: "🏖️" },
+  { id: 18019, tr: "Fotoğraf kabini", en: "Photo booth", de: "Fotoautomat", es: "Fotomatón", emoji: "📸" },
+  { id: 18020, tr: "Dilek kuyusu", en: "Wishing well", de: "Wunschbrunnen", es: "Pozo de los deseos", emoji: "⛲" },
+  { id: 18021, tr: "Kuğu çifti", en: "Pair of swans", de: "Schwanenpaar", es: "Pareja de cisnes", emoji: "🦢" },
+  { id: 18022, tr: "Güvercin", en: "Dove", de: "Taube", es: "Paloma", emoji: "🕊️" },
+  { id: 18023, tr: "Gül yaprakları", en: "Rose petals", de: "Rosenblätter", es: "Pétalos de rosa", emoji: "🌸" },
+  { id: 18024, tr: "Çikolata kutusu", en: "Box of chocolates", de: "Pralinenschachtel", es: "Caja de bombones", emoji: "🍫" },
+  { id: 18025, tr: "Çikolatalı çilek", en: "Chocolate strawberry", de: "Schokoerdbeere", es: "Fresa con chocolate", emoji: "🍓" },
+  { id: 18026, tr: "Serenat", en: "Serenade", de: "Ständchen", es: "Serenata", emoji: "🎶" },
+  { id: 18027, tr: "Kalpli kolye", en: "Heart necklace", de: "Herzkette", es: "Collar de corazón", emoji: "📿" },
+  { id: 18028, tr: "Eş kazaklar", en: "Matching sweaters", de: "Partnerlook-Pullover", es: "Jerséis a juego", emoji: "🧥" },
+  { id: 18029, tr: "Balayı adası", en: "Honeymoon island", de: "Flitterwochen-Insel", es: "Isla de luna de miel", emoji: "🏝️" },
+  { id: 18030, tr: "Kalpli pankek", en: "Heart pancakes", de: "Herz-Pfannkuchen", es: "Tortitas de corazón", emoji: "🥞" },
+  { id: 18031, tr: "Günlük", en: "Diary", de: "Tagebuch", es: "Diario", emoji: "📔" },
+  { id: 18032, tr: "Öpücük izi", en: "Kiss mark", de: "Kussmund", es: "Marca de beso", emoji: "💋" },
+  { id: 18033, tr: "Göz kırpmak", en: "Wink", de: "Zwinkern", es: "Guiño", emoji: "😉" },
+  { id: 18034, tr: "Yastık savaşı", en: "Pillow fight", de: "Kissenschlacht", es: "Pelea de almohadas", emoji: "🛏️" },
+  { id: 18035, tr: "Arabalı sinema", en: "Drive-in cinema", de: "Autokino", es: "Autocine", emoji: "🚗" },
+  { id: 18036, tr: "Dilek feneri", en: "Sky lantern", de: "Himmelslaterne", es: "Farolillo volador", emoji: "🏮" },
+  { id: 18037, tr: "Plak", en: "Vinyl record", de: "Schallplatte", es: "Disco de vinilo", emoji: "🎵" },
+  { id: 18038, tr: "Dolunay", en: "Full moon", de: "Vollmond", es: "Luna llena", emoji: "🌕" },
+  { id: 18039, tr: "Çiçek tacı", en: "Flower crown", de: "Blumenkranz", es: "Corona de flores", emoji: "💐" },
+  { id: 18040, tr: "Muhabbet kuşları", en: "Lovebirds", de: "Turteltauben", es: "Periquitos inseparables", emoji: "🦜" },
+];
+
+const TWIST_SCENES: WordEntry[] = [
+  { id: 19001, tr: "Vergi ödeyen kedi", en: "Cat paying taxes", de: "Katze zahlt Steuern", es: "Gato pagando impuestos", emoji: "🐱" },
+  { id: 19002, tr: "Uçan balık", en: "Flying fish", de: "Fliegender Fisch", es: "Pez volador", emoji: "🐟" },
+  { id: 19003, tr: "Dans eden yumurta", en: "Dancing egg", de: "Tanzendes Ei", es: "Huevo bailando", emoji: "🥚" },
+  { id: 19004, tr: "Şapkalı balık", en: "Fish in a hat", de: "Fisch mit Hut", es: "Pez con sombrero", emoji: "🎩" },
+  { id: 19005, tr: "Şemsiyeli bulut", en: "Cloud with an umbrella", de: "Wolke mit Regenschirm", es: "Nube con paraguas", emoji: "☁️" },
+  { id: 19006, tr: "Kravatlı köpek", en: "Dog in a tie", de: "Hund mit Krawatte", es: "Perro con corbata", emoji: "🐶" },
+  { id: 19007, tr: "Bisikletli ahtapot", en: "Octopus on a bike", de: "Oktopus auf dem Fahrrad", es: "Pulpo en bicicleta", emoji: "🐙" },
+  { id: 19008, tr: "Kaykaylı zürafa", en: "Giraffe on a skateboard", de: "Giraffe auf dem Skateboard", es: "Jirafa en monopatín", emoji: "🦒" },
+  { id: 19009, tr: "Uyuyan güneş", en: "Sleeping sun", de: "Schlafende Sonne", es: "Sol dormido", emoji: "🌞" },
+  { id: 19010, tr: "Telefonla konuşan muz", en: "Banana on the phone", de: "Banane am Telefon", es: "Plátano al teléfono", emoji: "🍌" },
+  { id: 19011, tr: "Kahve içen ördek", en: "Duck drinking coffee", de: "Ente trinkt Kaffee", es: "Pato tomando café", emoji: "🦆" },
+  { id: 19012, tr: "Balonlu inek", en: "Cow with balloons", de: "Kuh mit Luftballons", es: "Vaca con globos", emoji: "🐄" },
+  { id: 19013, tr: "Küvetteki fil", en: "Elephant in a bathtub", de: "Elefant in der Badewanne", es: "Elefante en la bañera", emoji: "🐘" },
+  { id: 19014, tr: "Kitap okuyan baykuş", en: "Owl reading a book", de: "Eule liest ein Buch", es: "Búho leyendo un libro", emoji: "🦉" },
+  { id: 19015, tr: "Dondurma yiyen kardan adam", en: "Snowman eating ice cream", de: "Schneemann isst Eis", es: "Muñeco de nieve con helado", emoji: "⛄" },
+  { id: 19016, tr: "Telefonlu maymun", en: "Monkey with a phone", de: "Affe mit Handy", es: "Mono con móvil", emoji: "🐒" },
+  { id: 19017, tr: "Bulaşık yıkayan dinozor", en: "Dinosaur doing dishes", de: "Dinosaurier spült Geschirr", es: "Dinosaurio lavando platos", emoji: "🦖" },
+  { id: 19018, tr: "Araba süren tavuk", en: "Chicken driving a car", de: "Huhn am Steuer", es: "Gallina conduciendo", emoji: "🐔" },
+  { id: 19019, tr: "Ay'a uzanan merdiven", en: "Ladder to the moon", de: "Leiter zum Mond", es: "Escalera a la luna", emoji: "🌙" },
+  { id: 19020, tr: "Yürüyen ağaç", en: "Walking tree", de: "Laufender Baum", es: "Árbol caminando", emoji: "🌳" },
+  { id: 19021, tr: "Şemsiyeli kurbağa", en: "Frog with an umbrella", de: "Frosch mit Regenschirm", es: "Rana con paraguas", emoji: "🐸" },
+  { id: 19022, tr: "Pasta yapan köpek", en: "Dog baking a cake", de: "Hund backt Kuchen", es: "Perro horneando un pastel", emoji: "🎂" },
+  { id: 19023, tr: "Yoga yapan kedi", en: "Cat doing yoga", de: "Katze macht Yoga", es: "Gato haciendo yoga", emoji: "🧘" },
+  { id: 19024, tr: "Kuyruğunu kovalayan köpek", en: "Dog chasing its tail", de: "Hund jagt seinen Schwanz", es: "Perro persiguiendo su cola", emoji: "🐕" },
+  { id: 19025, tr: "Havuç kılıçlı tavşan", en: "Rabbit with a carrot sword", de: "Hase mit Karottenschwert", es: "Conejo con espada de zanahoria", emoji: "🐇" },
+  { id: 19026, tr: "Çay içen robot", en: "Robot drinking tea", de: "Roboter trinkt Tee", es: "Robot tomando té", emoji: "🤖" },
+  { id: 19027, tr: "Dans eden kaktüs", en: "Dancing cactus", de: "Tanzender Kaktus", es: "Cactus bailando", emoji: "🌵" },
+  { id: 19028, tr: "Uçan halı", en: "Flying carpet", de: "Fliegender Teppich", es: "Alfombra voladora", emoji: "🧞" },
+  { id: 19029, tr: "Gökkuşağında kayan penguen", en: "Penguin on a rainbow slide", de: "Pinguin auf der Regenbogenrutsche", es: "Pingüino en un tobogán de arcoíris", emoji: "🌈" },
+  { id: 19030, tr: "Ayakkabı ev", en: "House in a shoe", de: "Haus im Schuh", es: "Casa en un zapato", emoji: "👟" },
+  { id: 19031, tr: "Balık tutan ayı", en: "Bear fishing", de: "Bär beim Angeln", es: "Oso pescando", emoji: "🐻" },
+  { id: 19032, tr: "Gözlüklü karpuz", en: "Watermelon in sunglasses", de: "Wassermelone mit Sonnenbrille", es: "Sandía con gafas de sol", emoji: "🍉" },
+  { id: 19033, tr: "Selfie çeken kedi", en: "Cat taking a selfie", de: "Katze macht ein Selfie", es: "Gato haciéndose un selfie", emoji: "🤳" },
+  { id: 19034, tr: "Ağlayan soğan", en: "Crying onion", de: "Weinende Zwiebel", es: "Cebolla llorando", emoji: "🧅" },
+  { id: 19035, tr: "Bacaklı tost makinesi", en: "Toaster with legs", de: "Toaster mit Beinen", es: "Tostadora con piernas", emoji: "🍞" },
+  { id: 19036, tr: "Pazardaki uzaylı", en: "Alien at the market", de: "Alien auf dem Markt", es: "Alienígena en el mercado", emoji: "👽" },
+  { id: 19037, tr: "Mantar altında sincap", en: "Squirrel under a mushroom", de: "Eichhörnchen unter einem Pilz", es: "Ardilla bajo una seta", emoji: "🐿️" },
+  { id: 19038, tr: "Gökyüzündeki balina", en: "Whale in the sky", de: "Wal am Himmel", es: "Ballena en el cielo", emoji: "🐋" },
+  { id: 19039, tr: "Yarışı kazanan kaplumbağa", en: "Turtle winning a race", de: "Schildkröte gewinnt ein Rennen", es: "Tortuga ganando una carrera", emoji: "🐢" },
+  { id: 19040, tr: "Sihirli şapkadaki tavşan", en: "Rabbit in a magic hat", de: "Hase im Zauberhut", es: "Conejo en una chistera", emoji: "🐰" },
+];
+
+const SCREEN_SCENES: WordEntry[] = [
+  { id: 20001, tr: "Geminin burnunda çift", en: "Couple on a ship's bow", de: "Paar am Schiffsbug", es: "Pareja en la proa", emoji: "🚢" },
+  { id: 20002, tr: "Uçan süper kahraman", en: "Flying superhero", de: "Fliegender Superheld", es: "Superhéroe volando", emoji: "🦸" },
+  { id: 20003, tr: "Gökdelendeki dev goril", en: "Giant ape on a skyscraper", de: "Riesenaffe auf einem Wolkenkratzer", es: "Simio gigante en un rascacielos", emoji: "🦍" },
+  { id: 20004, tr: "Korsan gemisi", en: "Pirate ship", de: "Piratenschiff", es: "Barco pirata", emoji: "🏴‍☠️" },
+  { id: 20005, tr: "Ay önünde uçan bisiklet", en: "Bike flying past the moon", de: "Fahrrad fliegt am Mond vorbei", es: "Bici volando ante la luna", emoji: "🚲" },
+  { id: 20006, tr: "Uzay savaşı", en: "Space battle", de: "Weltraumschlacht", es: "Batalla espacial", emoji: "🚀" },
+  { id: 20007, tr: "Zombi yürüyüşü", en: "Zombie walk", de: "Zombie-Marsch", es: "Marcha de zombis", emoji: "🧟" },
+  { id: 20008, tr: "Dinozor kovalamacası", en: "Dinosaur chase", de: "Dinosaurier-Verfolgung", es: "Persecución de dinosaurios", emoji: "🦕" },
+  { id: 20009, tr: "Yağmurda dans", en: "Dancing in the rain", de: "Tanzen im Regen", es: "Bailando bajo la lluvia", emoji: "🌧️" },
+  { id: 20010, tr: "Asa tutan büyücü", en: "Wizard with a wand", de: "Zauberer mit Zauberstab", es: "Mago con varita", emoji: "🧙" },
+  { id: 20011, tr: "Büyüteçli dedektif", en: "Detective with a magnifier", de: "Detektiv mit Lupe", es: "Detective con lupa", emoji: "🕵️" },
+  { id: 20012, tr: "Kovboy düellosu", en: "Cowboy standoff", de: "Cowboy-Duell", es: "Duelo de vaqueros", emoji: "🤠" },
+  { id: 20013, tr: "3D gözlüklü seyirci", en: "Audience in 3D glasses", de: "Publikum mit 3D-Brille", es: "Público con gafas 3D", emoji: "🕶️" },
+  { id: 20014, tr: "Kırmızı halı", en: "Red carpet", de: "Roter Teppich", es: "Alfombra roja", emoji: "🎞️" },
+  { id: 20015, tr: "Film klaketi", en: "Clapperboard", de: "Filmklappe", es: "Claqueta", emoji: "🎬" },
+  { id: 20016, tr: "Robot ve çocuk", en: "Robot and kid", de: "Roboter und Kind", es: "Robot y niño", emoji: "🤖" },
+  { id: 20017, tr: "Dost canlısı hayalet", en: "Friendly ghost", de: "Freundlicher Geist", es: "Fantasma amistoso", emoji: "👻" },
+  { id: 20018, tr: "Gizli ajan", en: "Secret agent", de: "Geheimagent", es: "Agente secreto", emoji: "🕴️" },
+  { id: 20019, tr: "Ninja", en: "Ninja", de: "Ninja", es: "Ninja", emoji: "🥷" },
+  { id: 20020, tr: "Vampir pelerini", en: "Vampire cape", de: "Vampirumhang", es: "Capa de vampiro", emoji: "🧛" },
+  { id: 20021, tr: "Ejderha", en: "Dragon", de: "Drache", es: "Dragón", emoji: "🐉" },
+  { id: 20022, tr: "Köpekbalığı yüzgeci", en: "Shark fin", de: "Haifischflosse", es: "Aleta de tiburón", emoji: "🦈" },
+  { id: 20023, tr: "Havalimanında kavuşma", en: "Airport reunion", de: "Wiedersehen am Flughafen", es: "Reencuentro en el aeropuerto", emoji: "🛬" },
+  { id: 20024, tr: "Zaman makinesi", en: "Time machine", de: "Zeitmaschine", es: "Máquina del tiempo", emoji: "⏳" },
+  { id: 20025, tr: "UFO inişi", en: "UFO landing", de: "UFO-Landung", es: "Aterrizaje de ovni", emoji: "🛸" },
+  { id: 20026, tr: "Banka soygunu", en: "Bank heist", de: "Banküberfall", es: "Atraco a un banco", emoji: "💰" },
+  { id: 20027, tr: "Maskeli balo", en: "Masked ball", de: "Maskenball", es: "Baile de máscaras", emoji: "🎭" },
+  { id: 20028, tr: "Hapisten kaçış", en: "Prison escape", de: "Gefängnisausbruch", es: "Fuga de la cárcel", emoji: "⛓️" },
+  { id: 20029, tr: "Uzay yürüyüşü", en: "Spacewalk", de: "Weltraumspaziergang", es: "Paseo espacial", emoji: "👨‍🚀" },
+  { id: 20030, tr: "Araba kovalamacası", en: "Car chase", de: "Verfolgungsjagd", es: "Persecución en coche", emoji: "🏎️" },
+  { id: 20031, tr: "Çölde yolculuk", en: "Desert road trip", de: "Wüstenfahrt", es: "Viaje por el desierto", emoji: "🏜️" },
+  { id: 20032, tr: "Zırhlı şövalye", en: "Knight in armor", de: "Ritter in Rüstung", es: "Caballero con armadura", emoji: "🛡️" },
+  { id: 20033, tr: "Balkon sahnesi", en: "Balcony scene", de: "Balkonszene", es: "Escena del balcón", emoji: "🏛️" },
+  { id: 20034, tr: "Uyku masalı", en: "Bedtime story", de: "Gutenachtgeschichte", es: "Cuento para dormir", emoji: "📖" },
+  { id: 20035, tr: "Talk show koltuğu", en: "Talk show couch", de: "Talkshow-Sofa", es: "Sofá de programa de entrevistas", emoji: "🎙️" },
+  { id: 20036, tr: "Haber spikeri", en: "News anchor", de: "Nachrichtensprecher", es: "Presentador de noticias", emoji: "📺" },
+  { id: 20037, tr: "Yarışma zili", en: "Game show buzzer", de: "Quizshow-Buzzer", es: "Pulsador de concurso", emoji: "🔔" },
+  { id: 20038, tr: "Yemek yarışması", en: "Cooking contest", de: "Kochwettbewerb", es: "Concurso de cocina", emoji: "🍳" },
+  { id: 20039, tr: "Dans yarışması", en: "Dance contest", de: "Tanzwettbewerb", es: "Concurso de baile", emoji: "🪩" },
+  { id: 20040, tr: "Çatıdaki kahraman", en: "Hero on a rooftop", de: "Held auf dem Dach", es: "Héroe en el tejado", emoji: "🌃" },
+];
+
+const SEASON_SCENES: WordEntry[] = [
+  { id: 21001, tr: "Kar yağışı", en: "Snowfall", de: "Schneefall", es: "Nevada", emoji: "☃️" },
+  { id: 21002, tr: "Kartopu", en: "Snowball", de: "Schneeball", es: "Bola de nieve", emoji: "❄️" },
+  { id: 21003, tr: "Kızak", en: "Sled", de: "Schlitten", es: "Trineo", emoji: "🛷" },
+  { id: 21004, tr: "Eldiven", en: "Mittens", de: "Fäustlinge", es: "Manoplas", emoji: "🧤" },
+  { id: 21005, tr: "Atkı", en: "Scarf", de: "Schal", es: "Bufanda", emoji: "🧣" },
+  { id: 21006, tr: "Bere", en: "Beanie", de: "Mütze", es: "Gorro", emoji: "🧢" },
+  { id: 21007, tr: "Sıcak çikolata", en: "Hot chocolate", de: "Heiße Schokolade", es: "Chocolate caliente", emoji: "☕" },
+  { id: 21008, tr: "Şömine", en: "Fireplace", de: "Kamin", es: "Chimenea", emoji: "🔥" },
+  { id: 21009, tr: "Ağaç süsü", en: "Ornament", de: "Christbaumkugel", es: "Adorno navideño", emoji: "🎄" },
+  { id: 21010, tr: "Zencefilli kurabiye", en: "Gingerbread man", de: "Lebkuchenmann", es: "Galleta de jengibre", emoji: "🍪" },
+  { id: 21011, tr: "Şeker baston", en: "Candy cane", de: "Zuckerstange", es: "Bastón de caramelo", emoji: "🍬" },
+  { id: 21012, tr: "Yılbaşı çorabı", en: "Christmas stocking", de: "Nikolausstiefel", es: "Calcetín navideño", emoji: "🧦" },
+  { id: 21013, tr: "Ren geyiği", en: "Reindeer", de: "Rentier", es: "Reno", emoji: "🦌" },
+  { id: 21014, tr: "Kar küresi", en: "Snow globe", de: "Schneekugel", es: "Bola de cristal con nieve", emoji: "🔮" },
+  { id: 21015, tr: "Buz sarkıtı", en: "Icicle", de: "Eiszapfen", es: "Carámbano", emoji: "🧊" },
+  { id: 21016, tr: "Buz pateni", en: "Ice skates", de: "Schlittschuhe", es: "Patines de hielo", emoji: "⛸️" },
+  { id: 21017, tr: "Snowboard", en: "Snowboard", de: "Snowboard", es: "Snowboard", emoji: "🏂" },
+  { id: 21018, tr: "Dağ evi", en: "Log cabin", de: "Blockhütte", es: "Cabaña de madera", emoji: "🛖" },
+  { id: 21019, tr: "Kar tanesi", en: "Snowflake", de: "Schneeflocke", es: "Copo de nieve", emoji: "🌨️" },
+  { id: 21020, tr: "Yün kazak", en: "Woolly sweater", de: "Wollpullover", es: "Jersey de lana", emoji: "🧶" },
+  { id: 21021, tr: "Termos", en: "Thermos", de: "Thermoskanne", es: "Termo", emoji: "🫖" },
+  { id: 21022, tr: "Sıcak çorba", en: "Hot soup", de: "Heiße Suppe", es: "Sopa caliente", emoji: "🍲" },
+  { id: 21023, tr: "Mandalina", en: "Tangerine", de: "Mandarine", es: "Mandarina", emoji: "🍊" },
+  { id: 21024, tr: "Közde kestane", en: "Roasted chestnuts", de: "Maronen", es: "Castañas asadas", emoji: "🌰" },
+  { id: 21025, tr: "Yılbaşı saati", en: "New Year clock", de: "Silvesteruhr", es: "Reloj de Nochevieja", emoji: "🕛" },
+  { id: 21026, tr: "Karlı pencere", en: "Snowy window", de: "Verschneites Fenster", es: "Ventana nevada", emoji: "🪟" },
+  { id: 21027, tr: "Kutup ayısı", en: "Polar bear", de: "Eisbär", es: "Oso polar", emoji: "🐻‍❄️" },
+  { id: 21028, tr: "Penguen", en: "Penguin", de: "Pinguin", es: "Pingüino", emoji: "🐧" },
+  { id: 21029, tr: "Noel meleği", en: "Christmas angel", de: "Weihnachtsengel", es: "Ángel de Navidad", emoji: "👼" },
+  { id: 21030, tr: "Ağaç tepesi yıldızı", en: "Tree-top star", de: "Weihnachtsstern", es: "Estrella del árbol", emoji: "🌟" },
+  { id: 21031, tr: "Kapı çelengi", en: "Door wreath", de: "Türkranz", es: "Corona de puerta", emoji: "🎍" },
+  { id: 21032, tr: "Advent takvimi", en: "Advent calendar", de: "Adventskalender", es: "Calendario de adviento", emoji: "📅" },
+  { id: 21033, tr: "Kurabiye pişirmek", en: "Baking cookies", de: "Plätzchen backen", es: "Hornear galletas", emoji: "🍪" },
+  { id: 21034, tr: "Karlı orman", en: "Snowy forest", de: "Verschneiter Wald", es: "Bosque nevado", emoji: "🌲" },
+  { id: 21035, tr: "Kar küreği", en: "Snow shovel", de: "Schneeschaufel", es: "Pala de nieve", emoji: "⛏️" },
+  { id: 21036, tr: "İglo", en: "Igloo", de: "Iglu", es: "Iglú", emoji: "🏔️" },
+  { id: 21037, tr: "Noel cücesi", en: "Elf", de: "Wichtel", es: "Elfo", emoji: "🧝" },
+  { id: 21038, tr: "Şişme mont", en: "Puffy jacket", de: "Daunenjacke", es: "Plumífero", emoji: "🧥" },
+  { id: 21039, tr: "Kar botu", en: "Snow boots", de: "Winterstiefel", es: "Botas de nieve", emoji: "🥾" },
+  { id: 21040, tr: "Termometre", en: "Thermometer", de: "Thermometer", es: "Termómetro", emoji: "🌡️" },
+];
+
+/** Premium theme ids, kept apart from the free themes so "Mixed" and the daily word stay unchanged. */
+const PREMIUM_THEMES = {
+  romance: ROMANCE_SCENES,
+  twist: TWIST_SCENES,
+  screen: SCREEN_SCENES,
+  season: SEASON_SCENES,
+};
+
+const THEMES: Record<FreeTheme, WordEntry[]> = {
   home: HOME_SCENES,
   date: DATE_SCENES,
   travel: TRAVEL_SCENES,
@@ -253,17 +442,20 @@ const THEMES: Record<Exclude<WordCategory, "mixed">, WordEntry[]> = {
   special: SPECIAL_SCENES,
 };
 
+/** Free themes only: "Mixed" and the daily word never contain Premium packs. */
 const EVERY_WORD: WordEntry[] = Object.values(THEMES).flat();
+const ALL_THEMES: Record<string, WordEntry[]> = { ...THEMES, ...PREMIUM_THEMES };
+const LOOKUP_WORDS: WordEntry[] = Object.values(ALL_THEMES).flat();
 
 function wordsOf(category: WordCategory | string): WordEntry[] {
   const id = normalizeCategory(category);
-  return id === "mixed" ? EVERY_WORD : THEMES[id];
+  return ALL_THEMES[id] || EVERY_WORD; // "mixed" and "custom" (words come from the room, not here)
 }
 
 /** The theme a word belongs to (any language). */
 function themeOf(word: string): WordEntry[] | null {
   const needle = word.trim().toLocaleLowerCase("tr");
-  for (const list of Object.values(THEMES)) {
+  for (const list of Object.values(ALL_THEMES)) {
     if (list.some((entry) => [entry.tr, entry.en, entry.de, entry.es].some((value) => value.toLocaleLowerCase("tr") === needle))) return list;
   }
   return null;
@@ -334,7 +526,7 @@ export function msUntilNextDailyWord(now = new Date()): number {
 export function findWordEmoji(word: string): string {
   const needle = word.trim().toLocaleLowerCase("tr");
   if (!needle) return "";
-  const hit = EVERY_WORD.find((entry) =>
+  const hit = LOOKUP_WORDS.find((entry) =>
     [entry.tr, entry.en, entry.de, entry.es].some((value) => value.toLocaleLowerCase("tr") === needle),
   );
   return hit?.emoji || "";
@@ -414,7 +606,7 @@ const LOOK_ALIKE: number[][] = [
 
 function entryOf(word: string): WordEntry | undefined {
   const needle = word.trim().toLocaleLowerCase("tr");
-  return EVERY_WORD.find((entry) => [entry.tr, entry.en, entry.de, entry.es].some((value) => value.toLocaleLowerCase("tr") === needle));
+  return LOOKUP_WORDS.find((entry) => [entry.tr, entry.en, entry.de, entry.es].some((value) => value.toLocaleLowerCase("tr") === needle));
 }
 
 /** Ids that must not be offered next to this word (itself and its look-alikes). */
@@ -454,6 +646,6 @@ export function getDistractors(word: string, category: WordCategory | string, lo
 export function themeIdOf(word: string): WordCategory | null {
   const list = themeOf(word);
   if (!list) return null;
-  const found = (Object.entries(THEMES) as Array<[WordCategory, WordEntry[]]>).find(([, words]) => words === list);
+  const found = (Object.entries(ALL_THEMES) as Array<[WordCategory, WordEntry[]]>).find(([, words]) => words === list);
   return found ? found[0] : null;
 }

@@ -11,6 +11,7 @@
 import { earnTokens } from "./tokens";
 import { purchasesEnabled } from "./features";
 import { PREMIUM_PRODUCT_IDS, canBuyTokens, setSubscriptionHandler, storePlugin } from "./tokenStore";
+import { CATEGORIES } from "./wordPool";
 
 export const FREE_DAILY_LIMIT = 5;
 export const WEEKLY_BONUS_TOKENS = 100;
@@ -298,7 +299,8 @@ export function msUntilFreeGamesReset(now = new Date()): number {
   return Math.max(0, midnight.getTime() - now.getTime());
 }
 
-/** Every theme stays free; Premium is about playing more, not locking content. */
-export function isCategoryLocked(_categoryId: string): boolean {
-  return false;
+/** Premium packs (and "Our words") are locked until Premium features are unlocked for this player or room. */
+export function isCategoryLocked(categoryId: string, unlocked: boolean = arePremiumFeaturesUnlocked()): boolean {
+  const info = CATEGORIES.find((category) => category.id === categoryId);
+  return Boolean(info?.premium) && !unlocked;
 }

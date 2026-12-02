@@ -19,7 +19,9 @@ import { createServer } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { dailyKey, getDailyWord, getDistractors, normalizeCategory, pickWord, themeIdOf } from "../client/src/lib/wordPool";
+import { CATEGORIES, dailyKey, getDailyWord, getDistractors, normalizeCategory, pickWord, themeIdOf } from "../client/src/lib/wordPool";
+import { CUSTOM_WORD_EMOJI, sanitizeCustomWords } from "../client/src/lib/customWords";
+import { validBetId } from "../client/src/lib/bets";
 import { foldText, hintRevealsWord } from "../client/src/lib/hintFilter";
 import { botDraw, generateHints, isAiJudgeEnabled, judgeDrawing, type BotDrawing, type Locale } from "./aiJudge";
 import { sketchToPng } from "./sketch";
@@ -110,6 +112,12 @@ interface Room {
   mode: GameMode;
   coReady: Set<string>;
   category: string;
+  /** Pre-game bet card id ("" = no bet). Both partners see it on the result. */
+  bet: string;
+  /** Bet score over two classic rounds: points per player (their drawing score, +20 when the partner guessed it) and rounds counted. */
+  betTally: { points: Record<string, number>; rounds: number };
+  /** "Our words" pack: the host's own words, used when category is "custom". */
+  customWords: string[];
   locale: Locale;
   players: string[]; // session ids, [host, guest]
   state: RoomState;
@@ -160,6 +168,8 @@ const rooms = new Map<string, Room>();
 const matchQueue: MatchTicket[] = [];
 /** Session ids a player reported/blocked: they are never matched again. */
 const blockedPairs = new Map<string, Set<string>>();
+const BET_ROUNDS = 2;
+const BET_GUESS_BONUS = 20;
 const MATCH_WAIT_MS = num("MATCH_WAIT_MS", 120_000);
 const VALID_LOCALES = new Set<Locale>(["tr", "en", "de", "es"]);
 const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -272,6 +282,12 @@ function chooseWord(room: Room): string {
     room.wordEmoji = daily.emoji;
     return daily.word;
   }
+  if (room.category === "custom" && room.customWords.length) {
+    // Avoid the same word twice in a row when there is a choice.
+    const pool = room.customWords.length > 1 ? room.customWords.filter((word) => word !== room.word) : room.customWords;
+    room.wordEmoji = CUSTOM_WORD_EMOJI;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
   const picked = pickWord(room.category === "daily_challenge" ? "mixed" : normalizeCategory(room.category), room.locale);
   room.wordEmoji = picked.emoji;
   return picked.word;
@@ -358,7 +374,7 @@ function buildHintOptions(room: Room): HintOption[] {
     { id: "letters", label: labels.letters(letters.length, words), text: `🔤 ${labels.letters(letters.length, words)}`, cost: 1, kind: "letters", used: false },
     { id: "first", label: labels.first, text: `🅰️ ${labels.first}: ${first}`, cost: 2, kind: "first", used: false },
   ];
-  if (room.wordEmoji) options.push({ id: "emoji", label: labels.emoji, text: `${labels.emoji}: ${room.wordEmoji}`, cost: 4, kind: "emoji", used: false });
+  if (room.wordEmoji && room.category !== "custom") options.push({ id: "emoji", label: labels.emoji, text: `${labels.emoji}: ${room.wordEmoji}`, cost: 4, kind: "emoji", used: false });
   return options;
 }
 
@@ -685,12 +701,21 @@ function startRound(room: Room): void {
   });
 }
 
+/** Wrong answers for the guesser. "Our words" use the couple's other words first, then fill up from Mixed. */
+function guessDistractors(room: Room): string[] {
+  if (room.category !== "custom") return getDistractors(room.word, room.category === "daily_challenge" ? "mixed" : room.category, room.locale, GUESS_DISTRACTORS);
+  const own = room.customWords.filter((word) => word !== room.word).sort(() => Math.random() - 0.5).slice(0, GUESS_DISTRACTORS);
+  if (own.length >= GUESS_DISTRACTORS) return own;
+  const filler = getDistractors("", "mixed", room.locale, GUESS_DISTRACTORS - own.length);
+  return [...own, ...filler];
+}
+
 function beginDrawing(room: Room): void {
   if (room.state !== "describing") return;
   clearRoomTimers(room);
   room.state = "drawing";
   room.phaseEndsAt = Date.now() + DRAW_SECONDS * 1000;
-  const options = [room.word, ...getDistractors(room.word, room.category === "daily_challenge" ? "mixed" : room.category, room.locale, GUESS_DISTRACTORS)];
+  const options = [room.word, ...guessDistractors(room)];
   for (let i = options.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [options[i], options[j]] = [options[j], options[i]];
@@ -846,6 +871,19 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
     if (room.state !== "judging" || room.round !== round) return;
     room.state = "result";
     const correct = room.mode === "classic" && Boolean(room.guess) && foldText(room.guess) === foldText(room.word);
+    // Bet: decided over two classic rounds (each player draws once, roles alternate).
+    // A drawer's points = AI score + 20 when the partner guessed right, so good hints help both.
+    const betActive = Boolean(room.bet) && room.mode === "classic" && !room.solo && room.players.length === 2;
+    let betTotals: Record<string, number> = {};
+    let betRounds = 0;
+    if (betActive) {
+      const tally = room.betTally;
+      tally.points[room.drawerId] = (tally.points[room.drawerId] || 0) + score + (correct ? BET_GUESS_BONUS : 0);
+      tally.rounds += 1;
+      betRounds = tally.rounds;
+      betTotals = { ...tally.points };
+      if (tally.rounds >= BET_ROUNDS) room.betTally = { points: {}, rounds: 0 }; // resolved: the next bet round starts fresh
+    }
     // Daily challenge leaderboard: today's word (round 1), scored by the AI only (phones can't fake it).
     const daily = room.category === "daily_challenge" && round === 1 && judgedBy === "ai" && submission.imageData
       ? recordDaily(room, score, correct)
@@ -857,6 +895,10 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
       const sameLanguage = playerLocale === room.locale;
       push(id, "show_result", {
       premiumRoom: room.players.some((playerId) => sessions.get(playerId)?.premium === true),
+      bet: room.bet,
+      betMine: betActive ? betTotals[id] || 0 : undefined,
+      betPartner: betActive ? betTotals[room.players.find((other) => other !== id) || ""] || 0 : undefined,
+      betRounds: betActive ? betRounds : undefined,
       word: room.word,
       wordEmoji: room.wordEmoji,
       imageData: submission.imageData,
@@ -887,12 +929,20 @@ function rememberPlayer(session: Session, data: Record<string, unknown>): void {
   session.premium = data.premium === true;
 }
 
-function openRoom(host: Session, mode: GameMode, category: unknown, random: boolean): Room {
+function openRoom(host: Session, mode: GameMode, category: unknown, random: boolean, extras: Record<string, unknown> = {}): Room {
+  let chosen = category === "daily_challenge" && !random ? "daily_challenge" : normalizeCategory(category);
+  // Premium packs and "Our words" need a Premium host; bets only in private rooms with a partner.
+  if (CATEGORIES.some((item) => item.id === chosen && item.premium) && host.premium !== true) chosen = "mixed";
+  const customWords = chosen === "custom" && !random ? sanitizeCustomWords(extras.customWords) : [];
+  if (chosen === "custom" && customWords.length === 0) chosen = "mixed";
   const room: Room = {
     code: createRoomCode(),
     mode,
     coReady: new Set(),
-    category: category === "daily_challenge" && !random ? "daily_challenge" : normalizeCategory(category),
+    category: chosen,
+    bet: random ? "" : validBetId(extras.bet, host.premium === true),
+    betTally: { points: {}, rounds: 0 },
+    customWords,
     locale: host.locale,
     players: [host.id],
     state: "waiting",
@@ -932,6 +982,7 @@ function seatGuest(room: Room, session: Session): void {
       playerCount: room.players.length,
       requiredPlayers: 2,
       random: room.random,
+      bet: room.bet,
     });
   });
   room.state = "result"; // "between rounds" until the first round starts
@@ -991,8 +1042,8 @@ function handleAction(session: Session, event: string, data: Record<string, unkn
       return;
     }
     rememberPlayer(session, data);
-    const room = openRoom(session, data.mode === "co-draw" ? "co-draw" : "classic", data.category, false);
-    push(session.id, "room_created", { code: room.code, role: "host", mode: room.mode, requiredPlayers: 2 });
+    const room = openRoom(session, data.mode === "co-draw" ? "co-draw" : "classic", data.category, false, data);
+    push(session.id, "room_created", { code: room.code, role: "host", mode: room.mode, requiredPlayers: 2, category: room.category, bet: room.bet });
     return;
   }
 
@@ -1070,7 +1121,7 @@ function handleAction(session: Session, event: string, data: Record<string, unkn
     leaveCurrentRoom(session);
     removeFromQueue(session.id);
     rememberPlayer(session, data);
-    const room = openRoom(session, "classic", data.category, false);
+    const room = openRoom(session, "classic", data.category, false, data);
     room.solo = true;
     room.players.push(`${BOT_PREFIX}${room.code}`);
     push(session.id, "room_joined", { code: room.code, role: "guest", mode: "classic", solo: true });

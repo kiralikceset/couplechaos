@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { canPlayFree, isPremiumUser } from "@/lib/premium";
+import { canPlayFree, isCategoryLocked, isPremiumUser } from "@/lib/premium";
 import { m as motion, AnimatePresence } from "framer-motion";
 import socket from "@/lib/socket";
 import { getProfile } from "@/lib/gameData";
@@ -17,6 +17,11 @@ import { saveProfile } from "@/lib/gameData";
 import { playTap, playSend } from "@/lib/sounds";
 import { requestNotificationPermission } from "@/lib/notifications";
 import { toast } from "sonner";
+import { BETS, NO_BET } from "@/lib/bets";
+import { CUSTOM_WORD_MAX, addCustomWord, getCustomWords, removeCustomWord, type AddResult } from "@/lib/customWords";
+
+/** Custom words need a few to be fun: with fewer the picker opens the editor instead of starting. */
+const CUSTOM_MIN_WORDS = 3;
 
 interface Props {
   onBack: () => void;
@@ -28,6 +33,11 @@ interface Props {
   solo?: boolean;
   /** Free games for today are used up: show Premium. Joining a partner's room is always allowed. */
   onNeedPremium?: () => void;
+  /** A locked Premium pack or bet was tapped: open the Premium screen. */
+  onLockedPack?: () => void;
+  /** Pre-game bet id ("" = no bet), picked by the host and shown to both partners on the result. */
+  bet?: string;
+  onSelectBet?: (bet: string) => void;
 }
 
 const CATEGORY_CHIPS = CATEGORIES.map(({ id, emoji }) => ({ id, emoji }));
@@ -47,7 +57,7 @@ function shortSamples(scenes: string[], budget = 18): string {
   return picked.length ? `${picked.join(", ")}…` : scenes[0] || "";
 }
 
-export default function ConnectScreen({ onBack, onProfile, selectedCategory, mode: gameMode = "classic", onSelectCategory, solo = false, onNeedPremium }: Props) {
+export default function ConnectScreen({ onBack, onProfile, selectedCategory, mode: gameMode = "classic", onSelectCategory, solo = false, onNeedPremium, onLockedPack, bet = NO_BET, onSelectBet }: Props) {
   const outOfFreeGames = () => {
     if (canPlayFree()) return false;
     playTap();
@@ -65,6 +75,42 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
   const [submitting, setSubmitting] = useState(false);
   const [transport, setTransport] = useState(socket.transport);
   const profile = getProfile();
+  const [customWords, setCustomWords] = useState<string[]>(getCustomWords);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const [ownDraft, setOwnDraft] = useState("");
+  const [ownError, setOwnError] = useState("");
+  const category = normalizeCategory(selectedCategory);
+
+  function addOwnWord() {
+    const result: AddResult = addCustomWord(ownDraft);
+    if (result === "ok") {
+      playTap();
+      setOwnDraft("");
+      setOwnError("");
+      setCustomWords(getCustomWords());
+    } else {
+      setOwnError(t(`own.err.${result}`));
+    }
+  }
+
+  function pickCategory(id: string) {
+    playTap();
+    if (isCategoryLocked(id)) {
+      onLockedPack?.();
+      return;
+    }
+    onSelectCategory?.(id);
+    if (id === "custom" && customWords.length < CUSTOM_MIN_WORDS) setOwnOpen(true);
+  }
+
+  function pickBet(id: string, premium: boolean) {
+    playTap();
+    if (premium && isCategoryLocked("custom")) {
+      onLockedPack?.();
+      return;
+    }
+    onSelectBet?.(id);
+  }
 
   // Random match only shows when the server has it switched on.
   const [randomEnabled, setRandomEnabled] = useState(false);
@@ -141,12 +187,22 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
   function handleCreate() {
     if (submitting || outOfFreeGames()) return;
     playTap();
+    if (isCategoryLocked(category)) {
+      onLockedPack?.();
+      return;
+    }
+    if (category === "custom" && customWords.length < CUSTOM_MIN_WORDS) {
+      setOwnOpen(true);
+      return;
+    }
     setSubmitting(true);
     socket.emit("create_room", {
       username: profile.username || "Player",
       avatar: profile.avatar,
       mode: gameMode,
       category: selectedCategory || "mixed",
+      customWords: category === "custom" ? customWords : undefined,
+      bet: solo || !bet ? undefined : bet,
       locale: getLocale(),
       premium: isPremiumUser(),
     });
@@ -189,11 +245,20 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
   function handleSolo() {
     if (submitting || outOfFreeGames()) return;
     playTap();
+    if (isCategoryLocked(category)) {
+      onLockedPack?.();
+      return;
+    }
+    if (category === "custom" && customWords.length < CUSTOM_MIN_WORDS) {
+      setOwnOpen(true);
+      return;
+    }
     setSubmitting(true);
     socket.emit("start_solo", {
       username: profile.username || "Player",
       avatar: profile.avatar,
       category: selectedCategory || "mixed",
+      customWords: category === "custom" ? customWords : undefined,
       locale: getLocale(),
       premium: isPremiumUser(),
     });
@@ -278,30 +343,78 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
                   {/* Each theme says what it holds: name and a couple of example words. Compact, so all nine fit without scrolling. */}
                   <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("connect.pickTheme")}>
                     {CATEGORY_CHIPS.map(chip => {
-                      const active = normalizeCategory(selectedCategory) === chip.id;
+                      const active = category === chip.id;
                       const mixed = chip.id === "mixed";
+                      const custom = chip.id === "custom";
+                      const locked = isCategoryLocked(chip.id);
                       const detail = mixed
                         ? `${t("cat.mixedDesc")} · ${getCategoryWordCount(chip.id)} ${t("cat.words")}`
-                        : shortSamples(getCategorySamples(chip.id, locale, 100));
+                        : custom
+                          ? (customWords.length ? t("own.chipDetail").replace("{n}", String(customWords.length)) : t("own.chipEmpty"))
+                          : shortSamples(getCategorySamples(chip.id, locale, 100));
                       return (
-                        <button
-                          key={chip.id}
-                          role="radio"
-                          aria-checked={active}
-                          onClick={() => { playTap(); onSelectCategory?.(chip.id); }}
-                          className={`cc-press flex items-center gap-3 text-left rounded-[18px] border-2 px-3 min-h-[64px] py-2 transition-colors ${
-                            mixed ? "col-span-2" : ""
-                          } ${active ? "bg-[#FBBF24] border-[#FBBF24] text-[#07060A]" : "bg-[#17141D] border-[#17141D] text-[#F7F3FF]"}`}
-                        >
-                          <span className="text-[1.6rem] leading-none shrink-0" aria-hidden>{chip.emoji}</span>
-                          <span className="min-w-0">
-                            <span className="block font-display text-[0.95rem] font-bold leading-tight">{t(`cat.${chip.id}`)}</span>
-                            <span className={`block mt-0.5 text-[0.72rem] leading-snug truncate ${active ? "text-[#07060A]/65" : "text-[#8C8798]"}`}>{detail}</span>
-                          </span>
-                        </button>
+                        <div key={chip.id} className={`flex gap-2 ${mixed || custom ? "col-span-2" : ""}`}>
+                          <button
+                            role="radio"
+                            aria-checked={active}
+                            aria-label={locked ? `${t(`cat.${chip.id}`)}, ${t("pack.lockedLabel")}` : undefined}
+                            onClick={() => pickCategory(chip.id)}
+                            className={`cc-press flex-1 min-w-0 flex items-center gap-3 text-left rounded-[18px] border-2 px-3 min-h-[64px] py-2 transition-colors ${
+                              active ? "bg-[#FBBF24] border-[#FBBF24] text-[#07060A]" : "bg-[#17141D] border-[#17141D] text-[#F7F3FF]"
+                            } ${locked ? "opacity-80" : ""}`}
+                          >
+                            <span className="text-[1.6rem] leading-none shrink-0" aria-hidden>{locked ? "🔒" : chip.emoji}</span>
+                            <span className="min-w-0">
+                              <span className="flex items-center gap-1.5 font-display text-[0.95rem] font-bold leading-tight">
+                                <span className="truncate">{t(`cat.${chip.id}`)}</span>
+                                {locked && <span className="shrink-0 rounded-full bg-[#FBBF24] text-[#07060A] text-[0.6rem] font-bold px-1.5 py-0.5">{t("pack.premiumTag")}</span>}
+                              </span>
+                              <span className={`block mt-0.5 text-[0.72rem] leading-snug truncate ${active ? "text-[#07060A]/65" : "text-[#8C8798]"}`}>{detail}</span>
+                            </span>
+                          </button>
+                          {custom && !locked && (
+                            <button
+                              onClick={() => { playTap(); setOwnOpen(true); }}
+                              aria-label={t("own.edit")}
+                              className="cc-press shrink-0 min-w-[56px] min-h-[64px] rounded-[18px] bg-[#17141D] text-xl"
+                            >
+                              ✏️
+                            </button>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
+
+                  {/* Pre-game bet: the loser pays. Hidden against the AI. */}
+                  {!solo && (
+                    <div className="mt-5">
+                      <h2 className="font-display text-base font-bold text-white">🎟️ {t("bet.title")}</h2>
+                      <p className="mt-0.5 mb-2 text-xs text-[#8C8798]">{t("bet.sub")}</p>
+                      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("bet.title")}>
+                        {[{ id: NO_BET, emoji: "🚫", premium: false, label: t("bet.none") }, ...BETS.map((card) => ({ id: card.id, emoji: card.emoji, premium: card.premium, label: card.owe[locale] || card.owe.en }))].map((card) => {
+                          const locked = card.premium && isCategoryLocked("custom");
+                          const active = bet === card.id;
+                          return (
+                            <button
+                              key={card.id || "none"}
+                              role="radio"
+                              aria-checked={active}
+                              aria-label={locked ? `${card.label}, ${t("pack.lockedLabel")}` : undefined}
+                              onClick={() => pickBet(card.id, card.premium)}
+                              className={`cc-press flex items-center gap-1.5 min-h-[44px] px-3 rounded-full border-2 text-left text-[0.78rem] font-semibold leading-tight transition-colors ${
+                                active ? "bg-[#FBBF24] border-[#FBBF24] text-[#07060A]" : "bg-[#17141D] border-[#17141D] text-[#F7F3FF]"
+                              } ${locked ? "opacity-80" : ""}`}
+                            >
+                              <span aria-hidden>{locked ? "🔒" : card.emoji}</span>
+                              <span>{card.label}</span>
+                              {locked && <span className="rounded-full bg-[#FBBF24] text-[#07060A] text-[0.6rem] font-bold px-1.5 py-0.5">{t("pack.premiumTag")}</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -419,6 +532,71 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
           </div>
         </footer>
       )}
+
+      {/* "Our words" editor */}
+      <AnimatePresence>
+        {ownOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/70 flex items-end"
+            onClick={() => setOwnOpen(false)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("own.title")}
+              initial={{ y: 40 }}
+              animate={{ y: 0 }}
+              exit={{ y: 40 }}
+              onClick={(event) => event.stopPropagation()}
+              className="w-full max-h-[85dvh] flex flex-col rounded-t-3xl bg-[#17141D] border-t border-white/10 p-6 pb-8 gap-3"
+            >
+              <h3 className="font-display text-xl font-black text-white">💭 {t("own.title")}</h3>
+              <p className="text-white/60 text-sm leading-relaxed">{t("own.sub")}</p>
+              <form
+                className="flex gap-2"
+                onSubmit={(event) => { event.preventDefault(); addOwnWord(); }}
+              >
+                <input
+                  value={ownDraft}
+                  onChange={(event) => { setOwnDraft(event.currentTarget.value); setOwnError(""); }}
+                  maxLength={30}
+                  placeholder={t("own.placeholder")}
+                  aria-label={t("own.placeholder")}
+                  enterKeyHint="done"
+                  autoComplete="off"
+                  className="flex-1 min-w-0 min-h-[44px] rounded-xl bg-[#07060A] border border-white/10 px-3 text-white placeholder-white/30 focus:outline-none focus:border-[#FBBF24]"
+                />
+                <button type="submit" className="cc-press min-h-[44px] px-4 rounded-xl bg-[#FBBF24] text-[#07060A] font-bold text-sm">{t("own.add")}</button>
+              </form>
+              <p className={`text-xs min-h-[1rem] ${ownError ? "text-red-300" : "text-[#8C8798]"}`} role="status">
+                {ownError || t("own.count").replace("{n}", String(customWords.length)).replace("{max}", String(CUSTOM_WORD_MAX))}
+              </p>
+              <ul className="flex-1 overflow-y-auto flex flex-col gap-1.5">
+                {customWords.length === 0 && <li className="text-sm text-[#8C8798]">{t("own.empty")}</li>}
+                {customWords.map((word) => (
+                  <li key={word} className="flex items-center justify-between gap-2 rounded-xl bg-[#07060A] pl-3">
+                    <span className="min-w-0 truncate text-sm text-white">💭 {word}</span>
+                    <button
+                      onClick={() => { playTap(); removeCustomWord(word); setCustomWords(getCustomWords()); }}
+                      aria-label={`${t("own.remove")}: ${word}`}
+                      className="cc-press min-w-[44px] min-h-[44px] text-white/60 text-lg"
+                    >
+                      ✕
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-[#8C8798]">{customWords.length < CUSTOM_MIN_WORDS ? t("own.min") : ""}</p>
+              <button onClick={() => { playTap(); setOwnOpen(false); }} className="cc-press w-full min-h-[48px] rounded-2xl bg-[#FF1A6C] text-white font-bold">
+                {t("own.done")}
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Random match rules: gender + 18+ */}
       <AnimatePresence>
