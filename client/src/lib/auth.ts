@@ -13,6 +13,7 @@
  */
 import { Capacitor } from "@capacitor/core";
 import { getServerBaseUrl } from "./socket";
+import { resetAlbum } from "./album";
 import { getProfile, saveProfile } from "./gameData";
 
 export type AuthProvider = "apple" | "google";
@@ -301,4 +302,5 @@ export async function deleteAccountAndData(): Promise<void> {
   } catch {
     /* ignore */
   }
+  await resetAlbum();
 }

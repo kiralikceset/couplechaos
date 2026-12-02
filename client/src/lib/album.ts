@@ -192,6 +192,21 @@ export async function migrateLegacy(backend: AlbumBackend): Promise<AlbumBackend
   return backend;
 }
 
+/** Forget every saved drawing (account deletion). Never throws. */
+export async function resetAlbum(): Promise<void> {
+  backendPromise = null;
+  try {
+    if (typeof indexedDB !== "undefined") {
+      await new Promise<void>((resolve) => {
+        const request = indexedDB.deleteDatabase(DB_NAME);
+        request.onsuccess = request.onerror = request.onblocked = () => resolve();
+      });
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
 // ── Public API ────────────────────────────────────────────────────────────
 /** All saved drawings, newest first (capped to what the plan keeps). */
 export async function loadAlbum(premium: boolean): Promise<AlbumEntry[]> {
