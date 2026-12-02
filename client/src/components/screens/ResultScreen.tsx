@@ -71,7 +71,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
   // Pre-game bet: who owes what. Only classic rounds with a person have a loser.
   const bet = betOutcome(
     result.bet,
-    { classic: classic && !result.solo, iGuessed: !!result.iGuessed, correct, guessed: !!result.playerGuess },
+    { classic: classic && !result.solo, mine: result.betMine ?? 0, partner: result.betPartner ?? 0, rounds: result.betRounds ?? 0 },
     locale,
     (partnerName || "").trim() || t("bet.partnerFallback"),
   );
@@ -126,7 +126,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
     playTap();
     setCardBusy(true);
     const name = `couple-chaos-${foldText(result.word) || "cizim"}`;
-    const caption = `“${result.word}” ${result.wordEmoji || ""} ${score}/100 #couplechaos`.replace(/\s+/g, " ").trim();
+    const caption = `“${result.word}” ${result.wordEmoji || ""} ${score}/100${bet.kind === "win" || bet.kind === "lose" || bet.kind === "draw" ? ` ${betText}` : ""} #couplechaos`.replace(/\s+/g, " ").trim();
     try {
       let card: Blob | null = null;
       try {

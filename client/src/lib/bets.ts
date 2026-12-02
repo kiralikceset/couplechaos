@@ -47,45 +47,55 @@ export function validBetId(id: unknown, premium: boolean): string {
   return bet && (!bet.premium || premium) ? bet.id : NO_BET;
 }
 
-export type BetOutcomeKind = "none" | "win" | "lose" | "draw" | "shared";
+export type BetOutcomeKind = "none" | "win" | "lose" | "draw" | "shared" | "pendingSelf" | "pendingPartner";
 
 export interface BetOutcome {
   kind: BetOutcomeKind;
-  /** Name of the other person (for "You owe {name}: ..."). */
+  /** Name of the other person (for "{name} owes you: ..."). */
   name: string;
   /** What is owed, in the viewer's language. */
   task: string;
+  /** Points to show on a pending ticket (mine if I already drew, else the partner's). */
+  points: number;
 }
 
 export interface BetRound {
   /** Classic round with two people. Co-draw and AI games have no loser. */
   classic: boolean;
-  /** This phone is the one who guessed (the drawer in classic). */
-  iGuessed: boolean;
-  /** The guess was correct. */
-  correct: boolean;
-  /** The guesser actually picked something. */
-  guessed: boolean;
+  /** My bet points so far (0 = I have not drawn yet). */
+  mine: number;
+  /** The partner's bet points so far. */
+  partner: number;
+  /** Bet rounds played so far (the bet is decided after BET_ROUNDS). */
+  rounds: number;
 }
 
+/** Rounds it takes to decide a bet: each player draws once. */
+export const BET_ROUNDS = 2;
+
 /**
- * Classic round: the guesser wins when the guess is right (the hint-giver owes the bet),
- * and loses when it is wrong (the guesser owes). No guess in time = a draw, the bet waits for a rematch.
- * Other modes have no winner: the bet is a shared task.
+ * A bet runs over two classic rounds. A player's points = the AI score of their drawing,
+ * +20 when the partner guessed it (set by the server). After round 1 the ticket is pending;
+ * after round 2 the higher total wins and equal totals are a draw. Other modes: shared task.
  */
 export function betOutcome(betId: string | undefined, round: BetRound, locale: Locale, partnerName: string): BetOutcome {
   const bet = getBet(betId);
-  if (!bet) return { kind: "none", name: partnerName, task: "" };
+  const base = { name: partnerName, task: "", points: 0 };
+  if (!bet) return { ...base, kind: "none" };
   const task = bet.owe[locale] || bet.owe.en;
-  if (!round.classic) return { kind: "shared", name: partnerName, task };
-  if (!round.guessed) return { kind: "draw", name: partnerName, task };
-  const guesserWon = round.correct;
-  const iWon = round.iGuessed ? guesserWon : !guesserWon;
-  return { kind: iWon ? "win" : "lose", name: partnerName, task };
+  if (!round.classic) return { ...base, kind: "shared", task };
+  if (round.rounds < BET_ROUNDS) {
+    // Whoever has no points yet is up next.
+    return round.mine > 0
+      ? { ...base, kind: "pendingSelf", task, points: round.mine }
+      : { ...base, kind: "pendingPartner", task, points: round.partner };
+  }
+  if (round.mine === round.partner) return { ...base, kind: "draw", task };
+  return { ...base, kind: round.mine > round.partner ? "win" : "lose", task };
 }
 
 /** The ticket sentence, in the viewer's language ("" when there is no bet). */
 export function betLine(outcome: BetOutcome, t: (key: string) => string): string {
   if (outcome.kind === "none") return "";
-  return t(`bet.line.${outcome.kind}`).replace("{name}", outcome.name).replace("{task}", outcome.task);
+  return t(`bet.line.${outcome.kind}`).replace("{name}", outcome.name).replace("{task}", outcome.task).replace("{n}", String(outcome.points));
 }

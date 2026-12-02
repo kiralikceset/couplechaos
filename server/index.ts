@@ -114,6 +114,8 @@ interface Room {
   category: string;
   /** Pre-game bet card id ("" = no bet). Both partners see it on the result. */
   bet: string;
+  /** Bet score over two classic rounds: points per player (their drawing score, +20 when the partner guessed it) and rounds counted. */
+  betTally: { points: Record<string, number>; rounds: number };
   /** "Our words" pack: the host's own words, used when category is "custom". */
   customWords: string[];
   locale: Locale;
@@ -166,6 +168,8 @@ const rooms = new Map<string, Room>();
 const matchQueue: MatchTicket[] = [];
 /** Session ids a player reported/blocked: they are never matched again. */
 const blockedPairs = new Map<string, Set<string>>();
+const BET_ROUNDS = 2;
+const BET_GUESS_BONUS = 20;
 const MATCH_WAIT_MS = num("MATCH_WAIT_MS", 120_000);
 const VALID_LOCALES = new Set<Locale>(["tr", "en", "de", "es"]);
 const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -867,6 +871,19 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
     if (room.state !== "judging" || room.round !== round) return;
     room.state = "result";
     const correct = room.mode === "classic" && Boolean(room.guess) && foldText(room.guess) === foldText(room.word);
+    // Bet: decided over two classic rounds (each player draws once, roles alternate).
+    // A drawer's points = AI score + 20 when the partner guessed right, so good hints help both.
+    const betActive = Boolean(room.bet) && room.mode === "classic" && !room.solo && room.players.length === 2;
+    let betTotals: Record<string, number> = {};
+    let betRounds = 0;
+    if (betActive) {
+      const tally = room.betTally;
+      tally.points[room.drawerId] = (tally.points[room.drawerId] || 0) + score + (correct ? BET_GUESS_BONUS : 0);
+      tally.rounds += 1;
+      betRounds = tally.rounds;
+      betTotals = { ...tally.points };
+      if (tally.rounds >= BET_ROUNDS) room.betTally = { points: {}, rounds: 0 }; // resolved: the next bet round starts fresh
+    }
     // Daily challenge leaderboard: today's word (round 1), scored by the AI only (phones can't fake it).
     const daily = room.category === "daily_challenge" && round === 1 && judgedBy === "ai" && submission.imageData
       ? recordDaily(room, score, correct)
@@ -879,6 +896,9 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
       push(id, "show_result", {
       premiumRoom: room.players.some((playerId) => sessions.get(playerId)?.premium === true),
       bet: room.bet,
+      betMine: betActive ? betTotals[id] || 0 : undefined,
+      betPartner: betActive ? betTotals[room.players.find((other) => other !== id) || ""] || 0 : undefined,
+      betRounds: betActive ? betRounds : undefined,
       word: room.word,
       wordEmoji: room.wordEmoji,
       imageData: submission.imageData,
@@ -921,6 +941,7 @@ function openRoom(host: Session, mode: GameMode, category: unknown, random: bool
     coReady: new Set(),
     category: chosen,
     bet: random ? "" : validBetId(extras.bet, host.premium === true),
+    betTally: { points: {}, rounds: 0 },
     customWords,
     locale: host.locale,
     players: [host.id],
