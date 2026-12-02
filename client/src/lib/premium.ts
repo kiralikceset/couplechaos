@@ -304,3 +304,11 @@ export function isCategoryLocked(categoryId: string, unlocked: boolean = arePrem
   const info = CATEGORIES.find((category) => category.id === categoryId);
   return Boolean(info?.premium) && !unlocked;
 }
+
+/**
+ * Peak moment: the result of the player's last free game. The result itself is never blocked;
+ * only the bottom call to action changes. Pure: tested.
+ */
+export function isPeakPaywallMoment(remaining: number, premium: boolean, offered: boolean): boolean {
+  return offered && !premium && remaining === 0;
+}
