@@ -14,6 +14,7 @@ import { shareOrDownloadFile, shareOrDownloadImage } from "@/lib/imageUtils";
 import { canMakeVideo, makeReplayVideo, makeResultCard } from "@/lib/replayVideo";
 import { maybeAskForReview } from "@/lib/review";
 import { getProfile } from "@/lib/gameData";
+import { betLine, betOutcome } from "@/lib/bets";
 import { foldText } from "@/lib/hintFilter";
 import { recordScore } from "@/lib/scoreStats";
 import { getStreakData } from "@/lib/retention";
@@ -31,7 +32,7 @@ interface Props {
 }
 
 export default function ResultScreen({ result, onPlayAgain, onHome, onReport, onLeaderboard, partnerName }: Props) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const score = useRef(Number.isFinite(result.aiScore) ? Math.max(1, Math.min(100, Math.round(result.aiScore!))) : 3).current;
   const comment = useRef(result.aiComment || getRoast(score, result.word)).current;
   const [shownScore, setShownScore] = useState(0);
@@ -66,6 +67,15 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
   }, [correct, score]);
 
   const [videoProgress, setVideoProgress] = useState<number | null>(null);
+
+  // Pre-game bet: who owes what. Only classic rounds with a person have a loser.
+  const bet = betOutcome(
+    result.bet,
+    { classic: classic && !result.solo, iGuessed: !!result.iGuessed, correct, guessed: !!result.playerGuess },
+    locale,
+    (partnerName || "").trim() || t("bet.partnerFallback"),
+  );
+  const betText = betLine(bet, t);
 
   // "Yusuf 💞 Elif" (or "Yusuf 🤖 Yapay Zekâ" against the AI)
   const playerNames = () => {
@@ -227,6 +237,24 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
               </div>
             </div>
           </motion.div>
+
+          {/* Bet ticket */}
+          {betText && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.28 }}
+              role="status"
+              aria-label={t("bet.ticket")}
+              className={`flex items-center gap-3 px-4 py-3 rounded-[22px] border-2 border-dashed ${bet.kind === "lose" ? "border-[#FCA5A5]/60 bg-[#17141D]" : "border-[#FBBF24]/60 bg-[#17141D]"}`}
+            >
+              <span className="text-2xl leading-none flex-shrink-0" aria-hidden>🎟️</span>
+              <div className="min-w-0">
+                <p className="text-xs text-[#8C8798]">{t("bet.ticket")}</p>
+                <p className="font-display text-[0.95rem] font-bold leading-snug text-[#F7F3FF]">{betText}</p>
+              </div>
+            </motion.div>
+          )}
 
           {/* Your progress */}
           {stats && (

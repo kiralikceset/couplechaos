@@ -128,6 +128,10 @@ export interface GameResult {
   strokeAspect?: number;
   /** A Premium player is in this room: the round doesn't count toward free games. */
   premiumRoom?: boolean;
+  /** Bet card id picked before the game ("" = none). */
+  bet?: string;
+  /** This phone guessed the word (the drawer in classic): decides who owes the bet. */
+  iGuessed?: boolean;
 }
 
 export interface HintOptionView {
@@ -175,6 +179,10 @@ export default function GameApp({
   const [history, setHistory] = useState<ScreenState[]>(initialHistory);
   const [roomCode, setRoomCode] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
+  const roleRef = useRef<string | null>(null);
+  roleRef.current = role;
+  /** Pre-game bet the host picked on the connect screen. */
+  const [selectedBet, setSelectedBet] = useState("");
   const [word, setWord] = useState<string | null>(null);
   const [timeLimit, setTimeLimit] = useState(10);
   const [phaseEndsAt, setPhaseEndsAt] = useState<number | undefined>();
@@ -509,6 +517,7 @@ export default function GameApp({
       strokeAspect,
       solo,
       premiumRoom,
+      bet,
     }: GameResult) => {
       const numericScore = Number.isFinite(aiScore)
         ? Math.max(1, Math.min(100, Math.round(aiScore!)))
@@ -537,6 +546,8 @@ export default function GameApp({
         strokeAspect,
         solo,
         premiumRoom,
+        bet: bet || "",
+        iGuessed: roleRef.current === "drawer",
       };
       earnTokens(nextResult.tokensEarned);
       if (guessCorrect && !botDrew) {
@@ -861,6 +872,9 @@ export default function GameApp({
             mode={gameMode}
             solo={soloMode}
             onNeedPremium={() => openPaywall("limit")}
+            onLockedPack={() => openPaywall("upgrade")}
+            bet={selectedBet}
+            onSelectBet={setSelectedBet}
           />
         )}
         {screen === "invite" && inviteCode && (
