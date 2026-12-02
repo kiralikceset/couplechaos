@@ -1,9 +1,10 @@
-# One-click deploy on Render.com (Blueprint). Free plan: no credit card, sleeps after 15 min idle (~1 min wake-up). Add ANTHROPIC_API_KEY or OPENAI_API_KEY in the dashboard.
+# One-click deploy on Render.com (Blueprint). Starter: never sleeps, full CPU; Frankfurt is closest to Turkey/Europe (region cannot be changed later, only by creating a new service). Add ANTHROPIC_API_KEY or OPENAI_API_KEY in the dashboard.
 services:
   - type: web
     name: couple-chaos-server
     runtime: docker
-    plan: free   # test için ücretsiz; gerçek kullanıcılar gelince "starter" yap
+    plan: starter   # ücretsiz plan 15 dk boşta kalınca uyuyor (~1 dk açılış) ve CPU'su çok düşük: oyun kasıyor
+    region: frankfurt
     healthCheckPath: /api/health
     envVars:
       - key: ANTHROPIC_API_KEY
