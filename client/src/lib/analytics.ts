@@ -74,6 +74,18 @@ export function scoreBucket(score: number): string {
   return "81-100";
 }
 
+// PostHog adds the page URL and referrer to every event; invite links carry a room code there.
+const URL_PROPS = ["$current_url", "$referrer", "$referring_domain", "$initial_referrer", "$initial_referring_domain", "$initial_current_url", "$pathname", "$initial_pathname", "$host", "$initial_host"];
+
+/** Drops URL-like properties (from the event and from $set / $set_once) so no room code or path ever leaves the device. */
+export function scrubEvent<T extends { properties?: Record<string, unknown>; $set?: Record<string, unknown>; $set_once?: Record<string, unknown> } | null>(event: T): T {
+  if (!event) return event;
+  for (const bag of [event.properties, event.$set, event.$set_once]) {
+    if (bag) for (const key of URL_PROPS) delete bag[key];
+  }
+  return event;
+}
+
 export function init(): void {
   try {
     if (!enabled() || client) return;
@@ -88,6 +100,7 @@ export function init(): void {
           capture_pageleave: false,
           disable_session_recording: true,
           persistence: "localStorage",
+          before_send: (event) => scrubEvent(event),
         });
         return posthog as unknown as Client;
       })

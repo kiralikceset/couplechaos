@@ -84,4 +84,16 @@ describe("analytics", () => {
     expect(a.scoreBucket(100)).toBe("81-100");
     expect(a.scoreBucket(NaN)).toBe("unknown");
   });
+
+  it("scrubs URL properties that could carry a room code", async () => {
+    const { scrubEvent } = await import("./analytics");
+    const event = {
+      properties: { $current_url: "https://x/join/ABCD", $pathname: "/join/ABCD", $referrer: "r", platform: "ios" },
+      $set_once: { $initial_current_url: "https://x/join/ABCD", $initial_pathname: "/join/ABCD" },
+    };
+    const out = scrubEvent(event);
+    expect(out.properties).toEqual({ platform: "ios" });
+    expect(out.$set_once).toEqual({});
+    expect(scrubEvent(null)).toBeNull();
+  });
 });
