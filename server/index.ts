@@ -25,6 +25,7 @@ import { botDraw, generateHints, isAiJudgeEnabled, judgeDrawing, type BotDrawing
 import { sketchToPng } from "./sketch";
 import { AuthError, isProviderConfigured, verifyIdToken } from "./auth";
 import { createEmailAuth } from "./emailAuth";
+import { createWaitlist } from "./waitlist";
 
 // ── Tunables (env-overridable, mostly for tests) ───────────────────────────
 const num = (name: string, fallback: number) => {
@@ -1314,6 +1315,7 @@ function createGameServer() {
     }
     next();
   });
+  app.use(createWaitlist()); // own small body limit, so it must come before the 6mb parser
   app.use("/api", express.json({ limit: "6mb" }));
 
   loadBoard();
