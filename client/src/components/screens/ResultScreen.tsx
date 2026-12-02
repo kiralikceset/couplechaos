@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { m as motion } from "framer-motion";
 import type { GameResult } from "@/pages/GameApp";
 import { useLocale } from "@/contexts/LocaleContext";
+import { track } from "@/lib/analytics";
 import { playConfetti, playSuccess, playTap, playWordReveal, playError } from "@/lib/sounds";
 import { getRoast, getScoreLabel, getScoreColor } from "@/lib/aiRoast";
 import { shareOrDownloadFile, shareOrDownloadImage } from "@/lib/imageUtils";
@@ -100,6 +101,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
       const { blob, extension } = await makeReplayVideo({ ...sceneInput(), onProgress: setVideoProgress });
       setVideoProgress(null);
       await shareOrDownloadFile(blob, `couple-chaos-${foldText(result.word) || "cizim"}.${extension}`, "Couple Chaos", `“${result.word}” ${result.wordEmoji || ""} #couplechaos`.trim());
+      track("result_shared", { kind: "video" });
     } catch (error) {
       setVideoProgress(null);
       if (error instanceof DOMException && error.name === "AbortError") return;
@@ -124,6 +126,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
       }
       if (card) await shareOrDownloadFile(card, `${name}.png`, "Couple Chaos", caption);
       else await shareOrDownloadImage(result.imageData, `${name}.jpg`, "Couple Chaos", caption);
+      track("result_shared", { kind: "card" });
       toast.success(t("share.saved"));
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;

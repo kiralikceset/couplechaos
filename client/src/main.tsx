@@ -1,6 +1,10 @@
 import { createRoot } from "react-dom/client";
 import App, { prepareStartup } from "./App";
+import { init as initAnalytics, track } from "./lib/analytics";
 import "./index.css";
+
+initAnalytics();
+track("app_opened");
 
 const root = createRoot(document.getElementById("root")!);
 const prepared = prepareStartup();

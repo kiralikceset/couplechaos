@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { m as motion } from "framer-motion";
 import { useLocale } from "@/contexts/LocaleContext";
+import { track } from "@/lib/analytics";
 import { playError, playSuccess, playTap } from "@/lib/sounds";
 import { toast } from "sonner";
 import { AuthCancelled, getAvailableProviders, isWebPlatform, renderGoogleWebButton, signIn, type AuthProvider } from "@/lib/auth";
@@ -33,6 +34,7 @@ export default function LoginScreen({ onSignedIn }: Props) {
     setBusy(provider);
     try {
       await signIn(provider);
+      track("login_success", { method: provider });
       playSuccess();
       onSignedIn();
     } catch (error) {
@@ -52,6 +54,7 @@ export default function LoginScreen({ onSignedIn }: Props) {
     if (!useWebGoogle || !webGoogleRef.current) return;
     renderGoogleWebButton(webGoogleRef.current, ({ account, error }) => {
       if (account) {
+        track("login_success", { method: "google" });
         playSuccess();
         onSignedIn();
       } else if (error instanceof AuthCancelled) {
@@ -152,7 +155,7 @@ export default function LoginScreen({ onSignedIn }: Props) {
           </p>
         </div>
       <PrivacySheet open={legal !== null} page={legal ?? "privacy"} onClose={() => setLegal(null)} />
-      <EmailSignInSheet open={emailOpen} onClose={() => setEmailOpen(false)} onSignedIn={() => { setEmailOpen(false); onSignedIn(); }} />
+      <EmailSignInSheet open={emailOpen} onClose={() => setEmailOpen(false)} onSignedIn={() => { track("login_success", { method: "email" }); setEmailOpen(false); onSignedIn(); }} />
     </div>
   );
 }

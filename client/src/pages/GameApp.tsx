@@ -54,6 +54,7 @@ import { getLocale, t } from "@/lib/i18n";
 import { findWordEmoji, getDailyWord } from "@/lib/wordPool";
 import { getRoast } from "@/lib/aiRoast";
 import { earnTokens, TOKEN_REWARD_CORRECT, TOKEN_REWARD_ROUND } from "@/lib/tokens";
+import { scoreBucket, screen as trackScreen, track } from "@/lib/analytics";
 import OnboardingScreen from "@/components/screens/OnboardingScreen";
 import { isSignedIn } from "@/lib/auth";
 import ConnectScreen from "@/components/screens/ConnectScreen";
@@ -225,6 +226,9 @@ export default function GameApp({
   );
   const roundStartedAtRef = useRef(Date.now());
   const suppressNextPopRef = useRef(false);
+  const gameModeRef = useRef<GameMode>("classic");
+  gameModeRef.current = gameMode;
+  useEffect(() => trackScreen(screen), [screen]);
 
   /** Why the Premium screen is open: the free limit was hit, or the player opened it. */
   const [paywallReason, setPaywallReason] = useState<"limit" | "upgrade">("upgrade");
@@ -365,6 +369,7 @@ export default function GameApp({
       if (mode) setGameMode(mode);
       setRoomCode(code);
       setRole(nextRole);
+      if (!random) track("invite_created");
       setHistory(["home", "connect"]);
       setScreen("waiting");
     };
@@ -393,6 +398,7 @@ export default function GameApp({
     const onPlayerJoined = (data: { partnerName?: string; partnerAvatar?: string }) => {
       if (data?.partnerName) setPartnerName(data.partnerName);
       if (data?.partnerAvatar) setPartnerAvatar(data.partnerAvatar);
+      track("partner_joined");
       playPartnerJoined();
       stopPartnerWaitingNotifications();
     };
@@ -408,6 +414,7 @@ export default function GameApp({
       setGamePhase(null);
       setHistory(["home"]);
       setScreen("game");
+      track("game_started", { mode: gameModeRef.current });
       playWordReveal();
       stopPartnerWaitingNotifications();
     };
@@ -538,6 +545,7 @@ export default function GameApp({
         } catch { /* ignore */ }
       }
       setResult(nextResult);
+      track("game_finished", { score_bucket: scoreBucket(numericScore) });
       incrementGamesPlayed();
       recordFreeGame(Boolean(premiumRoom));
       incrementStat("totalGames");
@@ -759,6 +767,7 @@ export default function GameApp({
 
   // Onboarding complete → Login
   function handleOnboardingDone() {
+    track("onboarding_completed");
     try {
       localStorage.setItem("cc_onboarded", "true");
     } catch {
