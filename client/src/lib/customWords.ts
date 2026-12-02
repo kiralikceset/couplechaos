@@ -27,7 +27,7 @@ function blocked(word: string): boolean {
 
 /** Trim and collapse spaces. */
 export function cleanCustomWord(raw: unknown): string {
-  return String(raw ?? "").replace(/\s+/g, " ").trim();
+  return String(raw ?? "").replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim();
 }
 
 function key(word: string): string {
