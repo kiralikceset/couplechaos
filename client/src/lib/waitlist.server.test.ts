@@ -43,6 +43,12 @@ describe("waitlist", () => {
     expect(JSON.parse(readFileSync(file, "utf8"))).toHaveLength(1);
   });
 
+  it("stops storing at WAITLIST_MAX but still answers ok", async () => {
+    const { post, file } = await setup({ WAITLIST_MAX: "2" });
+    for (const email of ["a@b.co", "c@d.co", "e@f.co"]) expect((await post({ email })).status).toBe(200);
+    expect(JSON.parse(readFileSync(file, "utf8"))).toHaveLength(2);
+  });
+
   it("rejects invalid emails with 400", async () => {
     const { post } = await setup();
     for (const email of ["nope", "", 42, null, `${"a".repeat(250)}@b.co`]) {

@@ -70,14 +70,15 @@ export function createWaitlist(options: WaitlistOptions = {}) {
     const cap = Number(env.WAITLIST_HOURLY_CAP) > 0 ? Number(env.WAITLIST_HOURLY_CAP) : 300;
     globalHits = globalHits.filter((h) => t - h < HOUR);
     const mine = (ipHits.get(ip) ?? []).filter((h) => t - h < HOUR);
-    if (mine.length >= PER_IP || globalHits.length >= cap) {
-      ipHits.set(ip, mine);
+    if (ipHits.size > 5000) ipHits.forEach((hits, key) => { if (!hits.some((h: number) => t - h < HOUR)) ipHits.delete(key); });
+    if (mine.length >= PER_IP || globalHits.length >= cap || (!ipHits.has(ip) && ipHits.size >= 20000)) {
+      if (mine.length > 0) ipHits.set(ip, mine);
+      else ipHits.delete(ip);
       return false;
     }
     mine.push(t);
     globalHits.push(t);
     ipHits.set(ip, mine);
-    if (ipHits.size > 5000) ipHits.forEach((hits, key) => { if (!hits.some((h: number) => t - h < HOUR)) ipHits.delete(key); });
     return true;
   }
 
@@ -113,7 +114,8 @@ export function createWaitlist(options: WaitlistOptions = {}) {
     }
     const lang = typeof body.lang === "string" && LANGS.has(body.lang) ? body.lang : "en";
     const source = cleanTag(body.source, "site");
-    if (!known.has(email)) {
+    const max = Number(env.WAITLIST_MAX) > 0 ? Number(env.WAITLIST_MAX) : 50000;
+    if (!known.has(email) && entries.length < max) {
       known.add(email);
       entries.push({ email, at: new Date(now()).toISOString(), lang, source });
       save();
