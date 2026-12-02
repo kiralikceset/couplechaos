@@ -20,6 +20,7 @@ import {
   buildRecap,
   entryTime,
   loadAlbum,
+  hiddenAlbumCount,
   worstDrawings,
   type AlbumEntry,
 } from "@/lib/album";
@@ -34,6 +35,7 @@ export default function AlbumScreen({ onBack, onPremium }: Props) {
   const { t, locale } = useLocale();
   const [premium, setPremium] = useState(isPremiumUser());
   const [entries, setEntries] = useState<AlbumEntry[] | null>(null);
+  const [hidden, setHidden] = useState(0);
   const [progress, setProgress] = useState<number | null>(null);
   const [recapBusy, setRecapBusy] = useState(false);
 
@@ -45,6 +47,7 @@ export default function AlbumScreen({ onBack, onPremium }: Props) {
   useEffect(() => {
     let alive = true;
     void loadAlbum(premium).then((items) => { if (alive) setEntries(items); });
+    void hiddenAlbumCount(premium).then((n) => { if (alive) setHidden(n); }).catch(() => undefined);
     return () => { alive = false; };
   }, [premium]);
 
@@ -159,6 +162,7 @@ export default function AlbumScreen({ onBack, onPremium }: Props) {
         <div className="mx-auto w-full max-w-[420px] flex flex-col gap-3">
           <p className="text-xs text-[#8C8798]">
             {(premium ? t("album.keepPremium") : t("album.keepFree")).replace("{n}", String(premium ? PREMIUM_ALBUM_LIMIT : FREE_ALBUM_LIMIT))}
+            {!premium && hidden > 0 && <> {t("album.hidden").replace("{n}", String(hidden))}</>}
           </p>
 
           {extra(t("album.worstTitle"), t("album.worstText"), locked(() => void makeVideo()), progress !== null, "🎬")}

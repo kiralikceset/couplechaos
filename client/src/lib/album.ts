@@ -199,10 +199,22 @@ export async function loadAlbum(premium: boolean): Promise<AlbumEntry[]> {
   return trimAlbum(await backend.read(), premium);
 }
 
-export async function addToAlbum(entry: AlbumEntry, premium: boolean): Promise<void> {
+/**
+ * Stores up to PREMIUM_ALBUM_LIMIT for everyone and only *shows* the plan's share (loadAlbum),
+ * so a lapsed or future subscriber never loses drawings. The localStorage fallback still sheds
+ * the oldest entries on its own when the quota is hit.
+ */
+export async function addToAlbum(entry: AlbumEntry, _premium?: boolean): Promise<void> {
   const backend = await getBackend();
   const entries = await backend.read();
-  await backend.write(trimAlbum([entry, ...entries.filter((item) => item.id !== entry.id)], premium)).catch(() => undefined);
+  await backend.write(trimAlbum([entry, ...entries.filter((item) => item.id !== entry.id)], true)).catch(() => undefined);
+}
+
+/** How many saved drawings the current plan hides (shown as a Premium hint). */
+export async function hiddenAlbumCount(premium: boolean): Promise<number> {
+  if (premium) return 0;
+  const backend = await getBackend();
+  return Math.max(0, (await backend.read()).length - FREE_ALBUM_LIMIT);
 }
 
 // ── Premium extras (pure) ─────────────────────────────────────────────────

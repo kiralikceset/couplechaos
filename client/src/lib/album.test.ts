@@ -12,6 +12,7 @@ import {
   FREE_ALBUM_LIMIT,
   PREMIUM_ALBUM_LIMIT,
   addToAlbum,
+  hiddenAlbumCount,
   buildRecap,
   loadAlbum,
   localBackend,
@@ -47,12 +48,15 @@ describe("album limits", () => {
     expect(trimAlbum(many, true)).toHaveLength(PREMIUM_ALBUM_LIMIT);
   });
 
-  it("addToAlbum trims to the plan and puts the newest first", async () => {
+  it("addToAlbum keeps drawings beyond the free view, newest first, capped at the Premium limit", async () => {
     const backend = memoryBackend("local");
     setAlbumBackend(backend);
     for (let i = 1; i <= 25; i += 1) await addToAlbum(entry(i), false);
-    expect(backend.data).toHaveLength(20);
+    expect(backend.data).toHaveLength(25);
     expect(backend.data[0].id).toBe("25");
+    expect(await loadAlbum(false)).toHaveLength(20);
+    expect(await hiddenAlbumCount(false)).toBe(5);
+    expect(await hiddenAlbumCount(true)).toBe(0);
     for (let i = 26; i <= 330; i += 1) await addToAlbum(entry(i), true);
     expect(backend.data).toHaveLength(300);
     expect((await loadAlbum(false))).toHaveLength(20);
