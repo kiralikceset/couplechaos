@@ -3,8 +3,8 @@ services:
   - type: web
     name: couple-chaos-server
     runtime: docker
-    plan: starter   # ücretsiz plan 15 dk boşta kalınca uyuyor (~1 dk açılış) ve CPU'su çok düşük: oyun kasıyor
-    region: frankfurt
+    plan: free   # ücretsiz plan 15 dk boşta kalınca uyuyor (~1 dk açılış) ve CPU'su çok düşük: oyun kasıyor. Yükseltmeyi Render panelinden "starter" yaparak sen yap.
+    region: frankfurt   # yalnızca YENİ servis kurulurken geçerli; mevcut servisin bölgesi değişmez
     healthCheckPath: /api/health
     envVars:
       - key: ANTHROPIC_API_KEY
