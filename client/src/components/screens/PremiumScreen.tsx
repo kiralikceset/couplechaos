@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import PrivacySheet from "@/components/PrivacySheet";
+import { track } from "@/lib/analytics";
 import { playError, playTap } from "@/lib/sounds";
 import {
   FREE_DAILY_LIMIT,
@@ -94,6 +95,9 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
   const [msLeft, setMsLeft] = useState(() => msUntilFreeGamesReset());
 
   useEffect(() => {
+    track("paywall_viewed", { source: reason });
+  }, [reason]);
+  useEffect(() => {
     const update = () => setStatus(getPremiumStatus());
     window.addEventListener(PREMIUM_EVENT, update);
     const timer = window.setInterval(() => setMsLeft(msUntilFreeGamesReset()), 30_000);
@@ -126,8 +130,11 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
     if (!selected || busy) return;
     playTap();
     setBusy("buy");
+    track("purchase_started", { plan });
     const result = await buyPremium(plan);
     setBusy(null);
+    if (result === "subscribed") track("purchase_success", { plan });
+    else if (result === "failed") track("purchase_failed", { plan });
     if (result === "subscribed") onPurchased();
     else if (result === "pending") toast(t("premium.pending"));
     else if (result === "failed") {
@@ -142,6 +149,7 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
     setBusy("restore");
     const restored = await restorePremium();
     setBusy(null);
+    if (restored) track("restore_success");
     if (restored) onPurchased();
     else toast(t("premium.nothingToRestore"));
   }
