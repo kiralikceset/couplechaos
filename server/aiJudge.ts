@@ -299,7 +299,25 @@ export function scoreFromBlind(look: BlindLook, word: string, recognisable?: boo
   return Math.max(floors[rank], Math.min(caps[rank], raw));
 }
 
-function commentPrompt(word: string, mode: "classic" | "co-draw", languages: Locale[]): string {
+/**
+ * One comic angle per round, picked at random, so a couple sees a different kind of joke each time.
+ * The eval showed that a fixed list of examples makes the model reuse the same punchline
+ * ("The Ministry of Art has been informed") in about half of all comments.
+ */
+export const COMMENT_TRICKS = [
+  "an oddly specific comparison to an everyday object or situation",
+  "the drawn thing itself speaking in first person, politely complaining about how it was drawn",
+  "a fake product review of the drawing (stars, one-line verdict)",
+  "a weather forecast or sports commentary about the drawing",
+  "a dating-profile bio written for the doodle",
+  "a recipe or instruction manual for making this exact shape",
+  "a nature-documentary narrator observing the doodle in the wild",
+  "an overexcited real-estate or auction listing for the drawing",
+  "what the drawing would be doing on a lazy Sunday",
+  "a tiny, harmless plot twist about who the drawing really is",
+] as const;
+
+function commentPrompt(word: string, mode: "classic" | "co-draw", languages: Locale[], trick: string = COMMENT_TRICKS[Math.floor(Math.random() * COMMENT_TRICKS.length)]): string {
   const output = languages.length === 1
     ? [`Write "guess" and "comment" in ${LANGUAGE_NAMES[languages[0]]}.`, 'Reply with ONLY this JSON: {"recognisable": true|false, "guess": "...", "comment": "..."}']
     : [
@@ -313,9 +331,12 @@ function commentPrompt(word: string, mode: "classic" | "co-draw", languages: Loc
     "\"recognisable\": your honest answer to that.",
     "\"guess\": what it actually looks like, absurd and oddly specific (max 8 words), e.g. \"a potato filing its taxes\".",
     "\"comment\": max 2 short sentences, max 180 characters, 1-2 emoji. Make it ABSURD, not generic: people screenshot it and send it to friends.",
-    "Pick one trick: an oddly specific comparison (\"looks like a sock that saw a ghost\"), a fake official verdict (\"The Ministry of Art has been informed\"), a tiny dramatic backstory for the doodle (\"this cat has clearly been through a divorce\"), a mock museum label, or the drawn thing itself complaining about how it was drawn.",
-    "Never say \"nice try\", \"good effort\", \"not bad\" or \"keep practising\"; never explain the joke. Recognisable: a backhanded compliment. Not recognisable: a roast.",
+    `Comic angle for this one: ${trick}. Fresh wording; no catchphrases.`,
+    "Never mention ministries, governments, police, courts, arrests, museums calling, or art historians (Picasso, Louvre, cubism): they are overused.",
+    "Never say \"nice try\", \"good effort\", \"not bad\" or \"keep practising\"; never explain the joke. Recognisable: a warm backhanded compliment that still makes them smile, never contempt. Not recognisable: a playful roast.",
+    "Players are couples having a cosy evening. Never joke about breakups, divorce, exes, cheating, death, illness, mental health, disasters (earthquakes, war, terror, explosions), blood or violence.",
     "Mock the drawing and the teamwork, never people's looks, bodies, identity or intelligence. No sexual content, profanity or slurs.",
+    "Write natural, everyday language a witty friend would text, with correct spelling and all native letters (Turkish: ç ğ ı İ ö ş ü).",
     ...output,
   ].join("\n");
 }
