@@ -10,6 +10,7 @@
     "preview": "vite preview --host",
     "test": "vitest run",
     "check": "tsc --noEmit",
+    "eval:judge": "tsx evals/judge/run.ts",
     "format": "prettier --write .",
     "mobile:sync": "pnpm run build && node scripts/configure-ios.mjs && cap sync"
   },

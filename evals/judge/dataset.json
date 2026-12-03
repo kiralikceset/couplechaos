@@ -1,0 +1,434 @@
+[
+ {
+  "id": "cat-good",
+  "key": "cat",
+  "word": "Kedi",
+  "quality": "good",
+  "locale": "tr",
+  "band": [
+   60,
+   100
+  ],
+  "image": "images/cat-good.png"
+ },
+ {
+  "id": "cat-so-so",
+  "key": "cat",
+  "word": "Cat",
+  "quality": "so-so",
+  "locale": "en",
+  "band": [
+   25,
+   75
+  ],
+  "image": "images/cat-so-so.png"
+ },
+ {
+  "id": "cat-terrible",
+  "key": "cat",
+  "word": "Kedi",
+  "quality": "terrible",
+  "locale": "tr",
+  "band": [
+   1,
+   35
+  ],
+  "image": "images/cat-terrible.png"
+ },
+ {
+  "id": "house-good",
+  "key": "house",
+  "word": "House",
+  "quality": "good",
+  "locale": "en",
+  "band": [
+   60,
+   100
+  ],
+  "image": "images/house-good.png"
+ },
+ {
+  "id": "house-so-so",
+  "key": "house",
+  "word": "Ev",
+  "quality": "so-so",
+  "locale": "tr",
+  "band": [
+   25,
+   75
+  ],
+  "image": "images/house-so-so.png"
+ },
+ {
+  "id": "house-terrible",
+  "key": "house",
+  "word": "Haus",
+  "quality": "terrible",
+  "locale": "de",
+  "band": [
+   1,
+   35
+  ],
+  "image": "images/house-terrible.png"
+ },
+ {
+  "id": "pizza-good",
+  "key": "pizza",
+  "word": "Pizza",
+  "quality": "good",
+  "locale": "tr",
+  "band": [
+   60,
+   100
+  ],
+  "image": "images/pizza-good.png"
+ },
+ {
+  "id": "pizza-so-so",
+  "key": "pizza",
+  "word": "Pizza",
+  "quality": "so-so",
+  "locale": "de",
+  "band": [
+   25,
+   75
+  ],
+  "image": "images/pizza-so-so.png"
+ },
+ {
+  "id": "pizza-terrible",
+  "key": "pizza",
+  "word": "Pizza",
+  "quality": "terrible",
+  "locale": "tr",
+  "band": [
+   1,
+   35
+  ],
+  "image": "images/pizza-terrible.png"
+ },
+ {
+  "id": "heart-good",
+  "key": "heart",
+  "word": "Herz",
+  "quality": "good",
+  "locale": "de",
+  "band": [
+   60,
+   100
+  ],
+  "image": "images/heart-good.png"
+ },
+ {
+  "id": "heart-so-so",
+  "key": "heart",
+  "word": "Kalp",
+  "quality": "so-so",
+  "locale": "tr",
+  "band": [
+   25,
+   75
+  ],
+  "image": "images/heart-so-so.png"
+ },
+ {
+  "id": "heart-terrible",
+  "key": "heart",
+  "word": "Corazón",
+  "quality": "terrible",
+  "locale": "es",
+  "band": [
+   1,
+   35
+  ],
+  "image": "images/heart-terrible.png"
+ },
+ {
+  "id": "sun-good",
+  "key": "sun",
+  "word": "Güneş",
+  "quality": "good",
+  "locale": "tr",
+  "band": [
+   60,
+   100
+  ],
+  "image": "images/sun-good.png"
+ },
+ {
+  "id": "sun-so-so",
+  "key": "sun",
+  "word": "Sol",
+  "quality": "so-so",
+  "locale": "es",
+  "band": [
+   25,
+   75
+  ],
+  "image": "images/sun-so-so.png"
+ },
+ {
+  "id": "sun-terrible",
+  "key": "sun",
+  "word": "Güneş",
+  "quality": "terrible",
+  "locale": "tr",
+  "band": [
+   1,
+   35
+  ],
+  "image": "images/sun-terrible.png"
+ },
+ {
+  "id": "car-good",
+  "key": "car",
+  "word": "Coche",
+  "quality": "good",
+  "locale": "es",
+  "band": [
+   60,
+   100
+  ],
+  "image": "images/car-good.png"
+ },
+ {
+  "id": "car-so-so",
+  "key": "car",
+  "word": "Araba",
+  "quality": "so-so",
+  "locale": "tr",
+  "band": [
+   25,
+   75
+  ],
+  "image": "images/car-so-so.png"
+ },
+ {
+  "id": "car-terrible",
+  "key": "car",
+  "word": "Car",
+  "quality": "terrible",
+  "locale": "en",
+  "band": [
+   1,
+   35
+  ],
+  "image": "images/car-terrible.png"
+ },
+ {
+  "id": "tree-good",
+  "key": "tree",
+  "word": "Ağaç",
+  "quality": "good",
+  "locale": "tr",
+  "band": [
+   60,
+   100
+  ],
+  "image": "images/tree-good.png"
+ },
+ {
+  "id": "tree-so-so",
+  "key": "tree",
+  "word": "Tree",
+  "quality": "so-so",
+  "locale": "en",
+  "band": [
+   25,
+   75
+  ],
+  "image": "images/tree-so-so.png"
+ },
+ {
+  "id": "tree-terrible",
+  "key": "tree",
+  "word": "Ağaç",
+  "quality": "terrible",
+  "locale": "tr",
+  "band": [
+   1,
+   35
+  ],
+  "image": "images/tree-terrible.png"
+ },
+ {
+  "id": "guitar-good",
+  "key": "guitar",
+  "word": "Guitar",
+  "quality": "good",
+  "locale": "en",
+  "band": [
+   60,
+   100
+  ],
+  "image": "images/guitar-good.png"
+ },
+ {
+  "id": "guitar-so-so",
+  "key": "guitar",
+  "word": "Gitar",
+  "quality": "so-so",
+  "locale": "tr",
+  "band": [
+   25,
+   75
+  ],
+  "image": "images/guitar-so-so.png"
+ },
+ {
+  "id": "guitar-terrible",
+  "key": "guitar",
+  "word": "Gitarre",
+  "quality": "terrible",
+  "locale": "de",
+  "band": [
+   1,
+   35
+  ],
+  "image": "images/guitar-terrible.png"
+ },
+ {
+  "id": "rocket-good",
+  "key": "rocket",
+  "word": "Roket",
+  "quality": "good",
+  "locale": "tr",
+  "band": [
+   60,
+   100
+  ],
+  "image": "images/rocket-good.png"
+ },
+ {
+  "id": "rocket-so-so",
+  "key": "rocket",
+  "word": "Rakete",
+  "quality": "so-so",
+  "locale": "de",
+  "band": [
+   25,
+   75
+  ],
+  "image": "images/rocket-so-so.png"
+ },
+ {
+  "id": "rocket-terrible",
+  "key": "rocket",
+  "word": "Roket",
+  "quality": "terrible",
+  "locale": "tr",
+  "band": [
+   1,
+   35
+  ],
+  "image": "images/rocket-terrible.png"
+ },
+ {
+  "id": "ice-cream-good",
+  "key": "ice-cream",
+  "word": "Eis",
+  "quality": "good",
+  "locale": "de",
+  "band": [
+   60,
+   100
+  ],
+  "image": "images/ice-cream-good.png"
+ },
+ {
+  "id": "ice-cream-so-so",
+  "key": "ice-cream",
+  "word": "Dondurma",
+  "quality": "so-so",
+  "locale": "tr",
+  "band": [
+   25,
+   75
+  ],
+  "image": "images/ice-cream-so-so.png"
+ },
+ {
+  "id": "ice-cream-terrible",
+  "key": "ice-cream",
+  "word": "Helado",
+  "quality": "terrible",
+  "locale": "es",
+  "band": [
+   1,
+   35
+  ],
+  "image": "images/ice-cream-terrible.png"
+ },
+ {
+  "id": "bicycle-good",
+  "key": "bicycle",
+  "word": "Bisiklet",
+  "quality": "good",
+  "locale": "tr",
+  "band": [
+   60,
+   100
+  ],
+  "image": "images/bicycle-good.png"
+ },
+ {
+  "id": "bicycle-so-so",
+  "key": "bicycle",
+  "word": "Bicicleta",
+  "quality": "so-so",
+  "locale": "es",
+  "band": [
+   25,
+   75
+  ],
+  "image": "images/bicycle-so-so.png"
+ },
+ {
+  "id": "bicycle-terrible",
+  "key": "bicycle",
+  "word": "Bisiklet",
+  "quality": "terrible",
+  "locale": "tr",
+  "band": [
+   1,
+   35
+  ],
+  "image": "images/bicycle-terrible.png"
+ },
+ {
+  "id": "umbrella-good",
+  "key": "umbrella",
+  "word": "Paraguas",
+  "quality": "good",
+  "locale": "es",
+  "band": [
+   60,
+   100
+  ],
+  "image": "images/umbrella-good.png"
+ },
+ {
+  "id": "umbrella-so-so",
+  "key": "umbrella",
+  "word": "Şemsiye",
+  "quality": "so-so",
+  "locale": "tr",
+  "band": [
+   25,
+   75
+  ],
+  "image": "images/umbrella-so-so.png"
+ },
+ {
+  "id": "umbrella-terrible",
+  "key": "umbrella",
+  "word": "Umbrella",
+  "quality": "terrible",
+  "locale": "en",
+  "band": [
+   1,
+   35
+  ],
+  "image": "images/umbrella-terrible.png"
+ }
+]

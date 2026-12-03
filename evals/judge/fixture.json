@@ -1,0 +1,12 @@
+[
+ {"caseId":"cat-good","run":0,"score":88,"comment":"Zarif bir kedi, ama bıyıkları vergi kaçırmış gibi duruyor. 🧐","guess":"vergi müfettişi kedi"},
+ {"caseId":"cat-so-so","run":0,"score":47,"comment":"Is this a cat or a pillow that saw a ghost? The Ministry of Art has been informed. 🎨","guess":"a pillow with trust issues"},
+ {"caseId":"cat-terrible","run":0,"score":9,"comment":"Bu çizgilere kedi demek, kediye hakaret. Müze bu eseri görmemiş olacak. 😅","guess":"kedi"},
+ {"caseId":"house-good","run":0,"score":91,"comment":"This house has clearly survived three mortgages and one argument about the thermostat. 🏠","guess":"a very tidy hut"},
+ {"caseId":"house-good","run":1,"score":89,"comment":"This house has clearly survived three mortgages and one argument about the thermostat. 🏠","guess":"a tidy hut"},
+ {"caseId":"house-so-so","run":0,"score":52,"comment":"Bu ev, ikinizin pazarlık yaptığı bir çadıra benziyor, ama çatı cesur. 🏚️","guess":"eğri bir kulübe"},
+ {"caseId":"house-terrible","run":0,"score":240,"comment":"ok","guess":"spaghetti"},
+ {"caseId":"pizza-good","run":0,"score":84,"comment":"Pizza o kadar iyi ki eleştirmen bile acıktı. Fazla dürüst oldu galiba. 🍕","guess":"üçgen bir plan"},
+ {"caseId":"heart-so-so","run":0,"score":40,"comment":"Bu kalp çamaşır makinesinden geçmiş gibi, sanat sessizce ağlıyor. 💔","guess":"havası inmiş balon"},
+ {"caseId":"sun-terrible","run":0,"score":null,"comment":"","guess":""}
+]
