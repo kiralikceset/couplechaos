@@ -1,9 +1,12 @@
 /**
- * Result screen — one clear verdict, the drawing next to the real thing,
- * the score, one AI line, and three actions. Nothing overlaps, nothing loops.
+ * Result — the brand's signature moment, on one screen: the word and verdict, the drawing
+ * taped onto paper with the real thing pinned beside it, the score stamped on, the jury's
+ * line in handwriting, your progress, the bet, and the actions.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Check, ChevronRight, Clapperboard, Flag, Palette, RotateCcw, Share, Ticket, Timer, Trophy, X } from "lucide-react";
+import { Badge, Button, CoinIcon, IconButton, ProgressOverlay, Screen, StatGroup } from "@/components/ui/cc";
 import { m as motion } from "framer-motion";
 import type { GameResult } from "@/pages/GameApp";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -153,195 +156,165 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
 
   const verdict = classic
     ? correct
-      ? { icon: "🎯", title: result.botDrew ? t("result.aiRight") : t("result.guessCorrect").replace(/\s*🎯\s*$/, ""), box: "bg-[#22C55E] text-[#07240F]", sub: "text-[#07240F]/70" }
+      ? { icon: <Check className="size-4" strokeWidth={3} />, title: result.botDrew ? t("result.aiRight") : t("result.guessCorrect").replace(/\s*🎯\s*$/, ""), box: "bg-cc-green text-[#07240F]", sub: "text-[#07240F]/75" }
       : result.playerGuess
-        ? { icon: "✕", title: result.botDrew ? t("result.aiWrong") : t("result.guessWrong").replace(/\s*❌\s*$/, ""), box: "bg-[#17141D] text-[#FCA5A5]", sub: "text-[#8C8798]" }
-        : { icon: "⏱", title: t("result.guessNone").replace(/\s*🤷\s*$/, ""), box: "bg-[#17141D] text-[#F7F3FF]", sub: "text-[#8C8798]" }
+        ? { icon: <X className="size-4" strokeWidth={3} />, title: result.botDrew ? t("result.aiWrong") : t("result.guessWrong").replace(/\s*❌\s*$/, ""), box: "bg-cc-surface-2 text-cc-red", sub: "text-cc-ink-3" }
+        : { icon: <Timer className="size-4" />, title: t("result.guessNone").replace(/\s*🤷\s*$/, ""), box: "bg-cc-surface-2 text-cc-ink", sub: "text-cc-ink-3" }
     : null;
   const drawingLabel = result.botDrew ? t("result.aiDrawing") : t("result.yourDrawing");
+  const longWord = result.word.length > 16;
 
   return (
-    <div className="cc-sketchbook relative flex flex-col h-[100dvh] w-full bg-[#07060A] text-[#F7F3FF] overflow-hidden">
-      <main className="relative z-10 flex-1 overflow-y-auto px-5 pt-10 pb-3">
-        <div className="mx-auto w-full max-w-[380px] flex flex-col gap-3">
-          {/* Word */}
-          <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-            <p className="text-sm text-[#8C8798]">{result.mode === "co-draw" ? t("co.resultTitle") : t("result.wordWas")}</p>
-            <h1 className={`font-display font-bold tracking-[-0.02em] leading-[1.05] break-words ${result.word.length > 16 ? "text-[1.9rem]" : "text-[2.4rem]"}`}>{result.word}</h1>
-          </motion.div>
+    <Screen>
+      <header className="relative z-10 flex h-[60px] shrink-0 items-center gap-2 px-4 pt-2">
+        <div className="flex min-w-11">
+          {!peak && (
+            <IconButton label={t("common.home")} onClick={() => { playTap(); onHome(); }}>
+              <X className="size-5" aria-hidden />
+            </IconButton>
+          )}
+        </div>
+        <div className="flex-1" />
+        <div className="flex min-w-11 items-center justify-end gap-2">
+          {result.dailyRank && (
+            <button
+              onClick={() => { playTap(); onLeaderboard?.(); }}
+              className="cc-press flex h-11 items-center gap-1.5 rounded-full bg-cc-gold/15 pl-3 pr-2.5 text-[13px] font-bold text-cc-gold"
+            >
+              <Trophy className="size-4" aria-hidden />
+              {t("board.rank").replace("{rank}", String(result.dailyRank)).replace("{total}", String(result.dailyTotal || result.dailyRank))}
+              <ChevronRight className="size-4" aria-hidden />
+            </button>
+          )}
+          {onReport && (
+            <IconButton label={t("report.link")} onClick={() => { playTap(); onReport(); }} className="text-cc-red">
+              <Flag className="size-[18px]" aria-hidden />
+            </IconButton>
+          )}
+        </div>
+      </header>
 
-          {/* Verdict */}
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-2.5 px-5 pb-1">
+        {/* Word + verdict */}
+        <div className="cc-in -mt-1 shrink-0 text-center">
+          <p className="truncate text-[12px] font-semibold uppercase tracking-[0.08em] text-cc-ink-3">
+            {result.mode === "co-draw" ? t("co.resultTitle") : t("result.wordWas")}
+          </p>
+          <h1 className={`line-clamp-2 break-words font-display font-bold leading-[1.05] tracking-[-0.02em] ${longWord ? "text-[26px]" : "text-[34px]"}`}>
+            {result.word}
+          </h1>
           {verdict && (
             <motion.div
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ type: "spring", damping: 16, stiffness: 260, delay: 0.1 }}
-              className={`flex items-center gap-3 px-4 py-3.5 rounded-[22px] ${verdict.box}`}
+              className={`mx-auto mt-2 flex h-9 max-w-full items-center gap-2 rounded-full pl-2 pr-1.5 ${verdict.box} w-fit`}
             >
-              <span className="text-2xl leading-none flex-shrink-0" aria-hidden>{verdict.icon}</span>
-              <div className="min-w-0 flex-1">
-                <p className="font-display text-lg font-bold leading-tight">{verdict.title}</p>
-                {result.playerGuess && (
-                  <p className={`text-xs truncate ${verdict.sub}`}>{t("result.guessLabel")}: <span className="font-semibold">{result.playerGuess}</span></p>
-                )}
-              </div>
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-black/15" aria-hidden>{verdict.icon}</span>
+              <span className="min-w-0 truncate text-[14px] font-bold">
+                {verdict.title}
+                {result.playerGuess && <span className={`font-medium ${verdict.sub}`}> · {t("result.guessLabel")}: {result.playerGuess}</span>}
+              </span>
               {!!result.tokensEarned && (
-                <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#07060A] text-[#FBBF24] text-xs font-bold whitespace-nowrap">
-                  +{result.tokensEarned} 🪙
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#07060A] py-0.5 pl-1 pr-2 text-[12px] font-bold text-cc-gold">
+                  <CoinIcon size={16} />+{result.tokensEarned}
                 </span>
               )}
             </motion.div>
           )}
-
-          {/* Daily challenge: place on today's leaderboard */}
-          {result.dailyRank && (
-            <button
-              onClick={() => { playTap(); onLeaderboard?.(); }}
-              className="cc-press flex items-center justify-between px-4 py-3 rounded-[22px] bg-[#FBBF24] text-[#07060A] text-sm font-bold"
-            >
-              <span>🏆 {t("board.rank").replace("{rank}", String(result.dailyRank)).replace("{total}", String(result.dailyTotal || result.dailyRank))}</span>
-              <span aria-hidden>›</span>
-            </button>
-          )}
-
-          {/* Drawing vs. reality */}
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="grid grid-cols-2 gap-2.5">
-            <figure className="rounded-[22px] bg-[#FF1A6C] p-2">
-              <div className="aspect-square rounded-[16px] overflow-hidden bg-[#0A0A0A]">
-                {result.imageData
-                  ? <img src={result.imageData} alt={drawingLabel} className="w-full h-full object-contain" />
-                  : <div className="w-full h-full flex items-center justify-center text-4xl">🎨</div>}
-              </div>
-              <figcaption className="px-1.5 pt-2 pb-0.5 text-xs font-semibold text-white">{drawingLabel}</figcaption>
-            </figure>
-            <figure className="rounded-[22px] bg-[#17141D] p-2">
-              <div className="aspect-square rounded-[16px] bg-[#0F0D14] flex items-center justify-center">
-                <span className="text-[4.5rem] leading-none" role="img" aria-label={result.word}>{result.wordEmoji || "❓"}</span>
-              </div>
-              <figcaption className="px-1.5 pt-2 pb-0.5 text-xs font-semibold text-[#B9B3C7]">{t("result.reality")}</figcaption>
-            </figure>
-          </motion.div>
-
-          {/* Score */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }} className="px-4 py-3.5 rounded-[22px] bg-[#17141D]">
-            <div className="flex items-baseline justify-between">
-              <p className="text-sm text-[#8C8798] flex items-center gap-2">
-                {t("result.drawingScore")}
-                {stats?.newBest && (
-                  <span className="rounded-full bg-[#FBBF24] text-[#07060A] text-[0.7rem] font-bold px-2 py-0.5">{t("result.newBest")}</span>
-                )}
-              </p>
-              <p className="text-sm font-bold" style={{ color }}>{getScoreLabel(score)}</p>
-            </div>
-            <div className="flex items-center gap-3 mt-1">
-              <p className="font-display font-bold leading-none tabular-nums" style={{ color }}>
-                <span className="text-[2.6rem]">{shownScore}</span><span className="text-base text-[#8C8798]">/100</span>
-              </p>
-              <div className="flex-1 h-2 rounded-full bg-[#07060A] overflow-hidden">
-                <div className="h-full rounded-full transition-[width] duration-700 ease-out" style={{ width: `${shownScore}%`, backgroundColor: color }} />
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Bet ticket */}
-          {betText && (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.28 }}
-              role="status"
-              aria-label={t("bet.ticket")}
-              className={`flex items-center gap-3 px-4 py-3 rounded-[22px] border-2 border-dashed ${bet.kind === "lose" ? "border-[#FCA5A5]/60 bg-[#17141D]" : "border-[#FBBF24]/60 bg-[#17141D]"}`}
-            >
-              <span className="text-2xl leading-none flex-shrink-0" aria-hidden>🎟️</span>
-              <div className="min-w-0">
-                <p className="text-xs text-[#8C8798]">{t("bet.ticket")}</p>
-                <p className="font-display text-[0.95rem] font-bold leading-snug text-[#F7F3FF]">{betText}</p>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Your progress */}
-          {stats && (
-            <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="grid grid-cols-3 gap-2.5">
-              {[
-                { label: t("result.average"), value: String(stats.average) },
-                { label: t("result.best"), value: String(stats.best) },
-                { label: t("result.streak"), value: t("result.days").replace("{n}", String(streak)) },
-              ].map((item) => (
-                <div key={item.label} className="rounded-[18px] bg-[#17141D] px-3 py-2.5">
-                  <dt className="text-xs text-[#8C8798]">{item.label}</dt>
-                  <dd className="mt-0.5 font-display text-xl font-bold text-[#F7F3FF] tabular-nums">{item.value}</dd>
-                </div>
-              ))}
-            </motion.dl>
-          )}
-
-          {/* The jury */}
-          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
-            <p className="rounded-[20px] rounded-tl-[6px] bg-[#FBBF24] text-[#07060A] px-4 py-3 text-[0.95rem] font-semibold leading-snug">{comment}</p>
-          </motion.div>
         </div>
+
+        {/* Signature: the drawing taped onto paper, the real thing pinned beside it, the score stamped on. */}
+        <div className="relative flex min-h-0 flex-1 items-center justify-center" style={{ containerType: "size" }}>
+          <figure
+            className="cc-paper cc-drop relative flex max-h-full flex-col rounded-[6px] p-3 pb-2.5"
+            style={{ width: "min(100cqw, calc(100cqh - 40px))", "--r": "-1.5deg" } as CSSProperties}
+          >
+            <span className="cc-tape -top-2.5 left-1/2 -ml-9 -rotate-3" aria-hidden />
+            {/* The drawing stays square while there is room, and gives way (never the jury's line) when there isn't. */}
+            <div className="relative aspect-square min-h-0 w-full shrink">
+              <div className="relative size-full overflow-hidden rounded-[3px] bg-[#0A0A0A]">
+                {result.imageData
+                  ? <img src={result.imageData} alt={drawingLabel} className="size-full object-contain" />
+                  : <div className="flex size-full items-center justify-center text-cc-ink-3"><Palette className="size-10" aria-hidden /></div>}
+                <span className="cc-hand absolute left-2.5 top-1.5 text-[17px] leading-none text-white/60">{drawingLabel}</span>
+              </div>
+              {/* Score stamp */}
+              <div
+                className="cc-stamp absolute -bottom-4 -right-4 flex size-[76px] flex-col items-center justify-center rounded-full border-[3px] bg-[#07060A] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.9)]"
+                style={{ borderColor: color }}
+                role="img"
+                aria-label={`${t("result.drawingScore")}: ${score}/100, ${getScoreLabel(score)}`}
+              >
+                <span className="font-display text-[28px] font-bold leading-none tabular-nums" style={{ color }}>{shownScore}</span>
+                <span className="text-[10px] font-bold text-white/55">/100</span>
+              </div>
+            </div>
+            {/* The real thing */}
+            <div className="absolute -right-3 top-6 flex w-[27%] rotate-[5deg] flex-col items-center rounded-[14px] border border-white/10 bg-[#1C1824] px-1 pb-1.5 pt-2 shadow-[0_14px_24px_-12px_rgba(0,0,0,0.8)]">
+              <span className="text-[clamp(26px,9cqw,44px)] leading-none" role="img" aria-label={result.word}>{result.wordEmoji || "❓"}</span>
+              <span className="cc-hand mt-1 line-clamp-2 max-w-full px-0.5 text-center text-[14px] leading-[13px] text-white/65">{t("result.reality")}</span>
+            </div>
+            {/* The jury, handwritten */}
+            <figcaption className="cc-hand mt-3.5 shrink-0 pr-8 text-[20px] leading-[21px] text-[#07060A]">{comment}</figcaption>
+          </figure>
+        </div>
+
+        {/* Score label + your progress */}
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="shrink-0">
+          <div className="mb-1.5 flex items-center justify-center gap-2">
+            <span className="text-[13px] font-bold" style={{ color }}>{getScoreLabel(score)}</span>
+            {stats?.newBest && <Badge>{t("result.newBest")}</Badge>}
+          </div>
+          {stats && (
+            <dl>
+              <StatGroup
+                items={[
+                  { label: t("result.average"), value: String(stats.average) },
+                  { label: t("result.best"), value: String(stats.best) },
+                  { label: t("result.streak"), value: t("result.days").replace("{n}", String(streak)) },
+                ]}
+              />
+            </dl>
+          )}
+        </motion.div>
+
+        {/* Bet ticket */}
+        {betText && (
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35 }}
+            role="status"
+            aria-label={t("bet.ticket")}
+            className={`flex shrink-0 items-center gap-3 rounded-[18px] border border-dashed bg-cc-surface-1 px-3.5 py-2.5 ${bet.kind === "lose" ? "border-cc-red/50" : "border-cc-gold/50"}`}
+          >
+            <Ticket className={`size-5 shrink-0 ${bet.kind === "lose" ? "text-cc-red" : "text-cc-gold"}`} aria-hidden />
+            <p className="line-clamp-2 min-w-0 text-[14px] font-semibold leading-[18px] text-cc-ink">{betText}</p>
+          </motion.div>
+        )}
       </main>
 
-      <footer className="relative z-10 px-5 pb-7 pt-3 bg-[#07060A]">
-        <div className="mx-auto w-full max-w-[380px] flex flex-col gap-2">
-          {peak && <p className="text-center text-xs text-[#FBBF24]">{t("result.lastFreeNote")}</p>}
-          <button
-            onClick={() => { playTap(); if (peak) onPeakOffer?.(); else onPlayAgain(); }}
-            className="cc-press w-full h-14 rounded-2xl bg-[#FF1A6C] text-white font-bold text-base"
-          >
-            {peak ? t("result.oneMore") : t("result.playAgain")}
-          </button>
+      <footer className="relative z-10 shrink-0 px-5 pb-4 pt-3">
+        {peak && <p className="mb-2 text-center text-[12px] font-medium text-cc-gold">{t("result.lastFreeNote")}</p>}
+        <Button onClick={() => { playTap(); if (peak) onPeakOffer?.(); else onPlayAgain(); }} className="w-full" icon={<RotateCcw className="size-[18px] shrink-0" aria-hidden />}>
+          {peak ? t("result.oneMore") : t("result.playAgain")}
+        </Button>
+        <div className={`mt-2 grid gap-2 ${peak ? "grid-cols-3" : "grid-cols-2"}`}>
           {peak && (
-            <button
-              onClick={() => { playTap(); onHome(); }}
-              className="cc-press w-full h-12 rounded-2xl bg-[#17141D] text-[#F7F3FF] text-sm font-semibold"
-            >
+            <Button variant="secondary" size="md" onClick={() => { playTap(); onHome(); }}>
               {t("result.tomorrow")}
-            </button>
+            </Button>
           )}
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={() => void handleVideo()}
-              disabled={videoProgress !== null}
-              className="cc-press h-12 flex items-center justify-center gap-2 rounded-2xl bg-[#FBBF24] text-[#07060A] text-sm font-bold disabled:opacity-60"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M7 4.5v15l13-7.5z" /></svg>
-              {t("result.video")}
-            </button>
-            <button
-              onClick={() => void handleSave()}
-              disabled={!result.imageData || cardBusy}
-              className="cc-press h-12 flex items-center justify-center gap-2 rounded-2xl bg-[#17141D] text-[#F7F3FF] text-sm font-semibold disabled:opacity-40"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" /><path d="m16 6-4-4-4 4" /><path d="M12 2v13" /></svg>
-              {t("result.image")}
-            </button>
-          </div>
-          <div className="flex justify-center gap-6">
-            {!peak && (
-              <button onClick={() => { playTap(); onHome(); }} className="text-[#8C8798] text-sm font-medium min-h-11 px-2">
-                {t("common.home")}
-              </button>
-            )}
-            {onReport && (
-              <button onClick={() => { playTap(); onReport(); }} className="text-red-300/70 text-sm font-medium py-2">
-                {t("report.link")}
-              </button>
-            )}
-          </div>
+          <Button variant="secondary" size="md" onClick={() => void handleVideo()} disabled={videoProgress !== null} className="text-cc-gold" icon={<Clapperboard className="size-4 shrink-0" aria-hidden />}>
+            {t("result.video")}
+          </Button>
+          <Button variant="secondary" size="md" onClick={() => void handleSave()} disabled={!result.imageData || cardBusy} icon={<Share className="size-4 shrink-0 text-cc-ink-2" aria-hidden />}>
+            {t("result.image")}
+          </Button>
         </div>
       </footer>
-      {videoProgress !== null && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex flex-col items-center justify-center gap-4 px-10" role="status" aria-live="polite">
-          <span className="text-4xl">🎬</span>
-          <p className="text-white font-bold">{t("result.videoMaking")}</p>
-          <div className="w-full max-w-[260px] h-2 rounded-full bg-white/10 overflow-hidden">
-            <div className="h-full bg-amber-400 transition-[width] duration-200" style={{ width: `${Math.round(videoProgress * 100)}%` }} />
-          </div>
-        </div>
-      )}
-    </div>
+      {videoProgress !== null && <ProgressOverlay label={t("result.videoMaking")} progress={videoProgress} />}
+    </Screen>
   );
 }
