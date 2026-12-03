@@ -30,11 +30,11 @@ export default function PrivacySheet({ open, onClose, page = "privacy" }: { open
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
             onClick={(event) => event.stopPropagation()}
-            className="w-full h-[88%] bg-[#0b0b0d] rounded-t-3xl border-t border-white/10 flex flex-col overflow-hidden"
+            className="w-full h-[88%] bg-[#121016] rounded-t-[28px] border-t border-white/10 flex flex-col overflow-hidden"
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
               <h2 className="text-white font-bold">{t(TITLE_KEY[page])}</h2>
-              <button onClick={onClose} aria-label="close" className="size-9 rounded-full bg-white/[0.06] text-white/60 text-lg">×</button>
+              <button onClick={onClose} aria-label="close" className="size-11 rounded-full bg-white/[0.06] text-white/60 text-lg">×</button>
             </div>
             <iframe title={page} src={`${PRIVACY_BASE}/${page}.html#${locale === "tr" ? "tr" : "en"}`} className="flex-1 w-full bg-[#0b0b0d]" />
           </motion.div>

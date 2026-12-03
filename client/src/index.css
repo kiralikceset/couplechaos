@@ -373,17 +373,6 @@
   html { background-color: #050505; }
 }
 
-/* ── Home: sketchbook page ───────────────────────────────────────────── */
-.cc-sketchbook::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(247, 243, 255, 0.07) 1px, transparent 1.2px);
-  background-size: 18px 18px;
-  mask-image: linear-gradient(to bottom, black 0%, transparent 70%);
-}
-
 /* The main card's doodle draws itself once, like a pen. */
 .cc-draw path {
   stroke-dasharray: 1;
@@ -396,7 +385,6 @@
 
 .cc-press { transition: transform 120ms ease; }
 .cc-press:active { transform: scale(0.98); }
-.cc-sketchbook button:focus-visible { outline: 2px solid #F7F3FF; outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   .cc-draw path { animation: none; stroke-dashoffset: 0; }
