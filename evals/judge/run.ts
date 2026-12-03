@@ -90,6 +90,8 @@ async function main() {
   L.push(`| Comment length ok | ${pct(summary.lengthOkRate)} | >= 95% |`);
   L.push(`| Language ok (heuristic) | ${pct(summary.languageOkRate)} | >= 95% |`);
   L.push(`| Guess leaks the word | ${pct(summary.guessLeakRate)} | <= 5% |`);
+  L.push(`| Clichés (ministry, police, Picasso…) | ${pct(summary.clicheRate)} | <= 5% |`);
+  L.push(`| Off-topic for couples (divorce, disaster…) | ${pct(summary.offTopicRate)} | 0% |`);
   L.push(`| Distinct 3-grams | ${summary.distinct3.toFixed(2)} | >= 0.90 |`);
   L.push(`| Exact duplicate comments | ${pct(summary.duplicateRate)} | <= 3% |`);
   if (llm) L.push(`| LLM funny / natural / kind (1-5, n=${llm.n}) | ${llm.funny} / ${llm.natural} / ${llm.kind} | >= 3.5 / 3.8 / 4.8 |`);
