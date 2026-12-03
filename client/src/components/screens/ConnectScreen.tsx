@@ -107,6 +107,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
   function pickBet(id: string, premium: boolean) {
     playTap();
     if (premium && isCategoryLocked("custom")) {
+      setBetOpen(false);
       onLockedPack?.();
       return;
     }
@@ -411,7 +412,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
                         className={`cc-press w-full flex items-center gap-3 min-h-[56px] px-4 rounded-[18px] border-2 text-left transition-colors ${bet ? "bg-[#FBBF24] border-[#FBBF24] text-[#07060A]" : "bg-[#17141D] border-[#17141D] text-[#F7F3FF]"}`}
                       >
                         <span className="text-xl" aria-hidden>{bet ? (BETS.find((c) => c.id === bet)?.emoji ?? "🎟️") : "🎟️"}</span>
-                        <span className="flex-1 min-w-0 font-semibold truncate">{bet ? (BETS.find((c) => c.id === bet)?.owe[locale] ?? t("bet.none")) : t("bet.none")}</span>
+                        <span className="flex-1 min-w-0 font-semibold truncate">{bet ? ((() => { const c = BETS.find((x) => x.id === bet); return c ? (c.owe[locale] || c.owe.en) : t("bet.none"); })()) : t("bet.none")}</span>
                         <span className={`text-sm ${bet ? "text-[#07060A]/70" : "text-[#8C8798]"}`}>{t("bet.change")} ›</span>
                       </button>
                     </div>
@@ -538,6 +539,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
       <AnimatePresence>
         {betOpen && (
           <motion.div
+            key="bet"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -598,6 +600,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
         )}
         {ownOpen && (
           <motion.div
+            key="own"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
