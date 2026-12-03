@@ -429,8 +429,8 @@
 }
 
 /* Login: the polaroid drops in, the couple draws itself, stickers pop around it. */
-.cc-login-card { opacity: 0; transform: translateY(24px) rotate(-8deg) scale(.92); animation: cc-login-card .55s cubic-bezier(.3,1.4,.5,1) .05s forwards; }
-@keyframes cc-login-card { to { opacity: 1; transform: rotate(-3deg); } }
+.cc-login-card { opacity: 0; transform: translateY(20px) scale(.94); animation: cc-login-card .5s cubic-bezier(.3,1.3,.5,1) .05s forwards; }
+@keyframes cc-login-card { to { opacity: 1; transform: none; } }
 .cc-login-draw path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: cc-login-pen .55s cubic-bezier(.6,0,.3,1) .45s forwards; }
 @keyframes cc-login-pen { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
 .cc-login-draw .cc-d2 { animation-delay: .75s; }
@@ -444,7 +444,8 @@
 @keyframes cc-chip-in { to { opacity: 1; transform: rotate(var(--r)); } }
 @keyframes cc-chip-float { from { opacity: 1; transform: rotate(var(--r)) translateY(0); } to { opacity: 1; transform: rotate(calc(var(--r) * -1)) translateY(-7px); } }
 @media (prefers-reduced-motion: reduce) {
-  .cc-login-card, .cc-login-chip { animation: none; opacity: 1; transform: rotate(-3deg); }
+  .cc-login-card { animation: none; opacity: 1; transform: none; }
+  .cc-login-chip { animation: none; opacity: 1; transform: rotate(var(--r)); }
   .cc-login-draw path { animation: none; stroke-dashoffset: 0; opacity: 1; }
 }
 
@@ -460,7 +461,7 @@
 }
 
 /* ---------- Welcome (first onboarding screen) ---------- */
-.cc-welcome-glow { position: absolute; inset: -20% -30% auto; height: 75%; background: radial-gradient(closest-side at 40% 55%, rgba(255,26,108,.28), transparent 70%), radial-gradient(closest-side at 75% 35%, rgba(124,92,255,.18), transparent 70%); pointer-events: none; }
+.cc-welcome-glow { position: absolute; inset: -20% -30% auto; height: 75%; background: radial-gradient(closest-side at 40% 55%, rgba(255,26,108,.2), transparent 70%); pointer-events: none; }
 .cc-w-tape { position: absolute; left: 50%; top: -12px; width: 74px; height: 24px; margin-left: -37px; background: rgba(251,191,36,.75); transform: rotate(-4deg); border-radius: 3px; }
 .cc-w-paper { opacity: 0; transform: translateY(30px) rotate(-14deg) scale(.9); animation: cc-w-paper .6s cubic-bezier(.3,1.35,.5,1) .05s forwards; }
 @keyframes cc-w-paper { to { opacity: 1; transform: rotate(-6deg); } }
@@ -479,7 +480,8 @@
   .cc-w-paper, .cc-w-real, .cc-w-stamp, .cc-w-verdict, .cc-w-up { animation: none; opacity: 1; }
   .cc-w-paper { transform: rotate(-6deg); } .cc-w-real { transform: rotate(7deg); } .cc-w-stamp { transform: rotate(-12deg); } .cc-w-verdict, .cc-w-up { transform: none; }
 }
-@media (max-height: 720px) { .cc-w-stage { transform: scale(.8); margin: -30px 0; } }
+@media (max-height: 800px) { .cc-w-stage { transform: scale(.86); margin: -22px 0; } }
+@media (max-height: 700px) { .cc-w-stage { transform: scale(.74); margin: -42px 0; } }
 
 /* ── Couple Chaos UI primitives (components/ui/cc.tsx) ───────────────── */
 .cc-hand { font-family: var(--font-hand); font-weight: 700; letter-spacing: 0; }
@@ -495,7 +497,6 @@
 /* Signature paper (welcome hero, result card) */
 .cc-paper {
   background: var(--cc-paper);
-  color: #07060A;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 24px 40px -20px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 .cc-tape {
@@ -523,3 +524,5 @@
   .cc-drop { transform: rotate(var(--r, -1.5deg)); }
   .cc-stamp { transform: rotate(-8deg); }
 }
+
+@media (max-height: 760px) { .cc-login-hero { max-width: 236px; } }
