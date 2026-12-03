@@ -2,7 +2,7 @@
  * Judge evaluation runner.
  *   pnpm eval:judge            real run (needs GEMINI_API_KEY or ANTHROPIC_API_KEY, optional AI_PROVIDER)
  *   pnpm eval:judge --dry      code graders on fixture.json, no network
- * Flags: --runs=2 --concurrency=3 --limit=N
+ * Flags: --runs=2 --concurrency=3 --limit=N --gap=ms (pause between calls, for free-tier rate limits) --retries=3
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -17,6 +17,9 @@ const flag = (name: string, fallback: number) => Number(args.find((a) => a.start
 const dry = args.includes("--dry");
 const runs = flag("runs", 2);
 const concurrency = Math.min(3, flag("concurrency", 3));
+const gap = flag("gap", 0);
+const retries = flag("retries", 3);
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const limit = flag("limit", 0);
 
 const cases: Case[] = JSON.parse(readFileSync(join(here, "dataset.json"), "utf8"));
@@ -40,7 +43,13 @@ async function collect(): Promise<Sample[]> {
   await pool(jobs, concurrency, async ({ c, run }) => {
     const t0 = Date.now();
     const imageData = `data:image/png;base64,${readFileSync(join(here, c.image)).toString("base64")}`;
-    const r = await judgeDrawing({ imageData, word: c.word, locale: c.locale, mode: "classic" }).catch(() => null);
+    let r = await judgeDrawing({ imageData, word: c.word, locale: c.locale, mode: "classic" }).catch(() => null);
+    // A rate-limited call comes back without a score: wait and try again, longer each time.
+    for (let attempt = 1; attempt <= retries && (!r || typeof r.score !== "number"); attempt++) {
+      await sleep(20000 * attempt);
+      r = await judgeDrawing({ imageData, word: c.word, locale: c.locale, mode: "classic" }).catch(() => null);
+    }
+    if (gap) await sleep(gap);
     out.push({ caseId: c.id, run, score: r ? r.score : null, comment: r?.comment || "", guess: r?.guess, ms: Date.now() - t0 });
     process.stdout.write(`\r${++done}/${jobs.length}`);
   });
