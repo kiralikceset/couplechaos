@@ -244,7 +244,7 @@ export function StatGroup({ items, className }: { items: Array<{ label: ReactNod
           <dd className={cn("font-display text-[20px] font-bold leading-6 tabular-nums", item.tone === "gold" ? "text-cc-gold" : "text-cc-ink")}>
             {item.value}
           </dd>
-          <dt className="mt-0.5 truncate text-[12px] font-medium leading-4 text-cc-ink-3">{item.label}</dt>
+          <dt className="mt-0.5 line-clamp-2 text-[12px] font-medium leading-[14px] text-cc-ink-3">{item.label}</dt>
         </div>
       ))}
     </Card>
