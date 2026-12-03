@@ -315,7 +315,14 @@ export const COMMENT_TRICKS = [
   "grudgingly admit one tiny thing is fine, then ruin it",
 ] as const;
 
-function commentPrompt(word: string, mode: "classic" | "co-draw", languages: Locale[], trick: string = COMMENT_TRICKS[Math.floor(Math.random() * COMMENT_TRICKS.length)]): string {
+function commentPrompt(
+  word: string,
+  mode: "classic" | "co-draw",
+  languages: Locale[],
+  trick: string = COMMENT_TRICKS[Math.floor(Math.random() * COMMENT_TRICKS.length)],
+  // The eval showed "darling/sevgilim" in nearly every line once allowed: keep it to about one in three.
+  petName: boolean = Math.random() < 0.33,
+): string {
   const output = languages.length === 1
     ? [`Write "guess" and "comment" in ${LANGUAGE_NAMES[languages[0]]}.`, 'Reply with ONLY this JSON: {"recognisable": true|false, "guess": "...", "comment": "..."}']
     : [
@@ -327,13 +334,14 @@ function commentPrompt(word: string, mode: "classic" | "co-draw", languages: Loc
     `The secret word was "${word}". ${mode === "co-draw" ? "Both partners drew it together on one canvas." : "The drawer only had text hints from their partner."}`,
     "Be STRICT: would a stranger who did NOT know the word recognise it? Do not see the word in random lines.",
     "\"recognisable\": your honest answer to that.",
-    "\"guess\": what it actually looks like, funny and specific, in plain words (max 6 words).",
+    "\"guess\": what it actually looks like, funny and specific, in plain words (max 6 words). Never the secret word itself or an obvious synonym.",
     "\"comment\": one or two SHORT sentences, max 120 characters, 1 emoji. People screenshot it and send it to friends.",
-    "Talk like a real snob talks out loud, not like an essay: short, spoken, everyday words with an arrogant, theatrical tone (sighs, 'darling', eye-rolls). No bookish or technical words (aesthetic, geometry, composition, specimen, masterpiece), no long setups.",
+    "Talk like a real snob talks out loud, not like an essay: short, spoken, everyday words with an arrogant, theatrical tone (sighs, eye-rolls). No bookish or technical words (aesthetic, geometry, composition, specimen, masterpiece), no long setups.",
+    petName ? "You may use one pet name (darling, sweetie or the native equivalent)." : "Do NOT use pet names (darling, sweetie, sevgilim, tatlım, hayatım, cariño, Schatz) this time.",
     `Angle for this one: ${trick}. Fresh wording; no catchphrases.`,
     "Never mention ministries, governments, police, courts, arrests, museums calling, or art historians (Picasso, Louvre, cubism): they are overused.",
     "Never say \"nice try\", \"good effort\", \"not bad\" or \"keep practising\"; never explain the joke. Recognisable: a warm backhanded compliment that still makes them smile, never contempt. Not recognisable: a playful roast.",
-    "Players are couples having a cosy evening. Never joke about breakups, divorce, exes, cheating, death, illness, mental health, disasters (earthquakes, war, terror, explosions), blood or violence.",
+    "Players are couples having a cosy evening. Never joke about breakups, divorce, exes, cheating, death, illness, mental health, disasters (earthquakes, war, terror, explosions), blood, bleeding eyes or violence.",
     "Mock the drawing and the teamwork, never people's looks, bodies, identity or intelligence. No sexual content, profanity or slurs.",
     "Write natural, everyday language a witty friend would text, with correct spelling and all native letters (Turkish: ç ğ ı İ ö ş ü).",
     ...output,
