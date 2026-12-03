@@ -237,7 +237,7 @@ export default function GameScreen({
           <div className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-cc-hairline bg-cc-surface-1 px-3 py-1.5">
             <span className="text-[26px] leading-none" aria-hidden>{wordEmoji || "🤫"}</span>
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase leading-[14px] tracking-[0.06em] text-cc-pink truncate">{t("game.dontSay").replace(TRAILING_EMOJI, "")}</p>
+              <p className="text-[10.5px] font-bold uppercase leading-[13px] tracking-[0.05em] text-cc-pink">{t("game.dontSay").replace(TRAILING_EMOJI, "")}</p>
               {/* Scenes can be a few words: wrap instead of cutting, the describer must see all of it. */}
               <h1 className={`line-clamp-2 font-display font-bold leading-tight text-cc-ink ${(word || "").length > 18 ? "text-[15px]" : "text-[18px]"}`}>{word || "???"}</h1>
             </div>

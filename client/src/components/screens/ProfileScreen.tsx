@@ -246,7 +246,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
               <div className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-1">
                 <span className="inline-flex min-w-0 items-center gap-3 text-[15px] font-medium">
                   <IconTile><UserRound className="size-[18px]" /></IconTile>
-                  <span className="truncate">{accountLabel}</span>
+                  <span className="line-clamp-2 leading-[18px]">{accountLabel}</span>
                 </span>
                 {account ? (
                   <button onClick={() => void handleSignOut()} className="cc-press -mr-2 h-11 shrink-0 rounded-full px-3 text-[13px] font-semibold text-cc-ink-2">{t("profile.signOut")}</button>
