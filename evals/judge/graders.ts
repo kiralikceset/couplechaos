@@ -103,6 +103,9 @@ export function distinct3(comments: string[]): number {
 }
 /** Punchlines the prompt bans because the model leaned on them (first eval: ~50% of comments). */
 export const CLICHE = /minist|bakanl|polic|polis|arrest|tutukla|picasso|louvre|kübizm|kubism|cubis|museum|müze/i;
+/** Bookish or critic words that make a comment sound stiff instead of like a friend's text. */
+export const FANCY = /estetik|aesthetic|ästhet|estétic|geometri|geometr|başyapıt|masterpiece|meisterwerk|obra maestra|specimen|örnek teşkil|avant-garde|sanat eseri|work of art|kunstwerk|magnificent|muhteşem bir eser|exquisite|sublime/i;
+
 /** Topics that do not belong in a couples' game night. */
 export const OFF_TOPIC = /divorc|boşan|scheid|divorci|\bex\b|ex-|eski sevgili|eski nişan|deprem|earthquake|erdbeben|terremoto|terör|terror|nüklee|nuclear|nuklear|explos|patlam|ruh sağl|mental|depress|krize|kanıyor|blut|blood|sangr|ölü|death|tod\b|muerte|huzurev/i;
 
@@ -125,6 +128,8 @@ export interface CodeSummary {
   duplicateRate: number;
   clicheRate: number;
   offTopicRate: number;
+  fancyRate: number;
+  meanLength: number;
 }
 
 export function summarize(cases: Case[], samples: Sample[]): CodeSummary {
@@ -157,5 +162,7 @@ export function summarize(cases: Case[], samples: Sample[]): CodeSummary {
     duplicateRate: duplicateRate(comments),
     clicheRate: comments.length ? comments.filter((c) => CLICHE.test(c)).length / comments.length : 0,
     offTopicRate: comments.length ? comments.filter((c) => OFF_TOPIC.test(c)).length / comments.length : 0,
+    fancyRate: comments.length ? comments.filter((c) => FANCY.test(c)).length / comments.length : 0,
+    meanLength: comments.length ? Math.round(comments.reduce((a, c) => a + c.length, 0) / comments.length) : 0,
   };
 }
