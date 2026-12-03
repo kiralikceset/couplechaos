@@ -9,7 +9,8 @@ async function load() {
   vi.resetModules();
   return import("./analytics");
 }
-const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+// The SDK loads with a dynamic import; under CPU load that takes longer than one tick.
+const flush = () => new Promise((resolve) => setTimeout(resolve, 50));
 
 beforeEach(() => {
   storage.clear();
@@ -39,7 +40,7 @@ describe("analytics", () => {
     vi.stubEnv("VITE_POSTHOG_KEY", "phc_test");
     const a = await load();
     a.track("game_finished", { score_bucket: "61-80" });
-    await flush();
+    await vi.waitFor(() => expect(posthog.capture).toHaveBeenCalled(), { timeout: 3000 });
     expect(posthog.init.mock.calls[0][1]).toMatchObject({
       api_host: "https://eu.i.posthog.com",
       autocapture: false,
