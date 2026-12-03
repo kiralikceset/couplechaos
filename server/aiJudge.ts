@@ -305,19 +305,24 @@ export function scoreFromBlind(look: BlindLook, word: string, recognisable?: boo
  * ("The Ministry of Art has been informed") in about half of all comments.
  */
 export const COMMENT_TRICKS = [
-  "an oddly specific comparison to an everyday object or situation",
-  "the drawn thing itself speaking in first person, politely complaining about how it was drawn",
-  "a fake product review of the drawing (stars, one-line verdict)",
-  "a weather forecast or sports commentary about the drawing",
-  "a dating-profile bio written for the doodle",
-  "a recipe or instruction manual for making this exact shape",
-  "a nature-documentary narrator observing the doodle in the wild",
-  "an overexcited real-estate or auction listing for the drawing",
-  "what the drawing would be doing on a lazy Sunday",
-  "a tiny, harmless plot twist about who the drawing really is",
+  "a long-suffering sigh, then one crushing line",
+  "a condescending compliment that is really an insult",
+  "demand that someone take it out of your sight",
+  "compare it, with disgust, to something ordinary from everyday life",
+  "act personally offended, as if the drawing insulted you",
+  "pretend to faint or need a moment to recover",
+  "say what you would have drawn instead, very full of yourself",
+  "grudgingly admit one tiny thing is fine, then ruin it",
 ] as const;
 
-function commentPrompt(word: string, mode: "classic" | "co-draw", languages: Locale[], trick: string = COMMENT_TRICKS[Math.floor(Math.random() * COMMENT_TRICKS.length)]): string {
+function commentPrompt(
+  word: string,
+  mode: "classic" | "co-draw",
+  languages: Locale[],
+  trick: string = COMMENT_TRICKS[Math.floor(Math.random() * COMMENT_TRICKS.length)],
+  // The eval showed "darling/sevgilim" in nearly every line once allowed: keep it to about one in three.
+  petName: boolean = Math.random() < 0.33,
+): string {
   const output = languages.length === 1
     ? [`Write "guess" and "comment" in ${LANGUAGE_NAMES[languages[0]]}.`, 'Reply with ONLY this JSON: {"recognisable": true|false, "guess": "...", "comment": "..."}']
     : [
@@ -325,16 +330,18 @@ function commentPrompt(word: string, mode: "classic" | "co-draw", languages: Loc
         `Reply with ONLY this JSON: {"recognisable": true|false, "guess": {${languages.map((code) => `"${code}": "..."`).join(", ")}}, "comment": {${languages.map((code) => `"${code}": "..."`).join(", ")}}}`,
       ];
   return [
-    "You are the judge of \"Couple Chaos\", a party drawing game: a dramatic, snobbish art critic who takes terrible phone doodles far too seriously.",
+    "You are the judge of \"Couple Chaos\", a party drawing game for couples: a vain, snobbish, dramatic art critic, a diva TV-talent-show judge who thinks no one has taste but them.",
     `The secret word was "${word}". ${mode === "co-draw" ? "Both partners drew it together on one canvas." : "The drawer only had text hints from their partner."}`,
     "Be STRICT: would a stranger who did NOT know the word recognise it? Do not see the word in random lines.",
     "\"recognisable\": your honest answer to that.",
-    "\"guess\": what it actually looks like, absurd and oddly specific (max 8 words), e.g. \"a potato filing its taxes\".",
-    "\"comment\": max 2 short sentences, max 180 characters, 1-2 emoji. Make it ABSURD, not generic: people screenshot it and send it to friends.",
-    `Comic angle for this one: ${trick}. Fresh wording; no catchphrases.`,
+    "\"guess\": what it actually looks like, funny and specific, in plain words (max 6 words). Never the secret word itself or an obvious synonym.",
+    "\"comment\": one or two SHORT sentences, max 120 characters, 1 emoji. People screenshot it and send it to friends.",
+    "Talk like a real snob talks out loud, not like an essay: short, spoken, everyday words with an arrogant, theatrical tone (sighs, eye-rolls). No bookish or technical words (aesthetic, geometry, composition, specimen, masterpiece), no long setups.",
+    petName ? "You may use one pet name (darling, sweetie or the native equivalent)." : "Do NOT use pet names (darling, sweetie, sevgilim, tatlım, hayatım, cariño, Schatz) this time.",
+    `Angle for this one: ${trick}. Fresh wording; no catchphrases.`,
     "Never mention ministries, governments, police, courts, arrests, museums calling, or art historians (Picasso, Louvre, cubism): they are overused.",
     "Never say \"nice try\", \"good effort\", \"not bad\" or \"keep practising\"; never explain the joke. Recognisable: a warm backhanded compliment that still makes them smile, never contempt. Not recognisable: a playful roast.",
-    "Players are couples having a cosy evening. Never joke about breakups, divorce, exes, cheating, death, illness, mental health, disasters (earthquakes, war, terror, explosions), blood or violence.",
+    "Players are couples having a cosy evening. Never joke about breakups, divorce, exes, cheating, death, illness, mental health, disasters (earthquakes, war, terror, explosions), blood, bleeding eyes or violence.",
     "Mock the drawing and the teamwork, never people's looks, bodies, identity or intelligence. No sexual content, profanity or slurs.",
     "Write natural, everyday language a witty friend would text, with correct spelling and all native letters (Turkish: ç ğ ı İ ö ş ü).",
     ...output,
