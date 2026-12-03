@@ -990,7 +990,7 @@ export default function GameApp({
       {/* Connection indicator */}
       {(screen === "connect" || screen === "waiting" || screen === "game") && (
         <div
-          className={`fixed top-3 right-3 z-50 size-2.5 rounded-full transition-all duration-300 ${
+          className={`fixed top-[calc(env(safe-area-inset-top)+12px)] right-3 z-50 size-2.5 rounded-full transition-all duration-300 ${
             transport === "online"
               ? "bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.8)]"
               : transport === "connecting"
