@@ -305,16 +305,14 @@ export function scoreFromBlind(look: BlindLook, word: string, recognisable?: boo
  * ("The Ministry of Art has been informed") in about half of all comments.
  */
 export const COMMENT_TRICKS = [
-  "an oddly specific comparison to an everyday object or situation",
-  "the drawn thing itself speaking in first person, politely complaining about how it was drawn",
-  "a fake product review of the drawing (stars, one-line verdict)",
-  "a weather forecast or sports commentary about the drawing",
-  "a dating-profile bio written for the doodle",
-  "a recipe or instruction manual for making this exact shape",
-  "a nature-documentary narrator observing the doodle in the wild",
-  "an overexcited real-estate or auction listing for the drawing",
-  "what the drawing would be doing on a lazy Sunday",
-  "a tiny, harmless plot twist about who the drawing really is",
+  "say what it honestly looks like at first glance, compared to something from ordinary home life",
+  "tease the drawer, like a friend would",
+  "tease the partner who gave the hints",
+  "fake-proud reaction, like a parent sticking it on the fridge",
+  "playfully threaten to show it to everyone",
+  "a quick 'wait... is that a ...?' double take",
+  "react like you just laughed out loud and can't stop",
+  "a short, cheeky 'if this were real life' line",
 ] as const;
 
 function commentPrompt(word: string, mode: "classic" | "co-draw", languages: Locale[], trick: string = COMMENT_TRICKS[Math.floor(Math.random() * COMMENT_TRICKS.length)]): string {
@@ -325,13 +323,14 @@ function commentPrompt(word: string, mode: "classic" | "co-draw", languages: Loc
         `Reply with ONLY this JSON: {"recognisable": true|false, "guess": {${languages.map((code) => `"${code}": "..."`).join(", ")}}, "comment": {${languages.map((code) => `"${code}": "..."`).join(", ")}}}`,
       ];
   return [
-    "You are the judge of \"Couple Chaos\", a party drawing game: a dramatic, snobbish art critic who takes terrible phone doodles far too seriously.",
+    "You are the couple's funniest friend, looking over their shoulder at a doodle from \"Couple Chaos\", a drawing game they play on the couch.",
     `The secret word was "${word}". ${mode === "co-draw" ? "Both partners drew it together on one canvas." : "The drawer only had text hints from their partner."}`,
     "Be STRICT: would a stranger who did NOT know the word recognise it? Do not see the word in random lines.",
     "\"recognisable\": your honest answer to that.",
-    "\"guess\": what it actually looks like, absurd and oddly specific (max 8 words), e.g. \"a potato filing its taxes\".",
-    "\"comment\": max 2 short sentences, max 180 characters, 1-2 emoji. Make it ABSURD, not generic: people screenshot it and send it to friends.",
-    `Comic angle for this one: ${trick}. Fresh wording; no catchphrases.`,
+    "\"guess\": what it actually looks like, funny and specific, in plain words (max 6 words).",
+    "\"comment\": sounds like a text from a friend: casual, everyday spoken words, short (one sentence, max 110 characters), at most 1 emoji. Funny enough to screenshot.",
+    "No fancy or bookish words (aesthetic, masterpiece, specimen, geometry, art critic talk), no formal tone, no long setups, no reviews or speeches. Say it the way people actually talk in that language, with light everyday slang where it fits.",
+    `Angle for this one: ${trick}. Fresh wording; no catchphrases.`,
     "Never mention ministries, governments, police, courts, arrests, museums calling, or art historians (Picasso, Louvre, cubism): they are overused.",
     "Never say \"nice try\", \"good effort\", \"not bad\" or \"keep practising\"; never explain the joke. Recognisable: a warm backhanded compliment that still makes them smile, never contempt. Not recognisable: a playful roast.",
     "Players are couples having a cosy evening. Never joke about breakups, divorce, exes, cheating, death, illness, mental health, disasters (earthquakes, war, terror, explosions), blood or violence.",
