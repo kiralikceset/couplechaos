@@ -11,6 +11,8 @@ import socket from "@/lib/socket";
 import { useLocale } from "@/contexts/LocaleContext";
 import { playTap, playTick, playSend, playWordReveal } from "@/lib/sounds";
 import CountdownTimer from "@/components/game/CountdownTimer";
+import { Check } from "lucide-react";
+import { Button, Screen } from "@/components/ui/cc";
 import { assessDrawing } from "@/lib/drawingScore";
 
 interface Props {
@@ -338,58 +340,55 @@ export default function CoDrawScreen({
   const partnerLabel = partnerName || "Partner";
 
   return (
-    <div className="relative flex flex-col h-[100dvh] w-full bg-[#07060A] overflow-hidden select-none">
-      <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-secondary/[0.08] to-transparent pointer-events-none" />
-
-      {/* Header: timer · word · players */}
-      <header className="relative z-20 pt-8 px-4 flex items-center gap-3 flex-shrink-0">
-        <div className="size-11 flex items-center justify-center">
+    <Screen className="select-none">
+      {/* Header: timer · word · done */}
+      <header className="relative z-20 flex shrink-0 items-center gap-3 px-4 pt-3">
+        <div className="flex size-11 shrink-0 items-center justify-center">
           {started && endsAt ? (
             <CountdownTimer key={`co-${endsAt}`} endsAt={endsAt} duration={timeLimit} size="sm" onTick={playTick} />
           ) : (
-            <div className="size-11 rounded-full border-2 border-white/10 flex items-center justify-center text-white/40 text-xs font-bold">{timeLimit}</div>
+            <div className="flex size-11 items-center justify-center rounded-full border-2 border-white/10 font-display text-[15px] font-bold text-cc-ink-3">{timeLimit}</div>
           )}
         </div>
-        <div className="flex-1 text-center min-w-0">
-          <span className="text-[0.5rem] font-bold text-secondary/70 uppercase tracking-[0.25em] block">
+        <div className="min-w-0 flex-1 text-center">
+          <span className="block truncate text-[11px] font-bold uppercase tracking-[0.08em] text-[#B8A2FF]">
             {t("game.round")} {roundNumber} · {t("co.title")}
           </span>
-          <h2 className={`font-display font-black tracking-tight text-white leading-tight line-clamp-2 ${(word || "").length > 16 ? "text-lg" : "text-2xl"}`}>{word || "???"}</h2>
+          <h2 className={`line-clamp-2 font-display font-bold leading-tight tracking-[-0.01em] ${(word || "").length > 16 ? "text-[18px]" : "text-[24px]"}`}>{word || "???"}</h2>
         </div>
-        <motion.button
-          whileTap={{ scale: 0.9 }}
+        <Button
+          size="md"
           onClick={markDone}
           disabled={!started || iAmDone || locked}
-          className={`px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1 transition-all ${
-            iAmDone ? "bg-white/10 text-white/50" : "bg-primary text-white glow-primary"
-          } disabled:opacity-60`}
+          variant={iAmDone ? "secondary" : "primary"}
+          className="shrink-0 px-4"
         >
-          {iAmDone ? "✓" : t("co.done")}
-        </motion.button>
+          {iAmDone ? <Check className="size-4" strokeWidth={3} aria-label={t("co.done")} /> : t("co.done")}
+        </Button>
       </header>
 
       {/* Players strip */}
-      <div className="relative z-10 px-4 mt-3 flex items-center justify-center gap-3 flex-shrink-0">
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
-          <span className="size-2 rounded-full" style={{ backgroundColor: color }} />
-          <span className="text-sm">{myAvatar}</span>
-          <span className="text-white/70 text-xs font-semibold max-w-[90px] truncate">{myName || t("co.you")}</span>
-          {iAmDone && <span className="text-green-400 text-xs">✓</span>}
+      <div className="relative z-10 mt-3 flex shrink-0 items-center justify-center gap-2 px-4">
+        <div className="flex min-w-0 items-center gap-1.5 rounded-full border border-cc-hairline bg-cc-surface-1 px-2.5 py-1">
+          <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+          <span className="text-[14px]" aria-hidden>{myAvatar}</span>
+          <span className="max-w-[90px] truncate text-[12px] font-semibold text-cc-ink-2">{myName || t("co.you")}</span>
+          {iAmDone && <Check className="size-3.5 shrink-0 text-cc-green" aria-hidden />}
         </div>
-        <span className="text-white/50 text-xs">+</span>
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
+        <span className="text-[12px] text-cc-ink-3" aria-hidden>+</span>
+        <div className="flex min-w-0 items-center gap-1.5 rounded-full border border-cc-hairline bg-cc-surface-1 px-2.5 py-1">
           <motion.span
             animate={partnerActive ? { scale: [1, 1.5, 1] } : { scale: 1 }}
             transition={{ duration: 0.6, repeat: partnerActive ? Infinity : 0 }}
-            className="size-2 rounded-full"
+            className="size-2 shrink-0 rounded-full"
             style={{ backgroundColor: SEAT_COLORS[(seat + 1) % 2] }}
           />
-          <span className="text-sm">{partnerAvatar || "💞"}</span>
-          <span className="text-white/70 text-xs font-semibold max-w-[90px] truncate">{partnerLabel}</span>
-          {partnerDone && <span className="text-green-400 text-xs">✓</span>}
+          <span className="text-[14px]" aria-hidden>{partnerAvatar || "💞"}</span>
+          <span className="max-w-[90px] truncate text-[12px] font-semibold text-cc-ink-2">{partnerLabel}</span>
+          {partnerDone && <Check className="size-3.5 shrink-0 text-cc-green" aria-hidden />}
         </div>
       </div>
-      <p className="relative z-10 text-center text-[0.65rem] h-4 mt-1 text-white/55 flex-shrink-0">
+      <p className="relative z-10 mt-1 h-4 shrink-0 text-center text-[12px] leading-4 text-cc-ink-3" aria-live="polite">
         {partnerDone && !iAmDone
           ? `${partnerLabel} ${t("co.partnerDone")}`
           : iAmDone && !partnerDone
@@ -403,7 +402,7 @@ export default function CoDrawScreen({
       <main ref={wrapRef} className="relative z-10 flex-1 mx-3 my-2 min-h-0 flex items-center justify-center">
         <canvas
           ref={canvasRef}
-          className="rounded-2xl border border-white/[0.1] touch-none shadow-[0_0_40px_rgba(139,92,246,0.12)]"
+          className="rounded-[22px] border border-cc-hairline touch-none"
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -418,14 +417,14 @@ export default function CoDrawScreen({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 rounded-2xl"
+              className="absolute inset-0 flex flex-col items-center justify-center rounded-[22px] bg-black/75"
             >
               <p className="text-white/50 text-sm font-semibold mb-2">{t("co.getReady")}</p>
               <motion.span
                 key={countdown}
                 initial={{ scale: 2.2, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="font-display text-7xl font-black text-white text-glow-primary"
+                className="font-display text-7xl font-bold text-white"
               >
                 {countdown || "🎨"}
               </motion.span>
@@ -440,7 +439,7 @@ export default function CoDrawScreen({
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-black/85 border border-primary/30"
+              className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full border border-cc-hairline bg-black/85 px-4 py-2"
             >
               <p className="text-white/80 text-sm font-semibold whitespace-nowrap">
                 {sending ? t("co.sending") : t("co.timeUp")}
@@ -469,47 +468,41 @@ export default function CoDrawScreen({
         </div>
       </main>
 
-      {/* Tools */}
-      <div className="relative z-10 px-3 flex items-center gap-2 flex-shrink-0">
-        <div className="flex gap-1.5 flex-1 overflow-x-auto">
-          {COLORS.map((c) => (
-            <button
-              key={c}
-              aria-label={c}
-              onClick={() => setColor(c)}
-              className={`size-7 flex-shrink-0 rounded-full transition-all active:scale-90 ${color === c ? "ring-2 ring-white/60 scale-110" : "opacity-60"}`}
-              style={{ backgroundColor: c }}
-            />
-          ))}
-        </div>
-        <div className="flex gap-1">
-          {WIDTHS.map((w, index) => (
-            <button
-              key={w}
-              aria-label={`brush ${index + 1}`}
-              onClick={() => setWidthIndex(index)}
-              className={`size-7 rounded-lg flex items-center justify-center transition-all active:scale-90 ${widthIndex === index ? "bg-white/20 border border-white/30" : "bg-white/[0.04]"}`}
-            >
-              <div className="rounded-full bg-white" style={{ width: 4 + index * 4, height: 4 + index * 4 }} />
-            </button>
-          ))}
-        </div>
+      {/* Tools: colours on one row, brush size + reactions on the next. Every target is 44px. */}
+      <div className="relative z-10 flex shrink-0 items-center justify-between px-3" role="toolbar">
+        {COLORS.map((c) => (
+          <button
+            key={c}
+            aria-label={c}
+            aria-pressed={color === c}
+            onClick={() => setColor(c)}
+            className="cc-press flex size-11 shrink-0 items-center justify-center rounded-full"
+          >
+            <span className={`size-7 rounded-full transition-shadow ${color === c ? "shadow-[0_0_0_2px_#07060A,0_0_0_4px_#F7F3FF]" : ""}`} style={{ backgroundColor: c }} />
+          </button>
+        ))}
       </div>
-
-      {/* Reactions */}
-      <div className="relative z-10 px-4 pt-2 pb-5 flex items-center justify-between flex-shrink-0">
+      <div className="relative z-10 flex shrink-0 items-center justify-between px-3 pb-4 pt-1">
+        <button
+          aria-label={`brush ${widthIndex + 1}/${WIDTHS.length}`}
+          onClick={() => setWidthIndex((index) => (index + 1) % WIDTHS.length)}
+          className="cc-press flex size-11 shrink-0 items-center justify-center rounded-full border border-cc-hairline bg-cc-surface-2"
+        >
+          <span className="rounded-full bg-white" style={{ width: 5 + widthIndex * 5, height: 5 + widthIndex * 5 }} />
+        </button>
+        <span className="h-6 w-px bg-cc-hairline" aria-hidden />
         {REACTIONS.map((emoji) => (
           <motion.button
             key={emoji}
-            whileTap={{ scale: 1.4 }}
+            whileTap={{ scale: 1.3 }}
             onClick={() => react(emoji)}
             disabled={!started || locked}
-            className="size-11 rounded-full bg-white/[0.04] border border-white/[0.08] text-xl flex items-center justify-center disabled:opacity-40"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-[22px] disabled:opacity-40"
           >
             {emoji}
           </motion.button>
         ))}
       </div>
-    </div>
+    </Screen>
   );
 }

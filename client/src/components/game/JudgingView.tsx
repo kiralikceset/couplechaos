@@ -30,12 +30,12 @@ export default function JudgingView({ image }: { image: string | null }) {
   }, []);
 
   return (
-    <div className="cc-sketchbook relative flex flex-col items-center justify-center h-[100dvh] w-full bg-[#07060A] px-8">
+    <div className="relative flex flex-col items-center justify-center h-[100dvh] w-full bg-cc-bg px-8">
       <motion.div
         initial={{ opacity: 0, y: 12, rotate: -2 }}
         animate={{ opacity: 1, y: 0, rotate: -2 }}
         transition={{ type: "spring", damping: 22, stiffness: 220 }}
-        className="relative w-[min(64vw,260px)] aspect-[3/4] rounded-[22px] bg-[#0A0A0A] border-[3px] border-[#2A2533] shadow-[10px_10px_0_#17141D] overflow-hidden"
+        className="relative w-[min(64vw,260px)] aspect-[3/4] rounded-[22px] bg-[#0A0A0A] border border-cc-hairline shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)] overflow-hidden"
       >
         {image ? (
           <img src={image} alt="" className="absolute inset-0 size-full object-contain" />

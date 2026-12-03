@@ -71,7 +71,7 @@ export default function CountdownTimer({ duration, endsAt, size = "md", onComple
   const isUrgent = timeLeft <= 3;
 
   return (
-    <div className={`relative flex items-center justify-center ${isUrgent ? 'animate-pulse' : ''}`}>
+    <div className={`relative flex shrink-0 items-center justify-center ${isUrgent ? 'motion-safe:animate-pulse' : ''}`} role="timer" aria-label={`${Math.ceil(timeLeft)}`}>
       <svg width={outer} height={outer} className="-rotate-90">
         {/* Background ring */}
         <circle
@@ -79,7 +79,7 @@ export default function CountdownTimer({ duration, endsAt, size = "md", onComple
           cy={outer / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.08)"
+          stroke="rgba(255,255,255,0.1)"
           strokeWidth={stroke}
         />
         {/* Progress ring */}
@@ -94,12 +94,9 @@ export default function CountdownTimer({ duration, endsAt, size = "md", onComple
           strokeDashoffset={dashOffset}
           strokeLinecap="round"
           className="transition-all duration-300"
-          style={{
-            filter: `drop-shadow(0 0 ${isUrgent ? '8px' : '4px'} ${getColor()})`,
-          }}
         />
       </svg>
-      <span className={`absolute font-mono font-bold ${fontSize} ${isUrgent ? 'text-primary' : 'text-white'}`}>
+      <span className={`absolute font-display font-bold tabular-nums ${fontSize === 'text-xs' ? 'text-[15px]' : fontSize} ${isUrgent ? 'text-cc-pink' : 'text-white'}`} aria-hidden>
         {Math.ceil(timeLeft)}
       </span>
     </div>
