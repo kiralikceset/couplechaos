@@ -191,16 +191,16 @@ export default function AlbumScreen({ onBack, onPremium }: Props) {
           /* Dense 3-column wall; it scrolls inside, the header actions stay put. */
           <ul className="cc-scroll -mx-5 grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 px-5 pb-5" aria-label={t("album.title")}>
             {list.map((entry) => (
-              <li key={entry.id}>
+              <li key={entry.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_120px]">
                 <button
                   onClick={() => { playTap(); setOpen(entry); }}
                   aria-label={`${t("album.drawing")}: ${entry.word}, ${t("album.score").replace("{n}", String(entry.score))}, ${dateOf(entry)}`}
                   className="cc-press relative block aspect-square w-full overflow-hidden rounded-[14px] border border-cc-hairline bg-[#0A0A0A]"
                 >
                   {entry.imageData
-                    ? <img src={entry.imageData} alt="" loading="lazy" className="size-full object-cover" />
+                    ? <img src={entry.imageData} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
                     : <span className="flex size-full items-center justify-center text-3xl" aria-hidden>{entry.emoji || "🎨"}</span>}
-                  <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/70 px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums text-cc-gold backdrop-blur-sm">
+                  <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/85 px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums text-cc-gold">
                     {entry.score}
                   </span>
                 </button>

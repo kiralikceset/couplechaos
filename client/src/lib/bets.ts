@@ -24,7 +24,7 @@ export const BETS: BetCard[] = [
   { id: "compliments", emoji: "💬", premium: false, owe: { tr: "3 içten iltifat", en: "3 sincere compliments", de: "3 ehrliche Komplimente", es: "3 cumplidos sinceros" } },
 
   { id: "serenade", emoji: "🎤", premium: true, owe: { tr: "bir şarkılık serenat", en: "a serenade", de: "ein Ständchen", es: "una serenata" } },
-  { id: "outfit", emoji: "👗", premium: true, owe: { tr: "kazananın seçtiği kıyafeti bir saat giymek", en: "wearing the winner's chosen outfit for an hour", de: "eine Stunde das Outfit der Gewinnerin/des Gewinners tragen", es: "llevar durante una hora el conjunto que elija quien gane" } },
+  { id: "outfit", emoji: "👗", premium: true, owe: { tr: "kazananın seçtiği kıyafeti bir saat giymek", en: "wearing the winner's chosen outfit for an hour", de: "eine Stunde das Wunsch-Outfit tragen", es: "llevar durante una hora el conjunto que elija quien gane" } },
   { id: "story", emoji: "📲", premium: true, owe: { tr: "en kötü çizimi hikâyede paylaşmak", en: "posting the worst drawing as a story", de: "die schlimmste Zeichnung als Story zu posten", es: "publicar el peor dibujo en una historia" } },
   { id: "breakfast", emoji: "🥞", premium: true, owe: { tr: "yatakta kahvaltı", en: "breakfast in bed", de: "Frühstück im Bett", es: "desayuno en la cama" } },
   { id: "dance", emoji: "💃", premium: true, owe: { tr: "mutfakta 1 dakika dans", en: "a 1-minute kitchen dance", de: "1 Minute Tanzen in der Küche", es: "1 minuto de baile en la cocina" } },

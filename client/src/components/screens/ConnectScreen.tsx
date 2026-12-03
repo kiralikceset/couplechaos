@@ -78,6 +78,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
   const [customWords, setCustomWords] = useState<string[]>(getCustomWords);
   const [ownOpen, setOwnOpen] = useState(false);
   const [betOpen, setBetOpen] = useState(false);
+  const [betTab, setBetTab] = useState<"free" | "pro">("free");
   const [ownDraft, setOwnDraft] = useState("");
   const [ownError, setOwnError] = useState("");
   const category = normalizeCategory(selectedCategory);
@@ -409,7 +410,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
               {!solo && (
                 <Card className={`overflow-hidden ${isDaily ? "mt-3" : "mt-1"}`}>
                   <ListRow
-                    onClick={() => { playTap(); setBetOpen(true); }}
+                    onClick={() => { playTap(); setBetTab(BETS.find((c) => c.id === bet)?.premium ? "pro" : "free"); setBetOpen(true); }}
                     aria-haspopup="dialog"
                     icon={bet ? <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-cc-gold/15 text-[18px]" aria-hidden>{betCard?.emoji ?? "🎟️"}</span> : <IconTile><Ticket className="size-[18px]" /></IconTile>}
                     title={t("bet.title")}
@@ -494,44 +495,54 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
 
       {/* Bet picker */}
       <Sheet open={betOpen} onClose={() => setBetOpen(false)} title={t("bet.title")} subtitle={t("bet.sub")} closeLabel={t("common.close")}>
-        {[
-          { title: "", cards: [{ id: NO_BET, emoji: "🚫", premium: false, label: t("bet.none") }, ...BETS.filter((c) => !c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: false, label: c.owe[locale] || c.owe.en }))] },
-          { title: t("pack.groupTitle"), cards: BETS.filter((c) => c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: true, label: c.owe[locale] || c.owe.en })) },
-        ].map((group) => {
-          const groupLocked = group.title !== "" && isCategoryLocked("custom");
+        {(() => {
+          const freeCards = [{ id: NO_BET, emoji: "🚫", premium: false, label: t("bet.none") }, ...BETS.filter((c) => !c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: false, label: c.owe[locale] || c.owe.en }))];
+          const proCards = BETS.filter((c) => c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: true, label: c.owe[locale] || c.owe.en }));
+          const locked = isCategoryLocked("custom");
+          const cards = betTab === "pro" ? proCards : freeCards;
           return (
-            <div key={group.title || "free"} role="radiogroup" aria-label={group.title || t("bet.title")} className="pb-2">
-              {group.title && (
-                <div className="mb-2 mt-4 flex items-center justify-between gap-2">
-                  <h3 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-cc-gold">
-                    <Crown className="size-3.5" aria-hidden />
-                    {group.title}
-                  </h3>
-                  {groupLocked && <span className="text-[12px] font-semibold text-cc-ink-2">{t("pack.groupLocked")}</span>}
-                </div>
-              )}
-              <div className="divide-y divide-cc-hairline overflow-hidden rounded-[18px] border border-cc-hairline bg-cc-surface-2">
-                {group.cards.map((card) => {
+            <div className="pb-2">
+              {/* Two short tabs instead of one long list: each fits the sheet without scrolling. */}
+              <div className="mb-2.5 grid grid-cols-2 gap-1 rounded-[14px] bg-cc-surface-2 p-1" role="tablist" aria-label={t("bet.title")}>
+                {(["free", "pro"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    role="tab"
+                    aria-selected={betTab === tab}
+                    onClick={() => { playTap(); setBetTab(tab); }}
+                    className={`cc-press flex min-h-[44px] items-center justify-center gap-1.5 rounded-[11px] text-[14px] font-semibold ${betTab === tab ? "bg-cc-surface-3 text-cc-ink" : "text-cc-ink-2"}`}
+                  >
+                    {tab === "pro" && <Crown className="size-3.5 text-cc-gold" aria-hidden />}
+                    {tab === "free" ? t("bet.tabFree") : t("pack.groupTitle")}
+                    {tab === "pro" && locked && <Lock className="size-3.5 text-cc-gold" aria-hidden />}
+                  </button>
+                ))}
+              </div>
+              <div role="radiogroup" aria-label={betTab === "pro" ? t("pack.groupTitle") : t("bet.tabFree")} className="grid grid-cols-2 gap-1.5">
+                {cards.map((card) => {
                   const active = bet === card.id;
+                  const isLocked = card.premium && locked;
                   return (
                     <button
                       key={card.id || "none"}
                       role="radio"
                       aria-checked={active}
-                      aria-label={groupLocked ? `${card.label}, ${t("pack.lockedLabel")}` : undefined}
+                      aria-label={isLocked ? `${card.label}, ${t("pack.lockedLabel")}` : undefined}
                       onClick={() => pickBet(card.id, card.premium)}
-                      className={`cc-press flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left text-[15px] ${active ? "bg-cc-pink/12 font-semibold text-cc-ink" : "text-cc-ink"}`}
+                      className={`cc-press relative flex min-h-[54px] items-center gap-2 rounded-[14px] border px-2.5 py-1 text-left text-[13px] leading-[1.18] ${active ? "border-cc-pink bg-cc-pink/12 font-semibold text-cc-ink" : "border-cc-hairline bg-cc-surface-2 text-cc-ink"}`}
                     >
-                      <span className={`text-[20px] ${groupLocked ? "opacity-60" : ""}`} aria-hidden>{card.emoji}</span>
-                      <span className={`min-w-0 flex-1 leading-5 ${groupLocked ? "text-cc-ink-2" : ""}`}>{card.label}</span>
-                      {groupLocked ? <Lock className="size-4 shrink-0 text-cc-gold" aria-hidden /> : active ? <Check className="size-5 shrink-0 text-cc-pink" aria-hidden /> : null}
+                      <span className="relative shrink-0 text-[17px]" aria-hidden>
+                        <span className={isLocked ? "opacity-60" : ""}>{card.emoji}</span>
+                        {isLocked && <Lock className="absolute -bottom-1 -right-1.5 size-3 text-cc-gold" />}
+                      </span>
+                      <span className={`line-clamp-3 min-w-0 flex-1 ${isLocked ? "text-cc-ink-2" : ""}`}>{card.label}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
           );
-        })}
+        })()}
       </Sheet>
 
       {/* "Our words" editor */}
