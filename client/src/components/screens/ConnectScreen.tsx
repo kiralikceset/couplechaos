@@ -40,7 +40,7 @@ interface Props {
   onSelectBet?: (bet: string) => void;
 }
 
-const CATEGORY_CHIPS = CATEGORIES.map(({ id, emoji }) => ({ id, emoji }));
+const CATEGORY_CHIPS = CATEGORIES.map(({ id, emoji, premium }) => ({ id, emoji, premium }));
 
 /** One short example scene that fits a half-width card without being cut ("Pillow fight"). */
 // A taste of the theme: as many short sample words as fit one line on a half-width card.
@@ -77,6 +77,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
   const profile = getProfile();
   const [customWords, setCustomWords] = useState<string[]>(getCustomWords);
   const [ownOpen, setOwnOpen] = useState(false);
+  const [betOpen, setBetOpen] = useState(false);
   const [ownDraft, setOwnDraft] = useState("");
   const [ownError, setOwnError] = useState("");
   const category = normalizeCategory(selectedCategory);
@@ -106,10 +107,12 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
   function pickBet(id: string, premium: boolean) {
     playTap();
     if (premium && isCategoryLocked("custom")) {
+      setBetOpen(false);
       onLockedPack?.();
       return;
     }
     onSelectBet?.(id);
+    setBetOpen(false);
   }
 
   // Random match only shows when the server has it switched on.
@@ -341,8 +344,17 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
                   <h1 className="font-display text-[2rem] leading-[1.05] font-bold tracking-[-0.02em] text-white">{t("connect.pickTheme")}</h1>
                   <p className="mt-1.5 mb-5 text-sm text-[#8C8798]">{t("connect.pickThemeSub")}</p>
                   {/* Each theme says what it holds: name and a couple of example words. Compact, so all nine fit without scrolling. */}
-                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("connect.pickTheme")}>
-                    {CATEGORY_CHIPS.map(chip => {
+                  <div role="radiogroup" aria-label={t("connect.pickTheme")}>
+                  {[CATEGORY_CHIPS.filter((c) => !c.premium), CATEGORY_CHIPS.filter((c) => c.premium)].map((group, gi) => (
+                  <div key={gi}>
+                  {gi === 1 && group.length > 0 && (
+                    <div className="mt-5 mb-2 flex items-center justify-between gap-2">
+                      <h2 className="font-display text-base font-bold text-white">👑 {t("pack.groupTitle")}</h2>
+                      {isCategoryLocked(group[0].id) && <span className="text-xs text-[#FBBF24]">{t("pack.groupLocked")}</span>}
+                    </div>
+                  )}
+                  <div className="grid grid-cols-2 gap-2">
+                    {group.map(chip => {
                       const active = category === chip.id;
                       const mixed = chip.id === "mixed";
                       const custom = chip.id === "custom";
@@ -363,12 +375,12 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
                               active ? "bg-[#FBBF24] border-[#FBBF24] text-[#07060A]" : "bg-[#17141D] border-[#17141D] text-[#F7F3FF]"
                             } ${locked ? "opacity-80" : ""}`}
                           >
-                            <span className="text-[1.6rem] leading-none shrink-0" aria-hidden>{locked ? "🔒" : chip.emoji}</span>
+                            <span className="relative text-[1.6rem] leading-none shrink-0" aria-hidden>
+                              {chip.emoji}
+                              {locked && <span className="absolute -bottom-1 -right-1.5 text-[0.75rem]">🔒</span>}
+                            </span>
                             <span className="min-w-0">
-                              <span className="flex items-center gap-1.5 font-display text-[0.95rem] font-bold leading-tight">
-                                <span className="truncate">{t(`cat.${chip.id}`)}</span>
-                                {locked && <span className="shrink-0 rounded-full bg-[#FBBF24] text-[#07060A] text-[0.6rem] font-bold px-1.5 py-0.5">{t("pack.premiumTag")}</span>}
-                              </span>
+                              <span className="block font-display text-[0.95rem] font-bold leading-tight truncate">{t(`cat.${chip.id}`)}</span>
                               <span className={`block mt-0.5 text-[0.72rem] leading-snug truncate ${active ? "text-[#07060A]/65" : "text-[#8C8798]"}`}>{detail}</span>
                             </span>
                           </button>
@@ -385,34 +397,24 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
                       );
                     })}
                   </div>
+                  </div>
+                  ))}
+                  </div>
 
                   {/* Pre-game bet: the loser pays. Hidden against the AI. */}
                   {!solo && (
                     <div className="mt-5">
                       <h2 className="font-display text-base font-bold text-white">🎟️ {t("bet.title")}</h2>
                       <p className="mt-0.5 mb-2 text-xs text-[#8C8798]">{t("bet.sub")}</p>
-                      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("bet.title")}>
-                        {[{ id: NO_BET, emoji: "🚫", premium: false, label: t("bet.none") }, ...BETS.map((card) => ({ id: card.id, emoji: card.emoji, premium: card.premium, label: card.owe[locale] || card.owe.en }))].map((card) => {
-                          const locked = card.premium && isCategoryLocked("custom");
-                          const active = bet === card.id;
-                          return (
-                            <button
-                              key={card.id || "none"}
-                              role="radio"
-                              aria-checked={active}
-                              aria-label={locked ? `${card.label}, ${t("pack.lockedLabel")}` : undefined}
-                              onClick={() => pickBet(card.id, card.premium)}
-                              className={`cc-press flex items-center gap-1.5 min-h-[44px] px-3 rounded-full border-2 text-left text-[0.78rem] font-semibold leading-tight transition-colors ${
-                                active ? "bg-[#FBBF24] border-[#FBBF24] text-[#07060A]" : "bg-[#17141D] border-[#17141D] text-[#F7F3FF]"
-                              } ${locked ? "opacity-80" : ""}`}
-                            >
-                              <span aria-hidden>{locked ? "🔒" : card.emoji}</span>
-                              <span>{card.label}</span>
-                              {locked && <span className="rounded-full bg-[#FBBF24] text-[#07060A] text-[0.6rem] font-bold px-1.5 py-0.5">{t("pack.premiumTag")}</span>}
-                            </button>
-                          );
-                        })}
-                      </div>
+                      <button
+                        onClick={() => { playTap(); setBetOpen(true); }}
+                        aria-haspopup="dialog"
+                        className={`cc-press w-full flex items-center gap-3 min-h-[56px] px-4 rounded-[18px] border-2 text-left transition-colors ${bet ? "bg-[#FBBF24] border-[#FBBF24] text-[#07060A]" : "bg-[#17141D] border-[#17141D] text-[#F7F3FF]"}`}
+                      >
+                        <span className="text-xl" aria-hidden>{bet ? (BETS.find((c) => c.id === bet)?.emoji ?? "🎟️") : "🎟️"}</span>
+                        <span className="flex-1 min-w-0 font-semibold truncate">{bet ? ((() => { const c = BETS.find((x) => x.id === bet); return c ? (c.owe[locale] || c.owe.en) : t("bet.none"); })()) : t("bet.none")}</span>
+                        <span className={`text-sm ${bet ? "text-[#07060A]/70" : "text-[#8C8798]"}`}>{t("bet.change")} ›</span>
+                      </button>
                     </div>
                   )}
                 </div>
@@ -535,8 +537,70 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
 
       {/* "Our words" editor */}
       <AnimatePresence>
+        {betOpen && (
+          <motion.div
+            key="bet"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/70 flex items-end"
+            onClick={() => setBetOpen(false)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("bet.title")}
+              initial={{ y: 40 }}
+              animate={{ y: 0 }}
+              exit={{ y: 40 }}
+              onClick={(event) => event.stopPropagation()}
+              className="w-full max-h-[85dvh] overflow-y-auto rounded-t-3xl bg-[#17141D] border-t border-white/10 p-6 pb-8"
+            >
+              <h3 className="font-display text-xl font-black text-white">🎟️ {t("bet.title")}</h3>
+              <p className="mt-1 mb-4 text-white/60 text-sm leading-relaxed">{t("bet.sub")}</p>
+              {[
+                { title: "", cards: [{ id: NO_BET, emoji: "🚫", premium: false, label: t("bet.none") }, ...BETS.filter((c) => !c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: false, label: c.owe[locale] || c.owe.en }))] },
+                { title: t("pack.groupTitle"), cards: BETS.filter((c) => c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: true, label: c.owe[locale] || c.owe.en })) },
+              ].map((group) => {
+                const groupLocked = group.title !== "" && isCategoryLocked("custom");
+                return (
+                  <div key={group.title || "free"} role="radiogroup" aria-label={group.title || t("bet.title")}>
+                    {group.title && (
+                      <div className="mt-5 mb-2 flex items-center justify-between gap-2">
+                        <h4 className="font-display text-base font-bold text-white">👑 {group.title}</h4>
+                        {groupLocked && <span className="text-xs text-[#FBBF24]">{t("pack.groupLocked")}</span>}
+                      </div>
+                    )}
+                    <div className="flex flex-col gap-2">
+                      {group.cards.map((card) => {
+                        const active = bet === card.id;
+                        return (
+                          <button
+                            key={card.id || "none"}
+                            role="radio"
+                            aria-checked={active}
+                            aria-label={groupLocked ? `${card.label}, ${t("pack.lockedLabel")}` : undefined}
+                            onClick={() => pickBet(card.id, card.premium)}
+                            className={`cc-press flex items-center gap-3 min-h-[52px] px-4 rounded-2xl text-left font-semibold transition-colors ${
+                              active ? "bg-[#FBBF24] text-[#07060A]" : "bg-[#07060A] text-[#F7F3FF]"
+                            } ${groupLocked ? "opacity-75" : ""}`}
+                          >
+                            <span className="text-lg" aria-hidden>{card.emoji}</span>
+                            <span className="flex-1 min-w-0">{card.label}</span>
+                            {groupLocked && <span aria-hidden>🔒</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </motion.div>
+          </motion.div>
+        )}
         {ownOpen && (
           <motion.div
+            key="own"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
