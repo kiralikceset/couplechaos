@@ -3,14 +3,21 @@ import App, { prepareStartup } from "./App";
 import { init as initAnalytics, track } from "./lib/analytics";
 import "./index.css";
 
-initAnalytics();
-track("app_opened");
-
 const root = createRoot(document.getElementById("root")!);
-const prepared = prepareStartup();
-if (prepared) {
-  // Errors are rendered by the application's existing ErrorBoundary.
-  void prepared.catch(() => {}).then(() => root.render(<App />));
+
+// Dev-only screen preview (?preview=home): `import.meta.env.DEV` is false in production
+// builds, so this branch and the whole dev/ folder are removed from the bundle.
+if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("preview")) {
+  void import("./dev/boot").then(({ boot }) => boot(root));
 } else {
-  root.render(<App />);
+  initAnalytics();
+  track("app_opened");
+
+  const prepared = prepareStartup();
+  if (prepared) {
+    // Errors are rendered by the application's existing ErrorBoundary.
+    void prepared.catch(() => {}).then(() => root.render(<App />));
+  } else {
+    root.render(<App />);
+  }
 }
