@@ -1,0 +1,594 @@
+{
+ "provider": "gemini",
+ "runs": 2,
+ "summary": {
+  "n": 72,
+  "failures": 0,
+  "validScoreRate": 1,
+  "bandHitRate": 0.6111111111111112,
+  "spearman": 0.6835145953195993,
+  "meanScoreByQuality": {
+   "terrible": 19.5,
+   "so-so": 80.4,
+   "good": 76.4
+  },
+  "lengthOkRate": 0.8055555555555556,
+  "languageOkRate": 0.8055555555555556,
+  "guessLeakRate": 0.16666666666666666,
+  "distinct3": 0.9609230895915678,
+  "duplicateRate": 0,
+  "clicheRate": 0,
+  "offTopicRate": 0.017241379310344827,
+  "fancyRate": 0,
+  "meanLength": 73
+ },
+ "llm": null,
+ "samples": [
+  {
+   "caseId": "bicycle-good",
+   "run": 0,
+   "score": 64,
+   "comment": "Aman ne orijinal, sokakta gördüğümüzün aynısı işte. 🚲",
+   "guess": "İki tekerlekli demir yığını",
+   "ms": 10616
+  },
+  {
+   "caseId": "bicycle-good",
+   "run": 1,
+   "score": 20,
+   "comment": "",
+   "guess": "iki tekerlekli metal demir yığını",
+   "ms": 9982
+  },
+  {
+   "caseId": "bicycle-so-so",
+   "run": 0,
+   "score": 6,
+   "comment": "",
+   "ms": 9413
+  },
+  {
+   "caseId": "bicycle-so-so",
+   "run": 1,
+   "score": 20,
+   "comment": "",
+   "ms": 8919
+  },
+  {
+   "caseId": "bicycle-terrible",
+   "run": 0,
+   "score": 18,
+   "comment": "",
+   "ms": 11933
+  },
+  {
+   "caseId": "bicycle-terrible",
+   "run": 1,
+   "score": 18,
+   "comment": "",
+   "ms": 48109
+  },
+  {
+   "caseId": "car-good",
+   "run": 0,
+   "score": 98,
+   "comment": "Ay, tráiganme un abanico, casi me desmayo del talento. ¡Divino, carinio! 🚗",
+   "guess": "coche de juguete dibujado",
+   "ms": 9815
+  },
+  {
+   "caseId": "car-good",
+   "run": 1,
+   "score": 98,
+   "comment": "Ay, cariño, saca esto de mi vista antes de que me de algo. 🚗",
+   "guess": "Un coche dibujado con regla",
+   "ms": 9117
+  },
+  {
+   "caseId": "car-so-so",
+   "run": 0,
+   "score": 95,
+   "comment": "Çok tatlı, hemen gözümün önünden kaldırın şunu sevgililer. 🚗",
+   "guess": "Çocuk oyuncağı bir araba çizimi",
+   "ms": 9157
+  },
+  {
+   "caseId": "car-so-so",
+   "run": 1,
+   "score": 95,
+   "comment": "Aman Allah'ım, o kadar tatlı ki az kaldı gururdan ağlayacaktım sevgilim. 🚗",
+   "guess": "Çocuk çizimi tatlı bir oyuncak araba",
+   "ms": 9081
+  },
+  {
+   "caseId": "car-terrible",
+   "run": 0,
+   "score": 13,
+   "comment": "Darling, I simply adore how you made road travel look so violently tragic. 🚗",
+   "guess": "A melted lizard under attack",
+   "ms": 10461
+  },
+  {
+   "caseId": "car-terrible",
+   "run": 1,
+   "score": 14,
+   "comment": "My eyes are burning, darling. Who hurt you both so badly? 💀",
+   "guess": "An exploding plate of noodles",
+   "ms": 9017
+  },
+  {
+   "caseId": "cat-good",
+   "run": 0,
+   "score": 98,
+   "comment": "Kulaklar o kadar sivri ki batacak sevgilim, ama bakışlar fena değil. 🐾",
+   "guess": "Ufak kulaklı şaşkın kedi yüzü",
+   "ms": 8883
+  },
+  {
+   "caseId": "cat-good",
+   "run": 1,
+   "score": 98,
+   "comment": "Çok tatlı olmuş tatlım, ben olsam portresini yapardım 😻",
+   "guess": "Sevimli kedi çizimi",
+   "ms": 9117
+  },
+  {
+   "caseId": "cat-so-so",
+   "run": 0,
+   "score": 92,
+   "comment": "*sigh* Even my stylist couldn't save this grumpy puffball. Absolutely adorable though. 🐾",
+   "guess": "an angry little fuzzy head",
+   "ms": 8873
+  },
+  {
+   "caseId": "cat-so-so",
+   "run": 1,
+   "score": 95,
+   "comment": "*sigh* Darling, finally someone with eyes. Though your pet looks deeply unimpressed by us. 🐾",
+   "guess": "an angry little fuzzy face",
+   "ms": 9041
+  },
+  {
+   "caseId": "cat-terrible",
+   "run": 0,
+   "score": 15,
+   "comment": "Sevgilim, bu kedi değil dünden kalan sönmüş brokoli. 🥦",
+   "guess": "Karışık çizgi yumağı",
+   "ms": 9059
+  },
+  {
+   "caseId": "cat-terrible",
+   "run": 1,
+   "score": 18,
+   "comment": "Tuzumu getirin bayılacağım, bu ne? Neyse ki kalbiniz bir arada da hayatınız kurtuluyor sevgilim. 🥱",
+   "guess": "kâğıt yırtığı gibi duran yumak",
+   "ms": 8980
+  },
+  {
+   "caseId": "guitar-good",
+   "run": 0,
+   "score": 95,
+   "comment": "Darling, it looks like a tennis racket melted in a toaster. But I kind of love it! 🎾",
+   "guess": "a squashed wooden tennis racket",
+   "ms": 8875
+  },
+  {
+   "caseId": "guitar-good",
+   "run": 1,
+   "score": 95,
+   "comment": "The strings are actually quite neat, darling. Then the body melted on the radiator! 🎸",
+   "guess": "a lumpy toy guitar with strings",
+   "ms": 8899
+  },
+  {
+   "caseId": "guitar-so-so",
+   "run": 0,
+   "score": 75,
+   "comment": "Çok tatlı bir çaba sevgilim, tenisten yeni dönmüş bir gitar bu! 🎸",
+   "guess": "Eğri büğrü bir tenis raketi",
+   "ms": 9348
+  },
+  {
+   "caseId": "guitar-so-so",
+   "run": 1,
+   "score": 90,
+   "comment": "Ah hayatım, bu kadar titrek bir sapa ancak romantik bir ninni yazılır. 🎻",
+   "guess": "Eğri saplı küçük patates",
+   "ms": 9007
+  },
+  {
+   "caseId": "guitar-terrible",
+   "run": 0,
+   "score": 19,
+   "comment": "Darling, ich hätte das mit einem Strich genial getroffen! Das ist doch nur Kabelsalat. 🎻",
+   "guess": "Ein explodierter Regenschirm im Sturm.",
+   "ms": 9227
+  },
+  {
+   "caseId": "guitar-terrible",
+   "run": 1,
+   "score": 19,
+   "comment": "Darling, das tut physisch weh! Hat da etwa die Katze das Tablet übernommen? 🎸",
+   "guess": "Ein explodierter Brokkoli mit Antennen",
+   "ms": 9064
+  },
+  {
+   "caseId": "heart-good",
+   "run": 0,
+   "score": 75,
+   "comment": "Ach, Liebling, das schlägt doch jede Decke im Wohnzimmer. Ein bisschen steif, aber es wärmt. ❤️",
+   "guess": "Ein spitzer Kissenbezug nach dem Waschen",
+   "ms": 8990
+  },
+  {
+   "caseId": "heart-good",
+   "run": 1,
+   "score": 95,
+   "comment": "Halt mich fest, ich kippe um! So viel schrilles Talent tut mir fast weh. 💎",
+   "guess": "Ein kantiger funkelnder Diamant",
+   "ms": 8861
+  },
+  {
+   "caseId": "heart-so-so",
+   "run": 0,
+   "score": 90,
+   "comment": "Çok tatlısınız ama o kenarlar benden bile gergin sevgilim. 🤍",
+   "guess": "Taşlı patates kalbi",
+   "ms": 9184
+  },
+  {
+   "caseId": "heart-so-so",
+   "run": 1,
+   "score": 95,
+   "comment": "Sevgilim, bu çizgiler neyin nesi? Deprem falan mı oldu çizilirken, o ayrı. 🙄",
+   "guess": "titrek çizgili kalın bir kalp",
+   "ms": 9123
+  },
+  {
+   "caseId": "heart-terrible",
+   "run": 0,
+   "score": 55,
+   "comment": "Tan adorablemente torcido que casi duele, cariño. ¿Te temblaba el pulso o el amor? ❤️",
+   "guess": "Un corazón hecho de papel arrugado",
+   "ms": 9345
+  },
+  {
+   "caseId": "heart-terrible",
+   "run": 1,
+   "score": 42,
+   "comment": "",
+   "guess": "un mapa de carreteras muy raro",
+   "ms": 9048
+  },
+  {
+   "caseId": "house-good",
+   "run": 0,
+   "score": 98,
+   "comment": "The chimney actually looks quite chic, darling, but the roof is just terribly square. 🏠",
+   "guess": "child's first drawing of home",
+   "ms": 8868
+  },
+  {
+   "caseId": "house-good",
+   "run": 1,
+   "score": 98,
+   "comment": "Darling, even my blind cat could spot this roof. Honestly, quite sweet. 🏡",
+   "guess": "A classic little suburban home.",
+   "ms": 8805
+  },
+  {
+   "caseId": "house-so-so",
+   "run": 0,
+   "score": 95,
+   "comment": "Aşksınız ama ben olsam bunun Boğaz manzaralısını çizerdim tabi ki! 🏡",
+   "guess": "Sevimli anaokulu çizimi gibi yuva",
+   "ms": 9100
+  },
+  {
+   "caseId": "house-so-so",
+   "run": 1,
+   "score": 95,
+   "comment": "Çatısı pek şirin ama içi bomboş, tam size göre sevgililer. 🏡",
+   "guess": "Sevimli çocuk çizimi ev resmi",
+   "ms": 8904
+  },
+  {
+   "caseId": "house-terrible",
+   "run": 0,
+   "score": 18,
+   "comment": "Ach Schatz, wer das als Wohnort deutet, wohnt wohl im Dunkeln. 🕯️",
+   "guess": "Ein verwirrter Kabelsalat",
+   "ms": 9193
+  },
+  {
+   "caseId": "house-terrible",
+   "run": 1,
+   "score": 18,
+   "comment": "So süß, wie du dieses wirre Chaos für ein Zuhause hältst, darling! 🏡",
+   "guess": "Ein verworrenes Knäuel aus Wolle",
+   "ms": 8909
+  },
+  {
+   "caseId": "ice-cream-good",
+   "run": 0,
+   "score": 45,
+   "comment": "Ein zauberhaftes Hörnchen, aber bitte nimm diesen Unfall sofort aus meinem Blickfeld! 🍨",
+   "guess": "Eine leckere Kugel im Waffelhorn",
+   "ms": 28951
+  },
+  {
+   "caseId": "ice-cream-good",
+   "run": 1,
+   "score": 6,
+   "comment": "",
+   "ms": 8979
+  },
+  {
+   "caseId": "ice-cream-so-so",
+   "run": 0,
+   "score": 95,
+   "comment": "Tatlım bunu hemen gözümün önünden alın, midem bulanıyor. 🍦",
+   "guess": "kenarlıksız küllük üstünde tek top dondurma",
+   "ms": 9670
+  },
+  {
+   "caseId": "ice-cream-so-so",
+   "run": 1,
+   "score": 92,
+   "comment": "",
+   "ms": 30150
+  },
+  {
+   "caseId": "ice-cream-terrible",
+   "run": 0,
+   "score": 18,
+   "comment": "",
+   "ms": 9953
+  },
+  {
+   "caseId": "ice-cream-terrible",
+   "run": 1,
+   "score": 18,
+   "comment": "Ay por Dios, quiten esto de mi vista antes de que me dé algo. 🙄",
+   "guess": "un árbol muy triste",
+   "ms": 9139
+  },
+  {
+   "caseId": "pizza-good",
+   "run": 0,
+   "score": 92,
+   "comment": "Çizgi üçgen şekliyle işi kurtarmış, tatlı ama o kadar da değil hayatım. 🍕",
+   "guess": "Mutlu yüzü olan üçgen dilim",
+   "ms": 9108
+  },
+  {
+   "caseId": "pizza-good",
+   "run": 1,
+   "score": 92,
+   "comment": "Çok tatlısınız ama bu dilim benden daha çok eğleniyor. 🍕",
+   "guess": "Mutlu üçgen pide dilimi",
+   "ms": 8969
+  },
+  {
+   "caseId": "pizza-so-so",
+   "run": 0,
+   "score": 75,
+   "comment": "",
+   "guess": "Ein trauriger Hut mit drei Oliven",
+   "ms": 8968
+  },
+  {
+   "caseId": "pizza-so-so",
+   "run": 1,
+   "score": 75,
+   "comment": "Die Kante hat fast Klasse, aber die Dinger darin sehen nach Knöpfen aus. 🍽️",
+   "guess": "Ein winziges schwarzes Lätzchen mit Knöpfen.",
+   "ms": 8942
+  },
+  {
+   "caseId": "pizza-terrible",
+   "run": 0,
+   "score": 14,
+   "comment": "Sevgilim, bu ne? Resmen sokakta kavga etmiş kedi tüyü olmuş. 🧶",
+   "guess": "kedi tırmalamış koltuk minderi",
+   "ms": 9715
+  },
+  {
+   "caseId": "pizza-terrible",
+   "run": 1,
+   "score": 14,
+   "comment": "Sevgilim bu ne? Gözlerimi kanattın tatlım, hemen siliyoruz! 🙄",
+   "guess": "Karanlıkta elektrik çarpmış gibi duruyor.",
+   "ms": 8961
+  },
+  {
+   "caseId": "rocket-good",
+   "run": 0,
+   "score": 45,
+   "comment": "Açıkçası bu kadarını beklemiyordum tatlım, uzaya çıkacak cesaret var bari çizgilerde olsaydı. 🚀",
+   "guess": "Sivri burunlu uçan metal kule",
+   "ms": 10603
+  },
+  {
+   "caseId": "rocket-good",
+   "run": 1,
+   "score": 45,
+   "comment": "Aman tanrım sevgilim, bu tablo gözlerimi kamaştırdı! Gidip hemen kendime bir göz bağı alacağım. 🚀",
+   "guess": "Sevimli sivri uçlu uzay aracı",
+   "ms": 8980
+  },
+  {
+   "caseId": "rocket-so-so",
+   "run": 0,
+   "score": 45,
+   "comment": "Darling, wie süß, eine Raumkapsel aus dem Supermarktregal. Fast wie echt! 🚀",
+   "guess": "Eine wackelige Kerze mit kleinen Flügeln",
+   "ms": 9211
+  },
+  {
+   "caseId": "rocket-so-so",
+   "run": 1,
+   "score": 45,
+   "comment": "Bringe das bitte sofort fort, bevor ich davon Alpträume kriege, darling. 🚀",
+   "guess": "Eine zittrige silberne Spielzeugrakete",
+   "ms": 9011
+  },
+  {
+   "caseId": "rocket-terrible",
+   "run": 0,
+   "score": 18,
+   "comment": "Hayatım ben bunu görsem direkt saray çizerdim. Puan bile vermem size. 🙄",
+   "guess": "karanlıkta düğüm atan yün yumağı",
+   "ms": 9748
+  },
+  {
+   "caseId": "rocket-terrible",
+   "run": 1,
+   "score": 15,
+   "comment": "Tatlım, bu kafa karışıklığını çözmek için Einstein olmak lazım. 🙄",
+   "guess": "Karışık çizgilerle dolu tuhaf kule",
+   "ms": 8908
+  },
+  {
+   "caseId": "sun-good",
+   "run": 0,
+   "score": 98,
+   "comment": "Aman tanrım bayılacağım, ne tatlı şey bu böyle. ☀️",
+   "guess": "Mutlu sarı daire",
+   "ms": 9308
+  },
+  {
+   "caseId": "sun-good",
+   "run": 1,
+   "score": 98,
+   "comment": "Çok tatlı ama biraz fazla anaokulu hayatım. ☀️",
+   "guess": "Mutlu sarı top ve çizgiler",
+   "ms": 9297
+  },
+  {
+   "caseId": "sun-so-so",
+   "run": 0,
+   "score": 95,
+   "comment": "Ay, un círculo con patitas triste. Parece un huevo frito que se olvidaron en el fuego. 🍳",
+   "guess": "huevo frito quemado en la sartén",
+   "ms": 9340
+  },
+  {
+   "caseId": "sun-so-so",
+   "run": 1,
+   "score": 95,
+   "comment": "Tan tierno ver que aún usan crayones a su edad. ☀️",
+   "guess": "círculo temblando con palitos alrededor",
+   "ms": 8930
+  },
+  {
+   "caseId": "sun-terrible",
+   "run": 0,
+   "score": 18,
+   "comment": "Sevgilim, gözlerimi oğutmak için mi çizdiniz bunu? Başım döndü vallahi. 😵",
+   "guess": "elektrik süpürgesi hortumu bozulmuş",
+   "ms": 9886
+  },
+  {
+   "caseId": "sun-terrible",
+   "run": 1,
+   "score": 18,
+   "comment": "Aman Allah'ım, bayılacağım! Bu sıcak havada bile içimi donduran felaket bir elektrik kablosu olmuş. 🫠",
+   "guess": "karanlıkta yürüyen elektrikli süpürge",
+   "ms": 9303
+  },
+  {
+   "caseId": "tree-good",
+   "run": 0,
+   "score": 42,
+   "comment": "Sevgilim, bu ne tatlı bir hayalet lamba böyle? 👻",
+   "guess": "korkunç tüylü bir baykuş kafası",
+   "ms": 8886
+  },
+  {
+   "caseId": "tree-good",
+   "run": 1,
+   "score": 42,
+   "comment": "Sevgilim, bu bildiğin koridordaki ucuz abajur. Gözleri bana dik dik bakıyor! 💡",
+   "guess": "korkunç lamba veya şaşkın çöp adam",
+   "ms": 9035
+  },
+  {
+   "caseId": "tree-so-so",
+   "run": 0,
+   "score": 90,
+   "comment": "Darling, it looks like a chewed up lollipop stuck on a desk lamp. At least it has leaves! 🌳",
+   "guess": "A lollipop on a stick",
+   "ms": 8952
+  },
+  {
+   "caseId": "tree-so-so",
+   "run": 1,
+   "score": 90,
+   "comment": "Darling, your circle is quite round. A brave start for amateurs. 🍭",
+   "guess": "a round lollipop on a stick",
+   "ms": 9134
+  },
+  {
+   "caseId": "tree-terrible",
+   "run": 0,
+   "score": 18,
+   "comment": "Çok tatlısınız ama bu çizgilerle anca kereste olur sevgilim. 🪵",
+   "guess": "Rüzgarda savrulan çöp torbası",
+   "ms": 9933
+  },
+  {
+   "caseId": "tree-terrible",
+   "run": 1,
+   "score": 18,
+   "comment": "Ruhumu zedelediniz sevgilim, bunu bana neden yaptınız? 🎭",
+   "guess": "kâğıda dökülmüş sinir krizi",
+   "ms": 9009
+  },
+  {
+   "caseId": "umbrella-good",
+   "run": 0,
+   "score": 98,
+   "comment": "",
+   "ms": 69227
+  },
+  {
+   "caseId": "umbrella-good",
+   "run": 1,
+   "score": 98,
+   "comment": "",
+   "ms": 69496
+  },
+  {
+   "caseId": "umbrella-so-so",
+   "run": 0,
+   "score": 95,
+   "comment": "",
+   "ms": 69504
+  },
+  {
+   "caseId": "umbrella-so-so",
+   "run": 1,
+   "score": 95,
+   "comment": "",
+   "ms": 8943
+  },
+  {
+   "caseId": "umbrella-terrible",
+   "run": 0,
+   "score": 18,
+   "comment": "Darling, my eyes actually hurt looking at this mess. Who hurt you both? 🤦‍♀️",
+   "guess": "A tangled ball of yarn",
+   "ms": 71126
+  },
+  {
+   "caseId": "umbrella-terrible",
+   "run": 1,
+   "score": 14,
+   "comment": "Take this ugly scribble out of my sight before I faint, darling. 🗑️",
+   "guess": "broken TV wire tangled in knots",
+   "ms": 69395
+  }
+ ],
+ "graded": []
+}
