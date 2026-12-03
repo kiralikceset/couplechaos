@@ -1,24 +1,34 @@
 /**
- * DESIGN: Electric Pulse - Achievements & Stats Screen
- * Shows streak, daily challenge, unlocked achievements, and couple stats
- * Gamification hub - makes users want to keep playing
+ * Achievements — a compact summary (streak, numbers) and every badge in a 4-column grid.
+ * Tapping a badge opens its details in a sheet. Only the grid scrolls, and only if it must.
  */
 
 import { useState, useEffect } from "react";
-import { m as motion } from "framer-motion";
+import { Check, Flame, Lock } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { playTap } from "@/lib/sounds";
 import { getStreakData, getPlayerStats, getUnlockedAchievements, ACHIEVEMENTS } from "@/lib/retention";
+import { Badge, Card, Screen, ScreenHeader, Sheet, StatGroup } from "@/components/ui/cc";
 
 interface Props {
   onBack: () => void;
 }
+
+type Achievement = (typeof ACHIEVEMENTS)[number];
+
+const RARITY_RING: Record<string, string> = {
+  common: "#8C8798",
+  rare: "#60A5FA",
+  epic: "#A78BFA",
+  legendary: "#FBBF24",
+};
 
 export default function AchievementsScreen({ onBack }: Props) {
   const { t } = useLocale();
   const [streak, setStreak] = useState({ currentStreak: 0, longestStreak: 0, lastPlayDate: "" });
   const [stats, setStats] = useState({ totalGames: 0, sharedResults: 0, categoriesPlayed: 0 });
   const [unlockedIds, setUnlockedIds] = useState<string[]>([]);
+  const [open, setOpen] = useState<Achievement | null>(null);
 
   useEffect(() => {
     setStreak(getStreakData());
@@ -27,105 +37,96 @@ export default function AchievementsScreen({ onBack }: Props) {
   }, []);
 
   const unlockedCount = ACHIEVEMENTS.filter(a => unlockedIds.includes(a.id)).length;
+  const openUnlocked = open ? unlockedIds.includes(open.id) : false;
 
   return (
-    <div className="flex flex-col h-[100dvh] w-full bg-[#07060A] overflow-hidden">
-      {/* Header */}
-      <header className="relative z-10 pt-12 px-5 pb-4 flex items-center gap-4">
-        <button
-          onClick={() => { playTap(); onBack(); }}
-          aria-label={t("common.back")}
-          className="size-10 rounded-full bg-white/[0.04] border border-white/[0.08] flex items-center justify-center"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-white/60">
-            <path d="M19 12H5M12 19l-7-7 7-7" />
-          </svg>
-        </button>
-        <h1 className="font-display text-xl font-bold text-white">{t("ach.title")}</h1>
-      </header>
+    <Screen>
+      <ScreenHeader onBack={() => { playTap(); onBack(); }} backLabel={t("common.back")} title={t("ach.title")} />
 
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto px-5 pb-8 scrollbar-hide" tabIndex={0} aria-label={t("ach.title")}>
-        {/* Streak Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 p-5 rounded-2xl bg-gradient-to-br from-orange-500/10 via-red-500/10 to-amber-500/10 border border-orange-500/20"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[#8C8798] text-xs font-medium mb-1">{t("ach.currentStreak")}</p>
-              <div className="flex items-baseline gap-2">
-                <span className="font-display text-4xl font-black text-white">{streak.currentStreak}</span>
-                <span className="text-white/55 text-sm">{t("ach.days")}</span>
-              </div>
-            </div>
-            <motion.div
-              animate={{ scale: [1, 1.2, 1], rotate: [0, 5, -5, 0] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="text-5xl"
-            >
-              🔥
-            </motion.div>
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 px-5 pt-2">
+        {/* Streak */}
+        <Card className="cc-in flex shrink-0 items-center gap-4 p-4">
+          <span className={`flex size-14 shrink-0 items-center justify-center rounded-[18px] ${streak.currentStreak > 0 ? "bg-[#FF8A3D]/15 text-[#FF8A3D]" : "bg-cc-surface-3 text-cc-ink-3"}`} aria-hidden>
+            <Flame className="size-7" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[12px] font-semibold text-cc-ink-3">{t("ach.currentStreak")}</p>
+            <p className="flex items-baseline gap-1.5">
+              <span className="font-display text-[32px] font-bold leading-9 tabular-nums">{streak.currentStreak}</span>
+              <span className="text-[14px] text-cc-ink-2">{t("ach.days")}</span>
+            </p>
           </div>
-          <div className="mt-3 pt-3 border-t border-white/[0.06] flex items-center justify-between">
-            <span className="text-white/45 text-xs">{t("ach.longest")}: {streak.longestStreak} {t("ach.days")}</span>
-            <span className="text-white/45 text-xs">{t("ach.totalGames")}: {stats.totalGames}</span>
+          <div className="shrink-0 text-right text-[12px] leading-[18px] text-cc-ink-3">
+            <p>{t("ach.longest")}: <span className="font-semibold text-cc-ink-2 tabular-nums">{streak.longestStreak}</span></p>
+            <p>{t("ach.totalGames")}: <span className="font-semibold text-cc-ink-2 tabular-nums">{stats.totalGames}</span></p>
           </div>
-        </motion.div>
+        </Card>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-3 gap-2 mb-6">
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-center">
-            <p className="font-display text-xl font-bold text-white">{stats.totalGames}</p>
-            <p className="text-white/50 text-[0.7rem] mt-0.5">{t("ach.played")}</p>
-          </div>
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-center">
-            <p className="font-display text-xl font-bold text-white">{stats.sharedResults}</p>
-            <p className="text-white/50 text-[0.7rem] mt-0.5">{t("ach.shared")}</p>
-          </div>
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-center">
-            <p className="font-display text-xl font-bold text-amber-400">{unlockedCount}/{ACHIEVEMENTS.length}</p>
-            <p className="text-white/50 text-[0.7rem] mt-0.5">{t("ach.badges")}</p>
-          </div>
-        </div>
+        <dl className="cc-in shrink-0" style={{ animationDelay: "40ms" }}>
+          <StatGroup
+            items={[
+              { label: t("ach.played"), value: stats.totalGames },
+              { label: t("ach.shared"), value: stats.sharedResults },
+              { label: t("ach.badges"), value: `${unlockedCount}/${ACHIEVEMENTS.length}`, tone: "gold" },
+            ]}
+          />
+        </dl>
 
-        {/* Achievements List */}
-        <h3 className="font-display text-base font-bold text-white mb-3">{t("ach.allBadges")}</h3>
-        <div className="space-y-2">
-          {ACHIEVEMENTS.map((ach, idx) => {
+        <h2 className="mt-1 shrink-0 text-[11px] font-bold uppercase tracking-[0.08em] text-cc-ink-3">{t("ach.allBadges")}</h2>
+
+        {/* Badges: 4 columns; scrolls inside only if a phone is too short. */}
+        <ul className="cc-scroll -mx-1 grid min-h-0 flex-1 grid-cols-4 content-start gap-x-1 gap-y-2 px-1 pb-4" aria-label={t("ach.allBadges")}>
+          {ACHIEVEMENTS.map((ach) => {
             const unlocked = unlockedIds.includes(ach.id);
             return (
-              <motion.div
-                key={ach.id}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.03 }}
-                className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
-                  unlocked
-                    ? 'bg-white/[0.04] border-amber-500/20'
-                    : 'bg-white/[0.015] border-white/[0.05]'
-                }`}
-              >
-                <div className={`size-10 rounded-xl flex items-center justify-center text-lg ${
-                  unlocked ? 'bg-amber-500/20' : 'bg-white/[0.04]'
-                }`}>
-                  <span className={unlocked ? "" : "grayscale opacity-40"} aria-hidden>{ach.emoji}</span>
-                </div>
-                <div className="flex-1">
-                  <p className={`text-sm font-medium ${unlocked ? 'text-white' : 'text-white/60'}`}>
+              <li key={ach.id}>
+                <button
+                  onClick={() => { playTap(); setOpen(ach); }}
+                  aria-label={`${t(ach.nameKey)}${unlocked ? "" : `, ${t("ach.locked")}`}`}
+                  className="cc-press flex w-full flex-col items-center gap-1.5 rounded-2xl px-0.5 py-1.5"
+                >
+                  <span
+                    className={`relative flex size-[52px] items-center justify-center rounded-full text-[24px] ${unlocked ? "bg-cc-surface-2" : "bg-cc-surface-1"}`}
+                    style={unlocked ? { boxShadow: `inset 0 0 0 2px ${RARITY_RING[ach.rarity] || RARITY_RING.common}` } : { boxShadow: "inset 0 0 0 1px rgba(255,255,255,.07)" }}
+                    aria-hidden
+                  >
+                    <span className={unlocked ? "" : "opacity-30 grayscale"}>{ach.emoji}</span>
+                    {!unlocked && <Lock className="absolute -bottom-0.5 -right-0.5 size-4 rounded-full bg-cc-bg p-0.5 text-cc-ink-3" />}
+                  </span>
+                  <span className={`line-clamp-2 w-full text-center text-[11px] font-semibold leading-[13px] ${unlocked ? "text-cc-ink" : "text-cc-ink-3"}`}>
                     {t(ach.nameKey)}
-                  </p>
-                  <p className={`text-xs ${unlocked ? "text-white/60" : "text-white/55"}`}>{t(ach.descKey)}</p>
-                </div>
-                {unlocked && (
-                  <span className="text-amber-400 text-xs" aria-label="✓">✓</span>
-                )}
-              </motion.div>
+                  </span>
+                </button>
+              </li>
             );
           })}
-        </div>
-      </div>
-    </div>
+        </ul>
+      </main>
+
+      <Sheet open={open !== null} onClose={() => setOpen(null)} title={open ? t(open.nameKey) : ""} closeLabel={t("common.close")}>
+        {open && (
+          <div className="flex flex-col items-center pb-4 pt-2 text-center">
+            <span
+              className="flex size-24 items-center justify-center rounded-full bg-cc-surface-2 text-[48px]"
+              style={{ boxShadow: `inset 0 0 0 3px ${openUnlocked ? RARITY_RING[open.rarity] || RARITY_RING.common : "rgba(255,255,255,.07)"}` }}
+              aria-hidden
+            >
+              <span className={openUnlocked ? "" : "opacity-30 grayscale"}>{open.emoji}</span>
+            </span>
+            <p className="mt-4 text-[16px] leading-[22px] text-cc-ink-2">{t(open.descKey)}</p>
+            <div className="mt-4 flex items-center gap-2">
+              <Badge tone="neutral" className="normal-case tracking-normal text-[12px]" >
+                <span style={{ color: RARITY_RING[open.rarity] }}>{t(`ach.rarity.${open.rarity}`)}</span>
+              </Badge>
+              {openUnlocked ? (
+                <Badge tone="green" className="gap-1 normal-case tracking-normal text-[12px]"><Check className="size-3" strokeWidth={3} aria-hidden />{t("ach.unlocked").replace(/!$/, "")}</Badge>
+              ) : (
+                <Badge tone="neutral" className="gap-1 normal-case tracking-normal text-[12px]"><Lock className="size-3" aria-hidden />{t("ach.locked")}</Badge>
+              )}
+            </div>
+          </div>
+        )}
+      </Sheet>
+    </Screen>
   );
 }

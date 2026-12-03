@@ -6,6 +6,8 @@ import socket from "@/lib/socket";
 import { useLocale } from "@/contexts/LocaleContext";
 import { getProfile } from "@/lib/gameData";
 import { playTap } from "@/lib/sounds";
+import { CalendarDays, CloudOff, Heart, Target, Trophy } from "lucide-react";
+import { Button, Card, Screen, ScreenHeader } from "@/components/ui/cc";
 
 interface Entry {
   rank: number;
@@ -21,7 +23,16 @@ interface Props {
   onPlayDaily: () => void;
 }
 
-const MEDALS = ["🥇", "🥈", "🥉"];
+const PICTO = new RegExp("\\p{Extended_Pictographic}", "u");
+
+/** Two partners' avatars share one circle: smaller emoji when there are two. */
+function avatarSize(avatars: string, first: boolean): string {
+  const count = Array.from(avatars || "😎").filter((ch) => PICTO.test(ch)).length;
+  if (count > 1) return first ? "text-[22px]" : "text-[17px]";
+  return first ? "text-[30px]" : "text-[22px]";
+}
+
+const MEDAL_COLORS = ["#FBBF24", "#CBD5E1", "#F59E0B99"];
 
 export default function LeaderboardScreen({ onBack, onPlayDaily }: Props) {
   const { t } = useLocale();
@@ -50,65 +61,94 @@ export default function LeaderboardScreen({ onBack, onPlayDaily }: Props) {
   }, []);
 
   const isMine = (entry: Entry) => Boolean(me) && entry.names.split(" & ").includes(me);
+  const podium = entries ? entries.filter((entry) => entry.rank <= 3) : [];
+  const rest = entries ? entries.filter((entry) => entry.rank > 3) : [];
+  // Podium order: 2nd, 1st, 3rd.
+  const podiumOrder = [2, 1, 3].map((rank) => podium.find((entry) => entry.rank === rank)).filter(Boolean) as Entry[];
 
   return (
-    <div className="flex flex-col h-[100dvh] w-full bg-[#07060A] overflow-hidden">
-      <header className="pt-10 px-5 flex items-center gap-3 flex-shrink-0">
-        <button
-          onClick={() => { playTap(); onBack(); }}
-          aria-label={t("common.back")}
-          className="size-10 rounded-full bg-white/[0.04] border border-white/[0.08] flex items-center justify-center"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-white/60"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-        </button>
-        <h1 className="font-display text-lg font-black text-white">🏆 {t("board.title")}</h1>
-      </header>
-      <p className="px-5 pt-3 text-white/60 text-xs leading-relaxed flex-shrink-0">{t("board.sub")}</p>
+    <Screen>
+      <ScreenHeader onBack={() => { playTap(); onBack(); }} backLabel={t("common.back")} title={t("board.title")} />
+      <p className="shrink-0 px-6 text-center text-[13px] leading-[18px] text-cc-ink-3">{t("board.sub")}</p>
 
-      <main className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
+      <main className="flex min-h-0 flex-1 flex-col px-5 pt-4">
         {failed ? (
-          <p className="text-white/40 text-sm text-center py-16">{t("board.error")}</p>
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+            <span className="flex size-14 items-center justify-center rounded-full bg-cc-surface-2 text-cc-ink-3"><CloudOff className="size-6" aria-hidden /></span>
+            <p className="text-[15px] text-cc-ink-2">{t("board.error")}</p>
+          </div>
         ) : entries === null ? (
-          <div className="space-y-2">
-            {[0, 1, 2, 3, 4].map((index) => <div key={index} className="h-14 rounded-2xl bg-white/[0.03] animate-pulse" />)}
+          <div className="space-y-2" aria-busy="true">
+            <div className="h-44 rounded-[22px] bg-cc-surface-1 motion-safe:animate-pulse" />
+            {[0, 1, 2].map((index) => <div key={index} className="h-14 rounded-2xl bg-cc-surface-1 motion-safe:animate-pulse" />)}
           </div>
         ) : entries.length === 0 ? (
-          <div className="flex flex-col items-center text-center gap-3 py-16">
-            <span className="text-5xl">🎨</span>
-            <p className="text-white/60 text-sm">{t("board.empty")}</p>
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+            <span className="flex size-14 items-center justify-center rounded-full bg-cc-surface-2 text-cc-gold"><Trophy className="size-6" aria-hidden /></span>
+            <p className="max-w-[260px] text-[15px] text-cc-ink-2">{t("board.empty")}</p>
           </div>
         ) : (
-          <ol className="space-y-2">
-            {entries.map((entry) => {
-              const mine = isMine(entry);
-              return (
-                <li
-                  key={`${entry.rank}-${entry.names}`}
-                  className={`flex items-center gap-3 px-3 py-3 rounded-2xl border ${mine ? "bg-amber-400/10 border-amber-400/40" : entry.rank <= 3 ? "bg-white/[0.05] border-white/[0.1]" : "bg-white/[0.02] border-white/[0.05]"}`}
-                >
-                  <span className="w-8 text-center font-black text-white/60 tabular-nums">{MEDALS[entry.rank - 1] || entry.rank}</span>
-                  <span className="text-xl leading-none">{entry.avatars || "😎"}</span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-white text-sm font-bold truncate">{entry.names}{mine ? ` · ${t("board.you")}` : ""}</p>
-                    <p className="text-white/55 text-[0.65rem]">{entry.solo ? t("board.solo") : "💞"}{entry.correct ? " · 🎯" : ""}</p>
-                  </div>
-                  <span className="font-display text-lg font-black text-amber-300 tabular-nums">{entry.score}</span>
-                </li>
-              );
-            })}
-            {total > entries.length && <li className="text-center text-white/55 text-xs pt-2">+{total - entries.length}</li>}
-          </ol>
+          <>
+            {/* Top three */}
+            <ol className="grid shrink-0 grid-cols-3 items-end gap-2" aria-label="Top 3">
+              {podiumOrder.map((entry) => {
+                const mine = isMine(entry);
+                const first = entry.rank === 1;
+                return (
+                  <li key={`${entry.rank}-${entry.names}`} className="flex min-w-0 flex-col items-center text-center">
+                    <span className={`flex items-center justify-center whitespace-nowrap rounded-full bg-cc-surface-2 leading-none tracking-[-0.12em] ${first ? "size-16" : "size-12"} ${avatarSize(entry.avatars, first)}`} style={{ boxShadow: `inset 0 0 0 2px ${MEDAL_COLORS[entry.rank - 1]}` }} aria-hidden>
+                      {entry.avatars || "😎"}
+                    </span>
+                    <p className={`mt-1.5 line-clamp-2 w-full text-[12px] font-semibold leading-[14px] ${mine ? "text-cc-gold" : "text-cc-ink"}`}>
+                      {entry.names}{mine ? ` · ${t("board.you")}` : ""}
+                    </p>
+                    <p className="mt-0.5 flex items-center gap-1 text-[11px] text-cc-ink-3">
+                      {entry.solo ? t("board.solo") : <Heart className="size-3 fill-cc-pink text-cc-pink" aria-hidden />}
+                      {entry.correct && <Target className="size-3 text-cc-green" aria-label="✓" />}
+                    </p>
+                    <div
+                      className={`mt-1.5 flex w-full flex-col items-center justify-start rounded-t-[16px] border border-b-0 border-cc-hairline bg-cc-surface-1 pt-2 ${first ? "h-[84px]" : entry.rank === 2 ? "h-[66px]" : "h-[54px]"}`}
+                    >
+                      <span className="font-display text-[22px] font-bold leading-6 tabular-nums text-cc-gold">{entry.score}</span>
+                      <span className="text-[11px] font-bold tabular-nums" style={{ color: MEDAL_COLORS[entry.rank - 1] }}>#{entry.rank}</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+
+            {/* Everyone else */}
+            <Card className="-mt-px min-h-0 flex-1 overflow-hidden rounded-t-none">
+              <ol className="cc-scroll h-full divide-y divide-cc-hairline" start={4}>
+                {rest.map((entry) => {
+                  const mine = isMine(entry);
+                  return (
+                    <li key={`${entry.rank}-${entry.names}`} className={`flex min-h-[52px] items-center gap-3 px-4 py-2 ${mine ? "bg-cc-gold/10" : ""}`}>
+                      <span className="w-6 shrink-0 text-center font-display text-[14px] font-bold tabular-nums text-cc-ink-3">{entry.rank}</span>
+                      <span className="w-10 shrink-0 whitespace-nowrap text-center text-[18px] leading-none tracking-[-0.12em]" aria-hidden>{entry.avatars || "😎"}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[14px] font-semibold">{entry.names}{mine ? ` · ${t("board.you")}` : ""}</p>
+                        <p className="flex items-center gap-1 text-[11px] text-cc-ink-3">
+                          {entry.solo ? t("board.solo") : <Heart className="size-3 fill-cc-pink text-cc-pink" aria-hidden />}
+                          {entry.correct && <Target className="size-3 text-cc-green" aria-label="✓" />}
+                        </p>
+                      </div>
+                      <span className="font-display text-[17px] font-bold tabular-nums text-cc-gold">{entry.score}</span>
+                    </li>
+                  );
+                })}
+                {total > entries.length && <li className="py-3 text-center text-[12px] text-cc-ink-3">+{total - entries.length}</li>}
+              </ol>
+            </Card>
+          </>
         )}
       </main>
 
-      <footer className="px-5 pb-8 pt-3 flex-shrink-0">
-        <button
-          onClick={() => { playTap(); onPlayDaily(); }}
-          className="w-full py-4 rounded-2xl bg-amber-400 text-black font-bold text-base active:scale-[0.98] transition-transform"
-        >
-          📅 {t("board.play")}
-        </button>
+      <footer className="shrink-0 px-5 pb-4 pt-3">
+        <Button variant="gold" onClick={() => { playTap(); onPlayDaily(); }} className="w-full" icon={<CalendarDays className="size-[18px] shrink-0" aria-hidden />}>
+          {t("board.play")}
+        </Button>
       </footer>
-    </div>
+    </Screen>
   );
 }
