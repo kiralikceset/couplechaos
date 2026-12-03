@@ -1,13 +1,13 @@
 /**
- * DESIGN: Electric Pulse - Connect Screen
- * Create or join room with energetic UI, code input, playful messages
- * Mobile-first with thumb-friendly buttons
- * i18n + sound effects integrated
+ * Connect: pick a theme (all on one screen), an optional bet, then create / join / play.
+ * Bets, "our words" and the random-match rules open in sheets.
  */
 
 import { useEffect, useRef, useState } from "react";
 import { canPlayFree, isCategoryLocked, isPremiumUser } from "@/lib/premium";
 import { m as motion, AnimatePresence } from "framer-motion";
+import { Bot, CalendarDays, Check, Crown, Dices, Link2, Lock, Pencil, Ticket, X, Zap } from "lucide-react";
+import { Button, Card, IconButton, IconTile, ListRow, Screen, ScreenHeader, Sheet } from "@/components/ui/cc";
 import socket from "@/lib/socket";
 import { getProfile } from "@/lib/gameData";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -283,204 +283,179 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
     void requestNotificationPermission();
   }
 
+  const modeTitle = isDaily ? t("home.dailyChallenge") : solo ? t("home.solo") : gameMode === "co-draw" ? t("home.coDraw") : t("home.classic");
+  const freeThemes = CATEGORY_CHIPS.filter((c) => !c.premium);
+  const premiumThemes = CATEGORY_CHIPS.filter((c) => c.premium);
+  const premiumLocked = premiumThemes.length > 0 && isCategoryLocked(premiumThemes[0].id);
+  const selectedChip = CATEGORY_CHIPS.find((c) => c.id === category);
+  const themeDetail =
+    category === "mixed"
+      ? `${t("cat.mixedDesc")} · ${getCategoryWordCount(category)} ${t("cat.words")}`
+      : category === "custom"
+        ? customWords.length
+          ? t("own.chipDetail").replace("{n}", String(customWords.length))
+          : t("own.chipEmpty")
+        : shortSamples(getCategorySamples(category, locale, 100), 40);
+  const betCard = BETS.find((c) => c.id === bet);
+  const betLabel = betCard ? betCard.owe[locale] || betCard.owe.en : t("bet.none");
+
+  const themeTile = (chip: (typeof CATEGORY_CHIPS)[number], rail = false) => {
+    const active = category === chip.id;
+    const locked = isCategoryLocked(chip.id);
+    return (
+      <button
+        key={chip.id}
+        role="radio"
+        aria-checked={active}
+        aria-label={locked ? `${t(`cat.${chip.id}`)}, ${t("pack.lockedLabel")}` : undefined}
+        onClick={() => pickCategory(chip.id)}
+        className={`cc-press relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 text-center transition-colors ${
+          rail ? "w-[calc((100%-16px)/3)] shrink-0" : ""
+        } ${active ? "border-cc-pink bg-cc-pink/12 shadow-[inset_0_0_0_1px_var(--cc-pink)]" : "border-cc-hairline bg-cc-surface-1"}`}
+      >
+        <span className={`text-[22px] leading-none ${locked ? "opacity-60" : ""}`} aria-hidden>{chip.emoji}</span>
+        <span className={`line-clamp-2 w-full text-[12px] font-semibold leading-[14px] ${active ? "text-cc-ink" : locked ? "text-cc-ink-3" : "text-cc-ink-2"}`}>
+          {t(`cat.${chip.id}`)}
+        </span>
+        {locked && <Lock className="absolute right-2 top-2 size-3 text-cc-gold" aria-hidden />}
+        {active && (
+          <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-cc-pink" aria-hidden>
+            <Check className="size-2.5 text-white" strokeWidth={4} />
+          </span>
+        )}
+      </button>
+    );
+  };
+
   return (
-    <div className="cc-sketchbook relative flex flex-col h-[100dvh] w-full bg-[#07060A] overflow-hidden">
+    <Screen>
+      <ScreenHeader
+        onBack={() => { playTap(); onBack(); }}
+        backLabel={t("common.back")}
+        title={modeTitle}
+        trailing={
+          <IconButton label={profile.username || t("profile.title")} onClick={() => { playTap(); onProfile(); }} className="text-[22px]">
+            <span aria-hidden>{profile.avatar || "😎"}</span>
+          </IconButton>
+        }
+      />
 
-      {/* Header */}
-      <header className="relative z-10 pt-10 px-6 flex items-center justify-between">
-        <button
-          onClick={() => { playTap(); onBack(); }}
-          aria-label={t("common.back")}
-          className="size-10 rounded-full bg-[#17141D] flex items-center justify-center active:scale-90 transition-transform"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-white/60">
-            <path d="M19 12H5M12 19l-7-7 7-7" />
-          </svg>
-        </button>
-        <p className="font-display text-base font-bold text-white">
-          {isDaily ? `📅 ${t("home.dailyChallenge")}` : solo ? `🤖 ${t("home.solo")}` : gameMode === "co-draw" ? `🖌️ ${t("home.coDraw")}` : `🎨 ${t("home.classic")}`}
-        </p>
-        <button
-          onClick={() => { playTap(); onProfile(); }}
-          className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#17141D] active:scale-95 transition-transform"
-        >
-          <span className="text-lg">{profile.avatar || "😎"}</span>
-          <span className="text-xs font-medium text-white/50 max-w-[80px] truncate">{profile.username || "Player"}</span>
-        </button>
-      </header>
-
-      {/* Content */}
-      <main className={`relative z-10 flex-1 flex flex-col px-6 overflow-y-auto ${mode === "choose" ? "justify-start pt-6" : "justify-center"}`}>
+      <main className={`relative z-10 flex min-h-0 flex-1 flex-col px-5 ${mode === "choose" ? "pt-2" : mode === "join" ? "pt-8" : "justify-center"}`}>
         <AnimatePresence mode="wait">
           {mode === "searching" ? (
-            <motion.div key="searching" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center text-center gap-4 py-10">
-              <div className="relative size-28 flex items-center justify-center">
-                <span className="absolute inset-0 rounded-full border-2 border-amber-400/40 animate-ping" />
-                <span className="absolute inset-3 rounded-full border-2 border-amber-400/60" />
-                <span className="text-5xl">🎲</span>
+            <motion.div key="searching" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center gap-3 text-center">
+              <div className="relative mb-3 flex size-28 items-center justify-center">
+                <span className="absolute inset-0 rounded-full border-2 border-cc-gold/40 motion-safe:animate-ping" />
+                <span className="absolute inset-3 rounded-full border-2 border-cc-gold/60" />
+                <Dices className="size-10 text-cc-gold" aria-hidden />
               </div>
-              <h2 className="font-display text-xl font-black text-white">{t("match.searching")}</h2>
-              <p className="text-white/45 text-sm">{t("match.searchingSub")}</p>
-              <p className="text-white/55 text-xs tabular-nums">{searchSeconds}s</p>
-              <button onClick={cancelMatch} className="mt-2 px-6 py-3 rounded-xl bg-white/[0.06] border border-white/[0.1] text-white/70 text-sm font-semibold">
+              <h2 className="font-display text-[22px] font-bold leading-[26px]">{t("match.searching")}</h2>
+              <p className="text-[15px] text-cc-ink-2">{t("match.searchingSub")}</p>
+              <p className="font-display text-[13px] tabular-nums text-cc-ink-3" aria-live="polite">{searchSeconds}s</p>
+              <Button variant="secondary" size="md" onClick={cancelMatch} className="mt-3 px-6">
                 {t("match.cancel")}
-              </button>
+              </Button>
             </motion.div>
           ) : mode === "choose" ? (
-            <motion.div
-              key="choose"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex flex-col gap-5"
-            >
+            <motion.div key="choose" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex min-h-0 flex-1 flex-col">
               {isDaily ? (
-                <div className="flex items-center gap-3 p-4 rounded-2xl bg-[#17141D] border border-[#FBBF24]/30">
-                  <span className="text-3xl">📅</span>
-                  <p className="text-white/75 text-sm leading-snug">{t("connect.dailyInfo")}</p>
-                </div>
+                <Card className="flex items-start gap-3 p-4">
+                  <IconTile tone="gold"><CalendarDays className="size-[18px]" /></IconTile>
+                  <p className="text-[15px] leading-[21px] text-cc-ink-2">{t("connect.dailyInfo")}</p>
+                </Card>
               ) : (
-                <div>
-                  <h1 className="font-display text-[2rem] leading-[1.05] font-bold tracking-[-0.02em] text-white">{t("connect.pickTheme")}</h1>
-                  <p className="mt-1.5 mb-5 text-sm text-[#8C8798]">{t("connect.pickThemeSub")}</p>
-                  {/* Each theme says what it holds: name and a couple of example words. Compact, so all nine fit without scrolling. */}
-                  <div role="radiogroup" aria-label={t("connect.pickTheme")}>
-                  {[CATEGORY_CHIPS.filter((c) => !c.premium), CATEGORY_CHIPS.filter((c) => c.premium)].map((group, gi) => (
-                  <div key={gi}>
-                  {gi === 1 && group.length > 0 && (
-                    <div className="mt-5 mb-2 flex items-center justify-between gap-2">
-                      <h2 className="font-display text-base font-bold text-white">👑 {t("pack.groupTitle")}</h2>
-                      {isCategoryLocked(group[0].id) && <span className="text-xs text-[#FBBF24]">{t("pack.groupLocked")}</span>}
-                    </div>
-                  )}
-                  <div className="grid grid-cols-2 gap-2">
-                    {group.map(chip => {
-                      const active = category === chip.id;
-                      const mixed = chip.id === "mixed";
-                      const custom = chip.id === "custom";
-                      const locked = isCategoryLocked(chip.id);
-                      const detail = mixed
-                        ? `${t("cat.mixedDesc")} · ${getCategoryWordCount(chip.id)} ${t("cat.words")}`
-                        : custom
-                          ? (customWords.length ? t("own.chipDetail").replace("{n}", String(customWords.length)) : t("own.chipEmpty"))
-                          : shortSamples(getCategorySamples(chip.id, locale, 100));
-                      return (
-                        <div key={chip.id} className={`flex gap-2 ${mixed || custom ? "col-span-2" : ""}`}>
-                          <button
-                            role="radio"
-                            aria-checked={active}
-                            aria-label={locked ? `${t(`cat.${chip.id}`)}, ${t("pack.lockedLabel")}` : undefined}
-                            onClick={() => pickCategory(chip.id)}
-                            className={`cc-press flex-1 min-w-0 flex items-center gap-3 text-left rounded-[18px] border-2 px-3 min-h-[64px] py-2 transition-colors ${
-                              active ? "bg-[#FBBF24] border-[#FBBF24] text-[#07060A]" : "bg-[#17141D] border-[#17141D] text-[#F7F3FF]"
-                            } ${locked ? "opacity-80" : ""}`}
-                          >
-                            <span className="relative text-[1.6rem] leading-none shrink-0" aria-hidden>
-                              {chip.emoji}
-                              {locked && <span className="absolute -bottom-1 -right-1.5 text-[0.75rem]">🔒</span>}
-                            </span>
-                            <span className="min-w-0">
-                              <span className="block font-display text-[0.95rem] font-bold leading-tight truncate">{t(`cat.${chip.id}`)}</span>
-                              <span className={`block mt-0.5 text-[0.72rem] leading-snug truncate ${active ? "text-[#07060A]/65" : "text-[#8C8798]"}`}>{detail}</span>
-                            </span>
-                          </button>
-                          {custom && !locked && (
-                            <button
-                              onClick={() => { playTap(); setOwnOpen(true); }}
-                              aria-label={t("own.edit")}
-                              className="cc-press shrink-0 min-w-[56px] min-h-[64px] rounded-[18px] bg-[#17141D] text-xl"
-                            >
-                              ✏️
+                <>
+                  <h2 className="font-display text-[26px] font-bold leading-[30px] tracking-[-0.02em]">{t("connect.pickTheme")}</h2>
+                  <p className="mt-0.5 truncate text-[14px] text-cc-ink-3">{t("connect.pickThemeSub")}</p>
+
+                  {/* All themes on one screen: free ones in a 3×3 grid, Premium packs in one row. */}
+                  <div role="radiogroup" aria-label={t("connect.pickTheme")} className="mt-3">
+                    <div className="grid grid-cols-3 gap-2">{freeThemes.map((chip) => themeTile(chip))}</div>
+                    {premiumThemes.length > 0 && (
+                      <>
+                        <div className="mb-2 mt-3 flex items-center justify-between gap-2">
+                          <h3 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-cc-gold">
+                            <Crown className="size-3.5" aria-hidden />
+                            {t("pack.groupTitle")}
+                          </h3>
+                          {premiumLocked && (
+                            <button onClick={() => { playTap(); onLockedPack?.(); }} className="-my-3 truncate py-3 text-[12px] font-semibold text-cc-ink-2">
+                              {t("pack.groupLocked")} ›
                             </button>
                           )}
                         </div>
-                      );
-                    })}
-                  </div>
-                  </div>
-                  ))}
+                        <div className="cc-scroll-x cc-fade-r -mr-5 flex gap-2 pr-5">{premiumThemes.map((chip) => themeTile(chip, true))}</div>
+                      </>
+                    )}
                   </div>
 
-                  {/* Pre-game bet: the loser pays. Hidden against the AI. */}
-                  {!solo && (
-                    <div className="mt-5">
-                      <h2 className="font-display text-base font-bold text-white">🎟️ {t("bet.title")}</h2>
-                      <p className="mt-0.5 mb-2 text-xs text-[#8C8798]">{t("bet.sub")}</p>
-                      <button
-                        onClick={() => { playTap(); setBetOpen(true); }}
-                        aria-haspopup="dialog"
-                        className={`cc-press w-full flex items-center gap-3 min-h-[56px] px-4 rounded-[18px] border-2 text-left transition-colors ${bet ? "bg-[#FBBF24] border-[#FBBF24] text-[#07060A]" : "bg-[#17141D] border-[#17141D] text-[#F7F3FF]"}`}
-                      >
-                        <span className="text-xl" aria-hidden>{bet ? (BETS.find((c) => c.id === bet)?.emoji ?? "🎟️") : "🎟️"}</span>
-                        <span className="flex-1 min-w-0 font-semibold truncate">{bet ? ((() => { const c = BETS.find((x) => x.id === bet); return c ? (c.owe[locale] || c.owe.en) : t("bet.none"); })()) : t("bet.none")}</span>
-                        <span className={`text-sm ${bet ? "text-[#07060A]/70" : "text-[#8C8798]"}`}>{t("bet.change")} ›</span>
+                  {/* What the picked theme holds */}
+                  <div className="mt-2 flex min-h-11 items-center gap-2" aria-live="polite">
+                    <p className="min-w-0 flex-1 truncate text-[13px] text-cc-ink-3">
+                      <span className="font-semibold text-cc-ink-2">{selectedChip ? t(`cat.${selectedChip.id}`) : ""}</span>
+                      {themeDetail ? ` · ${themeDetail}` : ""}
+                    </p>
+                    {category === "custom" && !isCategoryLocked("custom") && (
+                      <button onClick={() => { playTap(); setOwnOpen(true); }} className="cc-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-cc-pink">
+                        <Pencil className="size-3.5" aria-hidden />
+                        {t("own.edit")}
                       </button>
-                    </div>
-                  )}
-                </div>
+                    )}
+                  </div>
+                </>
+              )}
+
+              {/* Pre-game bet: the loser pays. Hidden against the AI. */}
+              {!solo && (
+                <Card className={`overflow-hidden ${isDaily ? "mt-3" : "mt-1"}`}>
+                  <ListRow
+                    onClick={() => { playTap(); setBetOpen(true); }}
+                    aria-haspopup="dialog"
+                    icon={bet ? <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-cc-gold/15 text-[18px]" aria-hidden>{betCard?.emoji ?? "🎟️"}</span> : <IconTile><Ticket className="size-[18px]" /></IconTile>}
+                    title={t("bet.title")}
+                    detail={<span className={bet ? "text-cc-gold" : undefined}>{betLabel}</span>}
+                    trailing={<span className="shrink-0 text-[13px] font-semibold text-cc-ink-2">{t("bet.change")}</span>}
+                    chevron
+                  />
+                </Card>
               )}
 
               {transport !== "online" && transport !== "connecting" && (
-                <p className={`text-xs font-medium ${transport === "offline" ? "text-red-400/70" : "text-amber-400/70"}`}>
+                <p className={`mt-2 text-[12px] font-medium ${transport === "offline" ? "text-cc-red" : "text-cc-gold"}`}>
                   {transport === "offline" ? t("connect.offlineMode") : t("connect.localMode")}
                 </p>
               )}
             </motion.div>
           ) : (
-            <motion.div
-              key="join"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="space-y-6"
-            >
-              <div className="mb-4">
-                <h2 className="font-display text-3xl font-black tracking-tight text-white mb-2">
-                  {t("connect.enterCode")}
-                </h2>
-                <p className="text-white/40 text-sm">
-                  {t("connect.askPartner")}
-                </p>
+            <motion.div key="join" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex flex-col gap-5">
+              <div>
+                <h2 className="font-display text-[28px] font-bold leading-8 tracking-[-0.02em]">{t("connect.enterCode")}</h2>
+                <p className="mt-1 text-[15px] text-cc-ink-2">{t("connect.askPartner")}</p>
               </div>
-
-              {/* Code Input */}
-              <div className="relative">
-                <input
-                  type="text"
-                  value={joinCode}
-                  onChange={(event) => {
-                    const value = event.currentTarget.value.replace(/[^a-z0-9]/gi, "").toUpperCase();
-                    setJoinCode(value);
-                  }}
-                  onKeyDown={(e) => e.key === "Enter" && handleJoin()}
-                  maxLength={6}
-                  placeholder="• • • • • •"
-                  className="w-full text-center font-display text-4xl font-bold tracking-[0.3em] tabular-nums bg-[#17141D] border-2 border-dashed border-[#2A2533] rounded-[24px] px-6 py-6 text-white placeholder-white/15 focus:outline-none focus:border-[#FF1A6C] transition-colors"
-                  autoFocus
-                  autoComplete="off"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  enterKeyHint="done"
-                />
-              </div>
-
-              {/* Join Button */}
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                onClick={handleJoin}
-                disabled={joinCode.length !== 6 || submitting}
-                className="cc-press w-full bg-[#FF1A6C] text-white font-bold text-lg py-5 rounded-2xl disabled:opacity-30"
-              >
+              <input
+                type="text"
+                value={joinCode}
+                onChange={(event) => {
+                  const value = event.currentTarget.value.replace(/[^a-z0-9]/gi, "").toUpperCase();
+                  setJoinCode(value);
+                }}
+                onKeyDown={(e) => e.key === "Enter" && handleJoin()}
+                maxLength={6}
+                placeholder="• • • • • •"
+                aria-label={t("connect.enterCode")}
+                className="h-20 w-full rounded-[22px] border border-cc-hairline bg-cc-surface-1 px-4 text-center font-display text-[34px] font-bold tracking-[0.3em] tabular-nums text-cc-ink placeholder-white/15 transition-colors focus:border-cc-pink focus:outline-none"
+                autoFocus
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="done"
+              />
+              <Button onClick={handleJoin} disabled={joinCode.length !== 6 || submitting} className="w-full">
                 {t("connect.joinGame")}
-              </motion.button>
-
-              {/* Back */}
-              <button
-                onClick={() => { playTap(); setMode("choose"); setJoinCode(""); }}
-                className="w-full text-white/40 text-sm font-medium py-2 active:text-white/60"
-              >
+              </Button>
+              <Button variant="ghost" onClick={() => { playTap(); setMode("choose"); setJoinCode(""); }} className="w-full">
                 {t("connect.backOptions")}
-              </button>
+              </Button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -488,229 +463,157 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
 
       {/* Actions — at the bottom, where the thumb is */}
       {mode === "choose" && solo && (
-        <footer className="relative z-10 px-6 pb-8 pt-3">
-          <button
-            onClick={handleSolo}
-            disabled={submitting || !canSolo}
-            className="cc-press w-full py-4 rounded-2xl bg-[#FBBF24] text-[#07060A] font-bold text-base active:scale-[0.98] transition-transform disabled:opacity-40"
-          >
+        <footer className="relative z-10 shrink-0 px-5 pb-4 pt-3">
+          <Button variant="gold" onClick={handleSolo} disabled={submitting || !canSolo} className="w-full" icon={<Bot className="size-5 shrink-0" aria-hidden />}>
             {t("connect.soloStart")}
-          </button>
+          </Button>
         </footer>
       )}
       {mode === "choose" && !solo && (
-        <footer className="relative z-10 px-6 pb-8 pt-3 flex flex-col gap-2">
-          <button
-            onClick={handleCreate}
-            disabled={submitting}
-            className="cc-press w-full py-4 rounded-2xl bg-[#FF1A6C] text-white font-bold text-base active:scale-[0.98] transition-transform disabled:opacity-50"
-          >
-            ⚡ {t("connect.create")}
-          </button>
+        <footer className="relative z-10 flex shrink-0 flex-col gap-2 px-5 pb-4 pt-3">
+          <Button onClick={handleCreate} disabled={submitting} className="w-full" icon={<Zap className="size-[18px] shrink-0 fill-current" aria-hidden />}>
+            {t("connect.create")}
+          </Button>
           <div className={`grid gap-2 ${canRandom || canSolo ? "grid-cols-2" : "grid-cols-1"}`}>
-            <button
-              onClick={() => { playTap(); setMode("join"); }}
-              className="py-3.5 rounded-2xl bg-[#17141D] text-white/85 text-sm font-semibold active:scale-[0.98] transition-transform"
-            >
-              🔗 {t("connect.joinShort")}
-            </button>
+            <Button variant="secondary" size="md" onClick={() => { playTap(); setMode("join"); }} icon={<Link2 className="size-4 shrink-0 text-cc-ink-2" aria-hidden />}>
+              {t("connect.joinShort")}
+            </Button>
             {canSolo && (
-              <button
-                onClick={handleSolo}
-                disabled={submitting}
-                className="py-3.5 rounded-2xl bg-[#17141D] border border-[#FBBF24]/40 text-[#FBBF24] text-sm font-semibold active:scale-[0.98] transition-transform disabled:opacity-50"
-              >
+              <Button variant="secondary" size="md" onClick={handleSolo} disabled={submitting} className="text-cc-gold" icon={<Bot className="size-4 shrink-0" aria-hidden />}>
                 {t("connect.withAi")}
-              </button>
+              </Button>
             )}
             {canRandom && (
-              <button
-                onClick={() => { playTap(); setRulesOpen(true); }}
-                className="py-3.5 rounded-2xl bg-[#17141D] border border-[#FBBF24]/40 text-[#FBBF24] text-sm font-semibold active:scale-[0.98] transition-transform"
-              >
-                🎲 {t("match.button")}
-              </button>
+              <Button variant="secondary" size="md" onClick={() => { playTap(); setRulesOpen(true); }} className="text-cc-gold" icon={<Dices className="size-4 shrink-0" aria-hidden />}>
+                {t("match.button")}
+              </Button>
             )}
           </div>
         </footer>
       )}
 
-      {/* "Our words" editor */}
-      <AnimatePresence>
-        {betOpen && (
-          <motion.div
-            key="bet"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/70 flex items-end"
-            onClick={() => setBetOpen(false)}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("bet.title")}
-              initial={{ y: 40 }}
-              animate={{ y: 0 }}
-              exit={{ y: 40 }}
-              onClick={(event) => event.stopPropagation()}
-              className="w-full max-h-[85dvh] overflow-y-auto rounded-t-3xl bg-[#17141D] border-t border-white/10 p-6 pb-8"
-            >
-              <h3 className="font-display text-xl font-black text-white">🎟️ {t("bet.title")}</h3>
-              <p className="mt-1 mb-4 text-white/60 text-sm leading-relaxed">{t("bet.sub")}</p>
-              {[
-                { title: "", cards: [{ id: NO_BET, emoji: "🚫", premium: false, label: t("bet.none") }, ...BETS.filter((c) => !c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: false, label: c.owe[locale] || c.owe.en }))] },
-                { title: t("pack.groupTitle"), cards: BETS.filter((c) => c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: true, label: c.owe[locale] || c.owe.en })) },
-              ].map((group) => {
-                const groupLocked = group.title !== "" && isCategoryLocked("custom");
-                return (
-                  <div key={group.title || "free"} role="radiogroup" aria-label={group.title || t("bet.title")}>
-                    {group.title && (
-                      <div className="mt-5 mb-2 flex items-center justify-between gap-2">
-                        <h4 className="font-display text-base font-bold text-white">👑 {group.title}</h4>
-                        {groupLocked && <span className="text-xs text-[#FBBF24]">{t("pack.groupLocked")}</span>}
-                      </div>
-                    )}
-                    <div className="flex flex-col gap-2">
-                      {group.cards.map((card) => {
-                        const active = bet === card.id;
-                        return (
-                          <button
-                            key={card.id || "none"}
-                            role="radio"
-                            aria-checked={active}
-                            aria-label={groupLocked ? `${card.label}, ${t("pack.lockedLabel")}` : undefined}
-                            onClick={() => pickBet(card.id, card.premium)}
-                            className={`cc-press flex items-center gap-3 min-h-[52px] px-4 rounded-2xl text-left font-semibold transition-colors ${
-                              active ? "bg-[#FBBF24] text-[#07060A]" : "bg-[#07060A] text-[#F7F3FF]"
-                            } ${groupLocked ? "opacity-75" : ""}`}
-                          >
-                            <span className="text-lg" aria-hidden>{card.emoji}</span>
-                            <span className="flex-1 min-w-0">{card.label}</span>
-                            {groupLocked && <span aria-hidden>🔒</span>}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </motion.div>
-          </motion.div>
-        )}
-        {ownOpen && (
-          <motion.div
-            key="own"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/70 flex items-end"
-            onClick={() => setOwnOpen(false)}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("own.title")}
-              initial={{ y: 40 }}
-              animate={{ y: 0 }}
-              exit={{ y: 40 }}
-              onClick={(event) => event.stopPropagation()}
-              className="w-full max-h-[85dvh] flex flex-col rounded-t-3xl bg-[#17141D] border-t border-white/10 p-6 pb-8 gap-3"
-            >
-              <h3 className="font-display text-xl font-black text-white">💭 {t("own.title")}</h3>
-              <p className="text-white/60 text-sm leading-relaxed">{t("own.sub")}</p>
-              <form
-                className="flex gap-2"
-                onSubmit={(event) => { event.preventDefault(); addOwnWord(); }}
-              >
-                <input
-                  value={ownDraft}
-                  onChange={(event) => { setOwnDraft(event.currentTarget.value); setOwnError(""); }}
-                  maxLength={30}
-                  placeholder={t("own.placeholder")}
-                  aria-label={t("own.placeholder")}
-                  enterKeyHint="done"
-                  autoComplete="off"
-                  className="flex-1 min-w-0 min-h-[44px] rounded-xl bg-[#07060A] border border-white/10 px-3 text-white placeholder-white/30 focus:outline-none focus:border-[#FBBF24]"
-                />
-                <button type="submit" className="cc-press min-h-[44px] px-4 rounded-xl bg-[#FBBF24] text-[#07060A] font-bold text-sm">{t("own.add")}</button>
-              </form>
-              <p className={`text-xs min-h-[1rem] ${ownError ? "text-red-300" : "text-[#8C8798]"}`} role="status">
-                {ownError || t("own.count").replace("{n}", String(customWords.length)).replace("{max}", String(CUSTOM_WORD_MAX))}
-              </p>
-              <ul className="flex-1 overflow-y-auto flex flex-col gap-1.5">
-                {customWords.length === 0 && <li className="text-sm text-[#8C8798]">{t("own.empty")}</li>}
-                {customWords.map((word) => (
-                  <li key={word} className="flex items-center justify-between gap-2 rounded-xl bg-[#07060A] pl-3">
-                    <span className="min-w-0 truncate text-sm text-white">💭 {word}</span>
+      {/* Bet picker */}
+      <Sheet open={betOpen} onClose={() => setBetOpen(false)} title={t("bet.title")} subtitle={t("bet.sub")} closeLabel={t("common.close")}>
+        {[
+          { title: "", cards: [{ id: NO_BET, emoji: "🚫", premium: false, label: t("bet.none") }, ...BETS.filter((c) => !c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: false, label: c.owe[locale] || c.owe.en }))] },
+          { title: t("pack.groupTitle"), cards: BETS.filter((c) => c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: true, label: c.owe[locale] || c.owe.en })) },
+        ].map((group) => {
+          const groupLocked = group.title !== "" && isCategoryLocked("custom");
+          return (
+            <div key={group.title || "free"} role="radiogroup" aria-label={group.title || t("bet.title")} className="pb-2">
+              {group.title && (
+                <div className="mb-2 mt-4 flex items-center justify-between gap-2">
+                  <h3 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-cc-gold">
+                    <Crown className="size-3.5" aria-hidden />
+                    {group.title}
+                  </h3>
+                  {groupLocked && <span className="text-[12px] font-semibold text-cc-ink-2">{t("pack.groupLocked")}</span>}
+                </div>
+              )}
+              <div className="divide-y divide-cc-hairline overflow-hidden rounded-[18px] border border-cc-hairline bg-cc-surface-2">
+                {group.cards.map((card) => {
+                  const active = bet === card.id;
+                  return (
                     <button
-                      onClick={() => { playTap(); removeCustomWord(word); setCustomWords(getCustomWords()); }}
-                      aria-label={`${t("own.remove")}: ${word}`}
-                      className="cc-press min-w-[44px] min-h-[44px] text-white/60 text-lg"
+                      key={card.id || "none"}
+                      role="radio"
+                      aria-checked={active}
+                      aria-label={groupLocked ? `${card.label}, ${t("pack.lockedLabel")}` : undefined}
+                      onClick={() => pickBet(card.id, card.premium)}
+                      className={`cc-press flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left text-[15px] ${active ? "bg-cc-pink/12 font-semibold text-cc-ink" : "text-cc-ink"}`}
                     >
-                      ✕
+                      <span className={`text-[20px] ${groupLocked ? "opacity-60" : ""}`} aria-hidden>{card.emoji}</span>
+                      <span className={`min-w-0 flex-1 leading-5 ${groupLocked ? "text-cc-ink-2" : ""}`}>{card.label}</span>
+                      {groupLocked ? <Lock className="size-4 shrink-0 text-cc-gold" aria-hidden /> : active ? <Check className="size-5 shrink-0 text-cc-pink" aria-hidden /> : null}
                     </button>
-                  </li>
-                ))}
-              </ul>
-              <p className="text-xs text-[#8C8798]">{customWords.length < CUSTOM_MIN_WORDS ? t("own.min") : ""}</p>
-              <button onClick={() => { playTap(); setOwnOpen(false); }} className="cc-press w-full min-h-[48px] rounded-2xl bg-[#FF1A6C] text-white font-bold">
-                {t("own.done")}
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </Sheet>
+
+      {/* "Our words" editor */}
+      <Sheet
+        open={ownOpen}
+        onClose={() => setOwnOpen(false)}
+        title={t("own.title")}
+        subtitle={t("own.sub")}
+        closeLabel={t("common.close")}
+        footer={
+          <>
+            {customWords.length < CUSTOM_MIN_WORDS && <p className="mb-2 text-[12px] text-cc-ink-3">{t("own.min")}</p>}
+            <Button onClick={() => { playTap(); setOwnOpen(false); }} className="w-full">
+              {t("own.done")}
+            </Button>
+          </>
+        }
+      >
+        <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); addOwnWord(); }}>
+          <input
+            value={ownDraft}
+            onChange={(event) => { setOwnDraft(event.currentTarget.value); setOwnError(""); }}
+            maxLength={30}
+            placeholder={t("own.placeholder")}
+            aria-label={t("own.placeholder")}
+            enterKeyHint="done"
+            autoComplete="off"
+            className="h-[46px] min-w-0 flex-1 rounded-2xl border border-cc-hairline bg-cc-surface-2 px-4 text-[15px] text-cc-ink placeholder-white/30 focus:border-cc-pink focus:outline-none"
+          />
+          <Button type="submit" variant="gold" size="md" className="shrink-0">{t("own.add")}</Button>
+        </form>
+        <p className={`mt-2 min-h-4 text-[12px] ${ownError ? "text-cc-red" : "text-cc-ink-3"}`} role="status">
+          {ownError || t("own.count").replace("{n}", String(customWords.length)).replace("{max}", String(CUSTOM_WORD_MAX))}
+        </p>
+        <ul className="mt-2 flex flex-col gap-1.5 pb-2">
+          {customWords.length === 0 && <li className="text-[14px] text-cc-ink-3">{t("own.empty")}</li>}
+          {customWords.map((word) => (
+            <li key={word} className="flex items-center justify-between gap-2 rounded-2xl bg-cc-surface-2 pl-4">
+              <span className="min-w-0 truncate text-[15px]">{word}</span>
+              <button
+                onClick={() => { playTap(); removeCustomWord(word); setCustomWords(getCustomWords()); }}
+                aria-label={`${t("own.remove")}: ${word}`}
+                className="cc-press flex size-11 shrink-0 items-center justify-center text-cc-ink-3"
+              >
+                <X className="size-4" aria-hidden />
               </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </li>
+          ))}
+        </ul>
+      </Sheet>
 
       {/* Random match rules: gender + 18+ */}
-      <AnimatePresence>
-        {rulesOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/70 flex items-end"
-            onClick={() => setRulesOpen(false)}
-          >
-            <motion.div
-              initial={{ y: 40 }}
-              animate={{ y: 0 }}
-              exit={{ y: 40 }}
-              onClick={(event) => event.stopPropagation()}
-              className="w-full rounded-t-3xl bg-[#17141D] border-t border-white/10 p-6 pb-8 space-y-4"
+      <Sheet
+        open={rulesOpen}
+        onClose={() => setRulesOpen(false)}
+        title={t("match.rulesTitle")}
+        subtitle={t("match.rules")}
+        closeLabel={t("common.close")}
+        footer={
+          <Button variant="gold" onClick={startMatch} disabled={!gender || !adult} className="w-full">
+            {t("match.start")}
+          </Button>
+        }
+      >
+        <p className="mb-2 text-[12px] font-semibold text-cc-ink-3">{t("profile.gender")}</p>
+        <div className="grid grid-cols-2 gap-2">
+          {(["f", "m"] as const).map((value) => (
+            <button
+              key={value}
+              onClick={() => { playTap(); setGender(value); }}
+              aria-pressed={gender === value}
+              className={`cc-press h-[46px] rounded-2xl border text-[15px] font-semibold transition-colors ${gender === value ? "border-cc-ink bg-cc-ink text-[#07060A]" : "border-cc-hairline bg-cc-surface-2 text-cc-ink-2"}`}
             >
-              <h3 className="font-display text-xl font-black text-white">🎲 {t("match.rulesTitle")}</h3>
-              <p className="text-white/60 text-sm leading-relaxed">{t("match.rules")}</p>
-              <div>
-                <p className="text-xs font-semibold text-white/45 mb-2">{t("profile.gender")}</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {(["f", "m"] as const).map(value => (
-                    <button
-                      key={value}
-                      onClick={() => { playTap(); setGender(value); }}
-                      aria-pressed={gender === value}
-                      className={`py-3 rounded-xl text-sm font-bold border transition-colors ${gender === value ? "bg-white text-black border-white" : "bg-white/[0.04] text-white/70 border-white/[0.08]"}`}
-                    >
-                      {value === "f" ? `👩 ${t("profile.female")}` : `👨 ${t("profile.male")}`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <label className="flex items-center gap-3 py-1 cursor-pointer">
-                <input type="checkbox" checked={adult} onChange={(event) => setAdult(event.currentTarget.checked)} className="size-5 accent-amber-400" />
-                <span className="text-white/80 text-sm font-semibold">{t("match.adult")}</span>
-              </label>
-              <button
-                onClick={startMatch}
-                disabled={!gender || !adult}
-                className="cc-press w-full py-4 rounded-2xl bg-[#FBBF24] text-[#07060A] font-bold text-base disabled:opacity-30"
-              >
-                {t("match.start")}
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+              {value === "f" ? `👩 ${t("profile.female")}` : `👨 ${t("profile.male")}`}
+            </button>
+          ))}
+        </div>
+        <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 pb-2">
+          <input type="checkbox" checked={adult} onChange={(event) => setAdult(event.currentTarget.checked)} className="size-5 accent-amber-400" />
+          <span className="text-[15px] font-medium text-cc-ink">{t("match.adult")}</span>
+        </label>
+      </Sheet>
+    </Screen>
   );
 }

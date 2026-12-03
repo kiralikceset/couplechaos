@@ -2,7 +2,9 @@
  * Opened from an invite link: shows who is inviting, asks for a name, joins.
  * Works for brand-new players too (no onboarding in the way).
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { DoorClosed, Heart } from "lucide-react";
+import { Button, Screen } from "@/components/ui/cc";
 import { isPremiumUser } from "@/lib/premium";
 import socket from "@/lib/socket";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -87,24 +89,24 @@ export default function InviteScreen({ code, onCancel }: Props) {
   const mode = info?.mode === "co-draw" ? t("home.coDraw") : t("home.classic");
 
   return (
-    <div className="cc-sketchbook relative flex flex-col h-[100dvh] w-full bg-[#07060A] text-[#F7F3FF] overflow-hidden">
-      <main className="relative z-10 flex-1 flex flex-col justify-center px-6 pt-12">
+    <Screen>
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col justify-center px-5 pt-6">
         {info === null ? (
-          <div className="h-40 rounded-[28px] bg-[#17141D] animate-pulse" />
+          <div className="h-40 rounded-[22px] bg-cc-surface-1 motion-safe:animate-pulse" aria-busy="true" />
         ) : info.open ? (
           <>
-            <div className="flex items-center gap-3">
-              <span className="size-20 rounded-[24px] bg-[#FF1A6C] flex items-center justify-center text-5xl">{info.hostAvatar || "😎"}</span>
-              <span className="text-3xl" aria-hidden>✏️</span>
-              <span className="size-20 rounded-[24px] bg-[#17141D] border-2 border-dashed border-[#2A2533] flex items-center justify-center text-5xl">{avatar}</span>
+            <div className="cc-in flex items-center gap-3" aria-hidden>
+              <span className="flex size-[72px] items-center justify-center rounded-[22px] bg-cc-pink text-[40px]">{info.hostAvatar || "😎"}</span>
+              <Heart className="size-5 fill-cc-pink text-cc-pink" />
+              <span className="flex size-[72px] items-center justify-center rounded-[22px] border border-dashed border-white/20 bg-cc-surface-1 text-[40px]">{avatar}</span>
             </div>
-            <h1 className="mt-7 font-display text-[2rem] leading-[1.05] font-bold tracking-[-0.02em]">
+            <h1 className="cc-in mt-6 font-display text-[28px] font-bold leading-8 tracking-[-0.02em]" style={{ "--d": "40ms" } as CSSProperties}>
               {t("invite.title").replace("{name}", info.hostName || t("invite.someone"))}
             </h1>
-            <p className="mt-2 text-[#B9B3C7] text-base">{t("invite.lead").replace("{mode}", mode)}</p>
-            {isPremiumUser() && <p className="mt-2 text-[#FBBF24] text-sm font-semibold">{t("invite.partnerFree")}</p>}
+            <p className="mt-2 text-[15px] leading-[22px] text-cc-ink-2">{t("invite.lead").replace("{mode}", mode)}</p>
+            {isPremiumUser() && <p className="mt-2 text-[13px] font-semibold text-cc-gold">{t("invite.partnerFree")}</p>}
 
-            <label className="mt-8 block text-sm font-semibold text-[#B9B3C7]" htmlFor="invite-name">{t("invite.yourName")}</label>
+            <label className="mt-7 block text-[13px] font-semibold text-cc-ink-2" htmlFor="invite-name">{t("invite.yourName")}</label>
             <input
               id="invite-name"
               value={name}
@@ -112,15 +114,15 @@ export default function InviteScreen({ code, onCancel }: Props) {
               onChange={(event) => setName(event.target.value)}
               onKeyDown={(event) => { if (event.key === "Enter") join(); }}
               placeholder={t("profile.usernamePlaceholder")}
-              className="mt-2 w-full h-14 px-4 rounded-2xl bg-[#17141D] border border-[#2A2533] text-white text-base focus:outline-none focus:border-[#F7F3FF]/50"
+              className="mt-2 h-[54px] w-full rounded-2xl border border-cc-hairline bg-cc-surface-1 px-4 text-[16px] text-cc-ink focus:border-cc-pink focus:outline-none"
             />
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+            <div className="cc-scroll-x cc-fade-r -mr-5 mt-3 flex gap-2 pr-5" role="group" aria-label={t("profile.chooseAvatar")}>
               {AVATARS.map((item) => (
                 <button
                   key={item}
                   onClick={() => { playTap(); setAvatar(item); }}
                   aria-pressed={avatar === item}
-                  className={`size-11 flex-shrink-0 rounded-xl text-2xl flex items-center justify-center ${avatar === item ? "bg-[#F7F3FF]" : "bg-[#17141D]"}`}
+                  className={`cc-press flex size-11 shrink-0 items-center justify-center rounded-2xl text-[22px] ${avatar === item ? "bg-cc-ink" : "border border-cc-hairline bg-cc-surface-1"}`}
                 >
                   {item}
                 </button>
@@ -129,32 +131,28 @@ export default function InviteScreen({ code, onCancel }: Props) {
           </>
         ) : (
           <div className="text-center">
-            <span className="text-5xl">🫥</span>
-            <h1 className="mt-4 font-display text-2xl font-bold">{t("invite.closed")}</h1>
-            <p className="mt-2 text-[#B9B3C7] text-sm">{t("invite.closedLead")}</p>
+            <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-cc-surface-2 text-cc-ink-3"><DoorClosed className="size-7" aria-hidden /></span>
+            <h1 className="mt-4 font-display text-[22px] font-bold leading-[26px]">{t("invite.closed")}</h1>
+            <p className="mt-2 text-[15px] text-cc-ink-2">{t("invite.closedLead")}</p>
           </div>
         )}
       </main>
 
-      <footer className="relative z-10 px-6 pb-10 pt-6 space-y-2">
+      <footer className="relative z-10 flex shrink-0 flex-col gap-1 px-5 pb-5 pt-5">
         {info?.open && (
-          <button
-            onClick={join}
-            disabled={!name.trim() || joining}
-            className="cc-press w-full h-14 rounded-2xl bg-[#F7F3FF] text-[#07060A] font-bold text-base disabled:opacity-40"
-          >
+          <Button onClick={join} disabled={!name.trim() || joining} className="w-full">
             {joining ? "…" : t("invite.join")}
-          </button>
+          </Button>
         )}
-        <button onClick={() => { playTap(); onCancel(); }} className="w-full py-3 text-[#B9B3C7] text-sm font-semibold">
+        <Button variant="ghost" onClick={() => { playTap(); onCancel(); }} className="w-full">
           {info && !info.open ? t("invite.home") : t("common.cancel")}
-        </button>
+        </Button>
       </footer>
       {needLogin && (
         <div className="fixed inset-0 z-[70]">
           <LoginScreen onSignedIn={() => { setNeedLogin(false); window.setTimeout(join, 0); }} />
         </div>
       )}
-    </div>
+    </Screen>
   );
 }

@@ -35,11 +35,63 @@
   --font-display: 'Space Grotesk', sans-serif;
   --font-body: 'Outfit', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+  --font-hand: 'Caveat', 'Bradley Hand', 'Marker Felt', cursive;
+  /* Couple Chaos design tokens (see components/ui/DESIGN.md) */
+  --color-cc-bg: var(--cc-bg);
+  --color-cc-surface-1: var(--cc-surface-1);
+  --color-cc-surface-2: var(--cc-surface-2);
+  --color-cc-surface-3: var(--cc-surface-3);
+  --color-cc-hairline: var(--cc-hairline);
+  --color-cc-ink: var(--cc-ink);
+  --color-cc-ink-2: var(--cc-ink-2);
+  --color-cc-ink-3: var(--cc-ink-3);
+  --color-cc-pink: var(--cc-pink);
+  --color-cc-gold: var(--cc-gold);
+  --color-cc-violet: var(--cc-violet);
+  --color-cc-green: var(--cc-green);
+  --color-cc-red: var(--cc-red);
+  --color-cc-paper: var(--cc-paper);
+}
+
+/* Caveat (SIL OFL 1.1, see components/ui/fonts/caveat-OFL.txt): handwriting for the
+   signature moments only. Latin-ext carries Turkish ğ ş ı İ and German/Spanish extras. */
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./components/ui/fonts/caveat-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./components/ui/fonts/caveat-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
   /* Already dark: browsers' forced/auto dark mode must leave our colours alone. */
   color-scheme: dark only;
+  --cc-bg: #07060A;
+  --cc-surface-1: #121016;
+  --cc-surface-2: #1A1720;
+  --cc-surface-3: #24202C;
+  --cc-hairline: rgba(255, 255, 255, 0.07);
+  --cc-ink: #F7F3FF;
+  --cc-ink-2: #B9B3C7;
+  --cc-ink-3: #8C8798;
+  --cc-pink: #FF1A6C;
+  --cc-gold: #FBBF24;
+  --cc-violet: #8B5CF6;
+  --cc-green: #22C55E;
+  --cc-red: #FCA5A5;
+  --cc-paper: #FFF9F2;
+  /* Safe areas as variables, so the dev preview can simulate a notch. */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
   --primary: oklch(0.65 0.29 350);
   --primary-foreground: oklch(1 0 0);
   --radius: 1rem;
@@ -102,18 +154,18 @@
 /* Phones with a notch / Dynamic Island / gesture bar: keep every screen inside
    the visible area. On devices without insets these resolve to 0. */
 #root {
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-top: var(--sat);
+  padding-bottom: var(--sab);
 }
 .h-screen,
 .h-\[100dvh\],
 .h-dvh {
-  height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  height: calc(100dvh - var(--sat) - var(--sab)) !important;
 }
 .min-h-screen,
 .min-h-\[100dvh\],
 .min-h-dvh {
-  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  min-height: calc(100dvh - var(--sat) - var(--sab)) !important;
 }
 
 @layer components {
@@ -321,17 +373,6 @@
   html { background-color: #050505; }
 }
 
-/* ── Home: sketchbook page ───────────────────────────────────────────── */
-.cc-sketchbook::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(247, 243, 255, 0.07) 1px, transparent 1.2px);
-  background-size: 18px 18px;
-  mask-image: linear-gradient(to bottom, black 0%, transparent 70%);
-}
-
 /* The main card's doodle draws itself once, like a pen. */
 .cc-draw path {
   stroke-dasharray: 1;
@@ -344,7 +385,6 @@
 
 .cc-press { transition: transform 120ms ease; }
 .cc-press:active { transform: scale(0.98); }
-.cc-sketchbook button:focus-visible { outline: 2px solid #F7F3FF; outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   .cc-draw path { animation: none; stroke-dashoffset: 0; }
@@ -377,8 +417,8 @@
 }
 
 /* Login: the polaroid drops in, the couple draws itself, stickers pop around it. */
-.cc-login-card { opacity: 0; transform: translateY(24px) rotate(-8deg) scale(.92); animation: cc-login-card .55s cubic-bezier(.3,1.4,.5,1) .05s forwards; }
-@keyframes cc-login-card { to { opacity: 1; transform: rotate(-3deg); } }
+.cc-login-card { opacity: 0; transform: translateY(20px) scale(.94); animation: cc-login-card .5s cubic-bezier(.3,1.3,.5,1) .05s forwards; }
+@keyframes cc-login-card { to { opacity: 1; transform: none; } }
 .cc-login-draw path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: cc-login-pen .55s cubic-bezier(.6,0,.3,1) .45s forwards; }
 @keyframes cc-login-pen { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
 .cc-login-draw .cc-d2 { animation-delay: .75s; }
@@ -392,7 +432,8 @@
 @keyframes cc-chip-in { to { opacity: 1; transform: rotate(var(--r)); } }
 @keyframes cc-chip-float { from { opacity: 1; transform: rotate(var(--r)) translateY(0); } to { opacity: 1; transform: rotate(calc(var(--r) * -1)) translateY(-7px); } }
 @media (prefers-reduced-motion: reduce) {
-  .cc-login-card, .cc-login-chip { animation: none; opacity: 1; transform: rotate(-3deg); }
+  .cc-login-card { animation: none; opacity: 1; transform: none; }
+  .cc-login-chip { animation: none; opacity: 1; transform: rotate(var(--r)); }
   .cc-login-draw path { animation: none; stroke-dashoffset: 0; opacity: 1; }
 }
 
@@ -408,7 +449,7 @@
 }
 
 /* ---------- Welcome (first onboarding screen) ---------- */
-.cc-welcome-glow { position: absolute; inset: -20% -30% auto; height: 75%; background: radial-gradient(closest-side at 40% 55%, rgba(255,26,108,.28), transparent 70%), radial-gradient(closest-side at 75% 35%, rgba(124,92,255,.18), transparent 70%); pointer-events: none; }
+.cc-welcome-glow { position: absolute; inset: -20% -30% auto; height: 75%; background: radial-gradient(closest-side at 40% 55%, rgba(255,26,108,.2), transparent 70%); pointer-events: none; }
 .cc-w-tape { position: absolute; left: 50%; top: -12px; width: 74px; height: 24px; margin-left: -37px; background: rgba(251,191,36,.75); transform: rotate(-4deg); border-radius: 3px; }
 .cc-w-paper { opacity: 0; transform: translateY(30px) rotate(-14deg) scale(.9); animation: cc-w-paper .6s cubic-bezier(.3,1.35,.5,1) .05s forwards; }
 @keyframes cc-w-paper { to { opacity: 1; transform: rotate(-6deg); } }
@@ -427,4 +468,49 @@
   .cc-w-paper, .cc-w-real, .cc-w-stamp, .cc-w-verdict, .cc-w-up { animation: none; opacity: 1; }
   .cc-w-paper { transform: rotate(-6deg); } .cc-w-real { transform: rotate(7deg); } .cc-w-stamp { transform: rotate(-12deg); } .cc-w-verdict, .cc-w-up { transform: none; }
 }
-@media (max-height: 720px) { .cc-w-stage { transform: scale(.8); margin: -30px 0; } }
+@media (max-height: 800px) { .cc-w-stage { transform: scale(.86); margin: -22px 0; } }
+@media (max-height: 700px) { .cc-w-stage { transform: scale(.74); margin: -42px 0; } }
+
+/* ── Couple Chaos UI primitives (components/ui/cc.tsx) ───────────────── */
+.cc-hand { font-family: var(--font-hand); font-weight: 700; letter-spacing: 0; }
+.cc-e1 { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+.cc-e2 { box-shadow: 0 12px 28px -12px rgba(255, 26, 108, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+
+/* A list that scrolls inside its box, softly fading at the edges. */
+.cc-scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.cc-scroll-x { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.cc-fade-b { mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); }
+.cc-fade-r { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+
+/* Signature paper (welcome hero, result card) */
+.cc-paper {
+  background: var(--cc-paper);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 24px 40px -20px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.cc-tape {
+  position: absolute;
+  width: 72px;
+  height: 22px;
+  background: rgba(251, 191, 36, 0.78);
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  mask-image: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 2px), transparent calc(100% - 2px));
+}
+
+/* Enter animation used by most screens: one gentle rise, staggered via --d. */
+.cc-in { animation: cc-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes cc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Result: the paper drops, the stamp lands. */
+.cc-drop { animation: cc-drop 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+@keyframes cc-drop { from { opacity: 0; transform: translateY(18px) rotate(-6deg) scale(0.96); } to { opacity: 1; transform: rotate(var(--r, -1.5deg)); } }
+.cc-stamp { animation: cc-stamp 0.34s cubic-bezier(0.6, 0, 0.4, 1) 0.45s both; }
+@keyframes cc-stamp { from { opacity: 0; transform: scale(2.2) rotate(-28deg); } 70% { opacity: 1; transform: scale(0.94) rotate(-8deg); } to { opacity: 1; transform: rotate(-8deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-in, .cc-drop, .cc-stamp { animation: none; }
+  .cc-drop { transform: rotate(var(--r, -1.5deg)); }
+  .cc-stamp { transform: rotate(-8deg); }
+}
+
+@media (max-height: 760px) { .cc-login-hero { max-width: 236px; } }

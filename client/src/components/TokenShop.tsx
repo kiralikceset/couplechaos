@@ -89,7 +89,7 @@ export default function TokenShop() {
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
             onClick={(event) => event.stopPropagation()}
-            className="cc-sketchbook w-full bg-[#07060A] rounded-t-[32px] border-t-2 border-[#2A2533] px-5 pt-5 text-[#F7F3FF]"
+            className="w-full bg-[#121016] rounded-t-[28px] border-t border-white/[0.07] px-5 pt-5 text-[#F7F3FF]"
             style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)" }}
           >
             <div className="flex items-start justify-between">
@@ -102,7 +102,7 @@ export default function TokenShop() {
               <button
                 onClick={() => !busy && setOpen(false)}
                 aria-label={t("common.close")}
-                className="size-10 rounded-full bg-[#17141D] text-white/60 text-xl leading-none"
+                className="size-11 rounded-full bg-[#1A1720] text-white/60 text-xl leading-none"
               >
                 ×
               </button>

@@ -2,9 +2,10 @@
  * Memories album: every saved drawing with word, score, date and partner.
  * Premium extras: "Our worst drawings" video and a shareable recap card.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Lock } from "lucide-react";
+import { ChartNoAxesColumn, Clapperboard, Images, Lock } from "lucide-react";
+import { IconButton, ProgressOverlay, Screen, ScreenHeader, Sheet, StatGroup } from "@/components/ui/cc";
 import { useLocale } from "@/contexts/LocaleContext";
 import { track } from "@/lib/analytics";
 import { playTap } from "@/lib/sounds";
@@ -38,6 +39,7 @@ export default function AlbumScreen({ onBack, onPremium }: Props) {
   const [hidden, setHidden] = useState(0);
   const [progress, setProgress] = useState<number | null>(null);
   const [recapBusy, setRecapBusy] = useState(false);
+  const [open, setOpen] = useState<AlbumEntry | null>(null);
 
   useEffect(() => {
     const update = () => setPremium(isPremiumUser());
@@ -129,91 +131,105 @@ export default function AlbumScreen({ onBack, onPremium }: Props) {
     }
   };
 
-  const extra = (title: string, text: string, onClick: () => void, busy: boolean, icon: string) => (
-    <button
+  const extra = (title: string, text: string, onClick: () => void, busy: boolean, icon: ReactNode) => (
+    <IconButton
+      label={premium ? `${title}. ${text}` : `${title}. ${t("album.locked")}`}
+      title={title}
       onClick={onClick}
       disabled={busy}
-      aria-label={premium ? title : `${title}. ${t("album.locked")}`}
-      className="cc-press w-full min-h-[64px] px-4 py-3 rounded-[22px] bg-[#17141D] text-left flex items-center gap-3 disabled:opacity-60"
+      className="relative text-cc-gold"
     >
-      <span className="size-11 shrink-0 rounded-[14px] bg-[#FBBF24] text-[#07060A] flex items-center justify-center text-xl" aria-hidden>{icon}</span>
-      <span className="flex-1 min-w-0">
-        <span className="block font-semibold text-[0.95rem] leading-tight">{title}</span>
-        <span className="block mt-0.5 text-xs text-[#8C8798] leading-snug">{premium ? text : t("album.unlock")}</span>
-      </span>
-      {!premium && <Lock className="size-4 text-[#FBBF24] shrink-0" aria-hidden />}
-    </button>
+      {icon}
+      {!premium && (
+        <span className="absolute -right-0.5 -top-0.5 flex size-[18px] items-center justify-center rounded-full border-2 border-cc-bg bg-cc-gold text-[#07060A]" aria-hidden>
+          <Lock className="size-2.5" strokeWidth={3} />
+        </span>
+      )}
+    </IconButton>
   );
 
   return (
-    <div className="cc-sketchbook relative flex flex-col h-[100dvh] w-full bg-[#07060A] text-[#F7F3FF] overflow-hidden">
-      <header className="relative z-10 pt-11 px-5 flex items-center gap-3">
-        <button
-          onClick={() => { playTap(); onBack(); }}
-          aria-label={t("common.back")}
-          className="size-11 rounded-full bg-[#17141D] text-white/80 text-xl leading-none flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FBBF24]"
-        >
-          ‹
-        </button>
-        <h1 className="font-display text-[1.6rem] font-bold tracking-[-0.02em]">{t("album.title")}</h1>
-      </header>
+    <Screen>
+      <ScreenHeader
+        onBack={() => { playTap(); onBack(); }}
+        backLabel={t("common.back")}
+        title={t("album.title")}
+        trailing={
+          <>
+            {extra(t("album.worstTitle"), t("album.worstText"), locked(() => void makeVideo()), progress !== null, <Clapperboard className="size-5" aria-hidden />)}
+            {extra(t("album.recapTitle"), t("album.recapText"), locked(() => void shareRecap()), recapBusy, <ChartNoAxesColumn className="size-5" aria-hidden />)}
+          </>
+        }
+      />
 
-      <main className="relative z-10 flex-1 overflow-y-auto px-5 pt-4 pb-8">
-        <div className="mx-auto w-full max-w-[420px] flex flex-col gap-3">
-          <p className="text-xs text-[#8C8798]">
-            {(premium ? t("album.keepPremium") : t("album.keepFree")).replace("{n}", String(premium ? PREMIUM_ALBUM_LIMIT : FREE_ALBUM_LIMIT))}
-            {!premium && hidden > 0 && <> {t("album.hidden").replace("{n}", String(hidden))}</>}
-          </p>
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 px-5 pt-1">
+        <p className="shrink-0 text-center text-[12px] leading-4 text-cc-ink-3">
+          {(premium ? t("album.keepPremium") : t("album.keepFree")).replace("{n}", String(premium ? PREMIUM_ALBUM_LIMIT : FREE_ALBUM_LIMIT))}
+          {!premium && hidden > 0 && (
+            <> <button onClick={() => { playTap(); onPremium(); }} className="-my-3 py-3 font-semibold text-cc-gold">{t("album.hidden").replace("{n}", String(hidden))}</button></>
+          )}
+        </p>
 
-          {extra(t("album.worstTitle"), t("album.worstText"), locked(() => void makeVideo()), progress !== null, "🎬")}
-          {extra(t("album.recapTitle"), t("album.recapText"), locked(() => void shareRecap()), recapBusy, "📊")}
-
-          {premium && recap.games > 0 && (
-            <dl className="grid grid-cols-3 gap-2.5">
-              {[
+        {premium && recap.games > 0 && (
+          <dl className="shrink-0">
+            <StatGroup
+              items={[
                 { label: t("album.games").replace("{n}", "").trim() || "#", value: String(recap.games) },
                 { label: t("album.average"), value: String(recap.average) },
-                { label: t("album.best"), value: String(recap.best?.score ?? 0) },
-              ].map((item) => (
-                <div key={item.label} className="rounded-[18px] bg-[#17141D] px-3 py-2.5">
-                  <dt className="text-xs text-[#8C8798]">{item.label}</dt>
-                  <dd className="mt-0.5 font-display text-xl font-bold tabular-nums">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
+                { label: t("album.best"), value: String(recap.best?.score ?? 0), tone: "gold" },
+              ]}
+            />
+          </dl>
+        )}
 
-          {entries && list.length === 0 && (
-            <p className="mt-6 text-center text-[#8C8798] text-sm">{t("album.empty")}</p>
-          )}
-          <ul className="grid grid-cols-2 gap-2.5 mt-1">
+        {entries && list.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 pb-10 text-center">
+            <span className="flex size-14 items-center justify-center rounded-full bg-cc-surface-2 text-cc-ink-3"><Images className="size-6" aria-hidden /></span>
+            <p className="max-w-[260px] text-[15px] text-cc-ink-2">{t("album.empty")}</p>
+          </div>
+        ) : (
+          /* Dense 3-column wall; it scrolls inside, the header actions stay put. */
+          <ul className="cc-scroll -mx-5 grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 px-5 pb-5" aria-label={t("album.title")}>
             {list.map((entry) => (
-              <li key={entry.id} className="rounded-[20px] bg-[#17141D] p-2">
-                <div className="aspect-square rounded-[14px] overflow-hidden bg-[#0A0A0A] flex items-center justify-center">
+              <li key={entry.id}>
+                <button
+                  onClick={() => { playTap(); setOpen(entry); }}
+                  aria-label={`${t("album.drawing")}: ${entry.word}, ${t("album.score").replace("{n}", String(entry.score))}, ${dateOf(entry)}`}
+                  className="cc-press relative block aspect-square w-full overflow-hidden rounded-[14px] border border-cc-hairline bg-[#0A0A0A]"
+                >
                   {entry.imageData
-                    ? <img src={entry.imageData} alt={`${t("album.drawing")}: ${entry.word}`} loading="lazy" className="w-full h-full object-contain" />
-                    : <span className="text-4xl" aria-hidden>{entry.emoji || "🎨"}</span>}
-                </div>
-                <p className="mt-2 px-1 font-semibold text-sm leading-tight truncate">{entry.emoji} {entry.word}</p>
-                <p className="px-1 text-xs text-[#FBBF24] font-bold tabular-nums">{t("album.score").replace("{n}", String(entry.score))}</p>
-                <p className="px-1 text-xs text-[#8C8798] truncate">
-                  {dateOf(entry)}{entry.partner ? ` · ${t("album.with").replace("{name}", entry.partner)}` : ""}
-                </p>
+                    ? <img src={entry.imageData} alt="" loading="lazy" className="size-full object-cover" />
+                    : <span className="flex size-full items-center justify-center text-3xl" aria-hidden>{entry.emoji || "🎨"}</span>}
+                  <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/70 px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums text-cc-gold backdrop-blur-sm">
+                    {entry.score}
+                  </span>
+                </button>
               </li>
             ))}
           </ul>
-        </div>
+        )}
       </main>
 
-      {progress !== null && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex flex-col items-center justify-center gap-4 px-10" role="status" aria-live="polite">
-          <span className="text-4xl">🎬</span>
-          <p className="text-white font-bold">{t("album.making")}</p>
-          <div className="w-full max-w-[260px] h-2 rounded-full bg-white/10 overflow-hidden">
-            <div className="h-full bg-amber-400 transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />
+      <Sheet open={open !== null} onClose={() => setOpen(null)} title={open ? `${open.emoji ? `${open.emoji} ` : ""}${open.word}` : ""} closeLabel={t("common.close")}>
+        {open && (
+          <div className="pb-4">
+            <div className="mx-auto aspect-square w-full max-w-[min(100%,48dvh)] overflow-hidden rounded-[18px] border border-cc-hairline bg-[#0A0A0A]">
+              {open.imageData
+                ? <img src={open.imageData} alt={`${t("album.drawing")}: ${open.word}`} className="size-full object-contain" />
+                : <span className="flex size-full items-center justify-center text-6xl" aria-hidden>{open.emoji || "🎨"}</span>}
+            </div>
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <p className="min-w-0 text-[14px] leading-5 text-cc-ink-2">
+                {dateOf(open)}{open.partner ? ` · ${t("album.with").replace("{name}", open.partner)}` : ""}
+                {open.category && categoryName(open.category) ? <><br />{categoryName(open.category)}</> : null}
+              </p>
+              <span className="shrink-0 font-display text-[28px] font-bold tabular-nums text-cc-gold">{t("album.score").replace("{n}", String(open.score))}</span>
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </Sheet>
+
+      {progress !== null && <ProgressOverlay label={t("album.making")} progress={progress} />}
+    </Screen>
   );
 }

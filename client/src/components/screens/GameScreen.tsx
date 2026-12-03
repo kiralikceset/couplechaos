@@ -1,9 +1,6 @@
 /**
- * DESIGN: Electric Pulse - Game Screen
- * Multi-phase game: describing → drawing → watch_drawing → generating
- * HUD-style timer, kinetic word reveal, chat bubbles, canvas
- * Anti-boredom: surprise messages, dynamic personality
- * i18n + sound effects integrated
+ * Game screen, one phase at a time: describing → drawing → watch_drawing → generating.
+ * Every phase fits one screen; the canvas takes the spare height.
  */
 
 import { useState, useEffect, useRef } from "react";
@@ -22,6 +19,8 @@ import { assessDrawing } from "@/lib/drawingScore";
 import { hintRevealsWord } from "@/lib/hintFilter";
 import { getTokens, spendTokens, TOKEN_EVENT } from "@/lib/tokens";
 import { canBuyTokens, openTokenShop } from "@/lib/tokenStore";
+import { Check, Flag, MessageCircle, Pencil, SendHorizontal, Sparkles } from "lucide-react";
+import { Button, CoinIcon, IconButton, Screen } from "@/components/ui/cc";
 
 interface Props {
   phase: GamePhase;
@@ -41,6 +40,9 @@ interface Props {
   /** Only for random matches: report + block the stranger. */
   onReport?: () => void;
 }
+
+/** "Don't say it! 🤫" → "Don't say it!" for the small label. */
+const TRAILING_EMOJI = new RegExp("\\s*\\p{Extended_Pictographic}+$", "u");
 
 interface Message {
   id: string;
@@ -210,19 +212,15 @@ export default function GameScreen({
   }
 
   const reportButton = onReport ? (
-    <button
-      onClick={() => { playTap(); onReport(); }}
-      aria-label={t("report.do")}
-      className="size-9 flex-shrink-0 rounded-xl bg-[#17141D] flex items-center justify-center text-sm"
-    >
-      🚩
-    </button>
+    <IconButton label={t("report.do")} onClick={() => { playTap(); onReport(); }} className="text-cc-red">
+      <Flag className="size-[18px]" aria-hidden />
+    </IconButton>
   ) : null;
 
   const tokenBadge = (
-    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30">
-      <Coin size={16} />
-      <span className="text-amber-300 text-xs font-black tabular-nums">{tokens}</span>
+    <div className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-cc-hairline bg-cc-surface-2 pl-1.5 pr-3" aria-label={`${tokens}`}>
+      <CoinIcon size={22} />
+      <span className="text-[14px] font-bold tabular-nums text-cc-gold">{tokens}</span>
     </div>
   );
 
@@ -233,15 +231,15 @@ export default function GameScreen({
     const sent = messages.filter(m => m.mine).slice().reverse();
     const drawingNow = phase === "watch_drawing";
     return (
-      <div className="relative flex flex-col h-[100dvh] w-full bg-[#07060A] overflow-hidden">
-        <header className="pt-7 px-4 flex items-center gap-3 flex-shrink-0">
+      <Screen>
+        <header className="flex shrink-0 items-center gap-2.5 px-4 pt-3">
           <CountdownTimer key={`${phase}-${endsAt}`} endsAt={endsAt} duration={timeLimit} size="sm" onComplete={phase === "describing" ? handleDescriptionDone : undefined} onTick={playTick} />
-          <div className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#17141D]">
-            <span className="text-2xl leading-none">{wordEmoji || "🤫"}</span>
+          <div className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-cc-hairline bg-cc-surface-1 px-3 py-1.5">
+            <span className="text-[26px] leading-none" aria-hidden>{wordEmoji || "🤫"}</span>
             <div className="min-w-0">
-              <p className="text-[0.7rem] font-semibold text-[#FF1A6C] leading-none">{t("game.dontSay")}</p>
+              <p className="text-[10.5px] font-bold uppercase leading-[13px] tracking-[0.05em] text-cc-pink">{t("game.dontSay").replace(TRAILING_EMOJI, "")}</p>
               {/* Scenes can be a few words: wrap instead of cutting, the describer must see all of it. */}
-              <h1 className={`font-display font-black text-white leading-tight line-clamp-2 ${(word || "").length > 18 ? "text-[0.95rem]" : "text-lg"}`}>{word || "???"}</h1>
+              <h1 className={`line-clamp-2 font-display font-bold leading-tight text-cc-ink ${(word || "").length > 18 ? "text-[15px]" : "text-[18px]"}`}>{word || "???"}</h1>
             </div>
           </div>
           {tokenBadge}
@@ -249,82 +247,81 @@ export default function GameScreen({
         </header>
 
         {/* Before drawing: hints first. While drawing: live canvas + live guess */}
-        <div className="relative flex-1 min-h-0 flex flex-col px-4 pt-3">
+        <div className="relative flex min-h-0 flex-1 flex-col px-4 pt-3">
           {drawingNow ? (
             <>
               <LiveCanvas roundNumber={roundNumber} placeholder={t("game.partnerDrawingNow").replace("{name}", partner)} onSnapshot={setJudgedImage} />
-              <div className="absolute left-6 top-5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 border border-white/10 text-[0.65rem]">
-                <span className="size-1.5 rounded-full bg-red-500 animate-pulse" />
-                <span className="text-white/50">{t("game.partnerGuess").replace("{name}", partner)}</span>
-                <span className={`font-black ${partnerGuess ? "text-amber-300" : "text-white/55"}`}>{partnerGuess || t("game.noGuessYet")}</span>
+              <div className="absolute left-6 top-5 flex max-w-[calc(100%-48px)] items-center gap-1.5 rounded-full border border-white/10 bg-black/70 px-3 py-1.5 text-[12px] backdrop-blur-sm" aria-live="polite">
+                <span className="size-1.5 shrink-0 rounded-full bg-red-500 motion-safe:animate-pulse" aria-hidden />
+                <span className="truncate text-white/60">{t("game.partnerGuess").replace("{name}", partner)}</span>
+                <span className={`shrink-0 font-bold ${partnerGuess ? "text-cc-gold" : "text-white/55"}`}>{partnerGuess || t("game.noGuessYet")}</span>
               </div>
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center gap-4 rounded-[24px] border-2 border-dashed border-[#2A2533] px-6 text-center">
-              <span className="text-4xl">💬</span>
-              <p className="text-white/80 text-sm font-semibold leading-snug">{t("game.hintFirst").replace("{name}", partner)}</p>
-              <button
-                onClick={() => { playTap(); handleDescriptionDone(); }}
-                className="px-5 py-2.5 rounded-xl bg-amber-400 text-black text-sm font-bold active:scale-95 transition-transform"
-              >
-                ✏️ {t("game.startDrawingNow").replace("{name}", partner)}
-              </button>
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-[22px] border border-dashed border-white/12 px-6 text-center">
+              <span className="flex size-12 items-center justify-center rounded-full bg-cc-surface-2 text-cc-ink-2" aria-hidden><MessageCircle className="size-6" /></span>
+              <p className="text-[15px] font-medium leading-[21px] text-cc-ink-2">{t("game.hintFirst").replace("{name}", partner)}</p>
+              <Button variant="gold" size="md" onClick={() => { playTap(); handleDescriptionDone(); }} icon={<Pencil className="size-4 shrink-0" aria-hidden />}>
+                {t("game.startDrawingNow").replace("{name}", partner)}
+              </Button>
             </div>
           )}
         </div>
 
         {/* Hints already sent */}
         {sent.length > 0 && (
-          <div className="px-4 pt-2 flex gap-1.5 overflow-x-auto flex-shrink-0">
+          <div className="cc-scroll-x flex shrink-0 gap-1.5 px-4 pt-2.5">
             {sent.map(m => (
-              <span key={m.id} className="flex-shrink-0 px-2.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-white/85 text-[0.7rem] font-semibold whitespace-nowrap">{m.text}</span>
+              <span key={m.id} className="shrink-0 whitespace-nowrap rounded-full bg-cc-pink/15 px-3 py-1.5 text-[12px] font-semibold text-cc-ink">{m.text}</span>
             ))}
           </div>
         )}
 
         {/* Ready hints (tokens) */}
         {hintOptions.some(option => !option.used) && (
-          <div className="px-4 pt-2 flex gap-1.5 overflow-x-auto flex-shrink-0">
+          <div className="cc-scroll-x flex shrink-0 gap-1.5 px-4 pt-2">
             {hintOptions.filter(option => !option.used).map(option => (
               <button
                 key={option.id}
                 onClick={() => applyReadyHint(option)}
-                className={`flex-shrink-0 max-w-[200px] flex items-center gap-1.5 pl-2.5 pr-2 py-1.5 rounded-lg border text-[0.7rem] font-semibold active:scale-95 transition-transform ${
-                  tokens >= option.cost ? "bg-amber-400/[0.08] border-amber-400/30 text-white/85" : "bg-white/[0.02] border-white/[0.06] text-white/30"
+                className={`cc-press flex h-11 max-w-[220px] shrink-0 items-center gap-2 rounded-full border pl-3.5 pr-2 text-[13px] font-semibold ${
+                  tokens >= option.cost ? "border-cc-gold/30 bg-cc-gold/[0.08] text-cc-ink" : "border-cc-hairline bg-cc-surface-1 text-cc-ink-3"
                 }`}
               >
-                <span className="truncate">{option.kind === "ai" ? `✨ ${option.label}` : option.label}</span>
-                <span className="flex items-center gap-0.5 text-amber-300 font-black"><Coin size={12} />{option.cost}</span>
+                {option.kind === "ai" && <Sparkles className="size-3.5 shrink-0 text-cc-gold" aria-hidden />}
+                <span className="truncate">{option.label}</span>
+                <span className="flex items-center gap-1 rounded-full bg-black/30 py-0.5 pl-0.5 pr-2 font-bold text-cc-gold"><Coin size={16} />{option.cost}</span>
               </button>
             ))}
           </div>
         )}
 
         {/* Input */}
-        <motion.div key={shake} animate={shake ? { x: [0, -10, 10, -6, 6, 0] } : {}} transition={{ duration: 0.35 }} className="px-4 pb-5 pt-2 flex-shrink-0">
-          {blockedNote && <p className="text-red-300 text-[0.7rem] font-semibold mb-1.5 px-1">⛔ {blockedNote}</p>}
-          <div className={`flex items-center gap-2 bg-[#17141D] border rounded-2xl pl-4 pr-1.5 py-1.5 focus-within:border-primary/40 ${blockedNote ? "border-red-400/50" : "border-transparent"}`}>
+        <motion.div key={shake} animate={shake ? { x: [0, -10, 10, -6, 6, 0] } : {}} transition={{ duration: 0.35 }} className="shrink-0 px-4 pb-4 pt-2.5">
+          {blockedNote && <p className="mb-1.5 px-1 text-[12px] font-semibold text-cc-red" role="alert">{blockedNote}</p>}
+          <div className={`flex items-center gap-2 rounded-2xl border bg-cc-surface-2 py-1.5 pl-4 pr-1.5 focus-within:border-cc-pink/50 ${blockedNote ? "border-cc-red/50" : "border-cc-hairline"}`}>
             <input
               ref={inputRef}
               type="text"
               placeholder={t("game.typeHint")}
+              aria-label={t("game.typeHint")}
               maxLength={MAX_HINT_LENGTH}
               value={hintInput}
               onChange={(e) => setHintInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); sendHint(); } }}
-              className="flex-1 bg-transparent text-white placeholder-white/25 text-sm font-medium focus:outline-none min-w-0 py-2"
+              className="min-w-0 flex-1 bg-transparent py-2 text-[16px] text-cc-ink placeholder-white/30 focus:outline-none"
             />
             <button
               onClick={sendHint}
               disabled={!hintInput.trim()}
               aria-label={t("game.sendHint")}
-              className="size-10 rounded-xl bg-primary flex items-center justify-center disabled:opacity-25 active:scale-90 transition-all flex-shrink-0"
+              className="cc-press flex size-11 shrink-0 items-center justify-center rounded-xl bg-cc-pink text-white disabled:opacity-30"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-white"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" /></svg>
+              <SendHorizontal className="size-[18px]" aria-hidden />
             </button>
           </div>
         </motion.div>
-      </div>
+      </Screen>
     );
   }
 
@@ -334,93 +331,91 @@ export default function GameScreen({
   if (phase === "drawing") {
     const latest = messages.filter(m => !m.mine).slice().reverse();
     return (
-      <div className="relative flex flex-col h-[100dvh] w-full bg-[#07060A] overflow-hidden">
-        <header className="pt-7 px-4 flex items-center gap-3 flex-shrink-0">
+      <Screen>
+        <header className="flex shrink-0 items-center gap-2.5 px-4 pt-3">
           <CountdownTimer key={`${phase}-${endsAt}`} endsAt={endsAt} duration={timeLimit} size="sm" onComplete={submitDrawing} onTick={playTick} />
-          <h2 className="flex-1 text-center font-display text-lg font-black tracking-tight text-white truncate">{t("game.drawAndGuess")}</h2>
+          <h2 className="min-w-0 flex-1 truncate text-center font-display text-[17px] font-bold">{t("game.drawAndGuess")}</h2>
           {reportButton}
-          <button
-            onClick={submitDrawing}
-            disabled={submitting}
-            className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-transform"
-          >
+          <Button size="md" onClick={submitDrawing} disabled={submitting} className="shrink-0 px-4" trailingIcon={<Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}>
             {submitting ? t("game.sending") : t("game.done")}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M20 6L9 17l-5-5" /></svg>
-          </button>
+          </Button>
         </header>
 
         {/* Hints from the partner (newest first) */}
-        <div className="px-4 pt-3 flex gap-1.5 overflow-x-auto flex-shrink-0 min-h-[34px]">
+        <div className="cc-scroll-x flex min-h-[44px] shrink-0 items-center gap-1.5 px-4 pt-2" aria-live="polite">
           {latest.length === 0 ? (
-            <span className="text-white/55 text-xs py-1.5">💬 {t("game.waitHints")}</span>
+            <span className="flex items-center gap-1.5 text-[13px] text-cc-ink-3"><MessageCircle className="size-4" aria-hidden />{t("game.waitHints")}</span>
           ) : latest.map((m, index) => (
             <motion.span
               key={m.id}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
-              className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border ${index === 0 ? "bg-[#FF1A6C] border-[#FF1A6C] text-white" : "bg-[#17141D] border-transparent text-white/60"}`}
+              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold ${index === 0 ? "bg-cc-pink text-white" : "bg-cc-surface-2 text-cc-ink-2"}`}
             >
               {m.text}
             </motion.span>
           ))}
         </div>
 
-        <main className="flex-1 px-4 py-2 min-h-0 flex flex-col">
+        <main className="flex min-h-0 flex-1 flex-col px-4 py-2">
           <DrawingCanvas ref={canvasRef} disabled={submitting} onLive={sendLive} />
         </main>
 
         {guessOptions.length > 0 && (
-          <div className="px-4 pb-4 flex-shrink-0">
-            <p className="text-xs text-[#8C8798] mb-1.5 text-center">{t("game.guessTitle")}</p>
-            <div className="grid grid-cols-2 gap-1.5">
+          <div className="shrink-0 px-4 pb-4">
+            <p className="mb-1.5 text-center text-[12px] text-cc-ink-3">{t("game.guessTitle")}</p>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("game.guessTitle")}>
               {guessOptions.map(option => {
                 const selected = myGuess === option;
                 return (
                   <button
                     key={option}
+                    role="radio"
+                    aria-checked={selected}
                     onClick={() => chooseGuess(option)}
                     disabled={submitting}
-                    className={`flex items-center justify-center text-center min-h-[46px] py-1.5 px-2 rounded-xl text-[0.8rem] leading-tight font-bold border transition-colors active:scale-[0.97] ${
-                      selected ? "bg-[#FBBF24] text-[#07060A] border-[#FBBF24]" : "bg-[#17141D] text-white/85 border-transparent"
+                    className={`cc-press flex min-h-[46px] items-center justify-center gap-1.5 rounded-2xl border px-2 py-1.5 text-center text-[14px] font-semibold leading-tight transition-colors ${
+                      selected ? "border-cc-gold bg-cc-gold text-[#07060A]" : "border-cc-hairline bg-cc-surface-1 text-cc-ink"
                     }`}
                   >
-                    <span className="line-clamp-2">{selected ? "✓ " : ""}{option}</span>
+                    {selected && <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}
+                    <span className="line-clamp-2">{option}</span>
                   </button>
                 );
               })}
             </div>
           </div>
         )}
-      </div>
+      </Screen>
     );
   }
 
   // Drawer before the canvas opens: read the first hints
   if (phase === "watch_drawing" || phase === "describing") {
     return (
-      <div className="relative flex flex-col h-[100dvh] w-full bg-[#07060A] overflow-hidden">
-        <header className="pt-7 px-4 flex items-center gap-3 flex-shrink-0">
+      <Screen>
+        <header className="flex shrink-0 items-center gap-3 px-4 pt-3">
           <CountdownTimer key={endsAt} endsAt={endsAt} duration={timeLimit} size="sm" />
-          <div className="flex-1 min-w-0">
-            <h2 className="font-display text-lg font-black text-white leading-tight">{t("game.readHints")}</h2>
-            <p className="text-white/40 text-xs">{t("game.canvasSoon")}</p>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-[18px] font-bold leading-tight">{t("game.readHints")}</h2>
+            <p className="text-[13px] text-cc-ink-3">{t("game.canvasSoon")}</p>
           </div>
           {reportButton}
         </header>
-        <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 flex flex-col gap-2">
+        <div className="cc-scroll flex min-h-0 flex-1 flex-col gap-2 px-4 py-5">
           {messages.map((m, index) => (
             <motion.div
               key={m.id}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`self-start max-w-[90%] px-4 py-3 rounded-2xl rounded-tl-md text-base font-semibold border ${index === messages.length - 1 ? "bg-[#FF1A6C]/20 border-[#FF1A6C]/50 text-white" : "bg-[#17141D] border-transparent text-white/80"}`}
+              className={`max-w-[88%] self-start rounded-[20px] rounded-tl-md px-4 py-3 text-[16px] font-semibold ${index === messages.length - 1 ? "bg-cc-pink text-white" : "bg-cc-surface-2 text-cc-ink"}`}
             >
               {m.text}
             </motion.div>
           ))}
           {/* The partner (or the AI) is still writing: keep the screen alive between hints. */}
-          <div className="self-start flex items-center gap-2.5" aria-live="polite">
-            <span className="flex items-center gap-1 px-4 py-3.5 rounded-2xl rounded-tl-md bg-[#17141D]" aria-hidden>
+          <div className="flex items-center gap-2.5 self-start" aria-live="polite">
+            <span className="flex items-center gap-1 rounded-[20px] rounded-tl-md bg-cc-surface-2 px-4 py-3.5" aria-hidden>
               {[0, 1, 2].map((i) => (
                 <motion.span
                   key={i}
@@ -430,13 +425,13 @@ export default function GameScreen({
                 />
               ))}
             </span>
-            <span className="text-white/40 text-xs font-semibold">{t("game.typing").replace("{name}", partner)}</span>
+            <span className="text-[13px] font-medium text-cc-ink-3">{t("game.typing").replace("{name}", partner)}</span>
           </div>
           {messages.length === 0 && (
-            <p className="mt-2 text-white/40 text-sm leading-snug">{t("game.readHintsSub").replace("{name}", partner)}</p>
+            <p className="mt-2 text-[15px] leading-snug text-cc-ink-3">{t("game.readHintsSub").replace("{name}", partner)}</p>
           )}
         </div>
-      </div>
+      </Screen>
     );
   }
 
@@ -451,20 +446,16 @@ export default function GameScreen({
   // DEFAULT - Waiting for game start
   // ═══════════════════════════════════════════
   return (
-    <div className="relative flex flex-col items-center justify-center h-[100dvh] w-full bg-[#07060A]">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="text-center"
-      >
-        <div className="flex gap-2 justify-center mb-5">
+    <Screen className="items-center justify-center">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center" role="status">
+        <div className="mb-5 flex justify-center gap-2" aria-hidden>
           {[0, 1, 2].map(i => (
-            <motion.div key={i} animate={{ scale: [1, 1.4, 1] }} transition={{ duration: 1.2, delay: i * 0.2, repeat: Infinity }} className="size-3 rounded-full bg-[#FF1A6C]" />
+            <motion.div key={i} animate={{ scale: [1, 1.4, 1] }} transition={{ duration: 1.2, delay: i * 0.2, repeat: Infinity }} className="size-2.5 rounded-full bg-cc-pink" />
           ))}
         </div>
-        <h2 className="font-display text-2xl font-bold text-white mb-2">{t("game.starting")}</h2>
-        <p className="text-white/55 text-sm">{t("game.getReady")}</p>
+        <h2 className="mb-1.5 font-display text-[22px] font-bold">{t("game.starting")}</h2>
+        <p className="text-[15px] text-cc-ink-3">{t("game.getReady")}</p>
       </motion.div>
-    </div>
+    </Screen>
   );
 }

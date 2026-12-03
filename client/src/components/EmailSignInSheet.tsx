@@ -90,7 +90,7 @@ export default function EmailSignInSheet({ open, onClose, onSignedIn }: Props) {
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
             onClick={(event) => event.stopPropagation()}
-            className="cc-sketchbook relative w-full rounded-t-[28px] bg-[#0E0C12] border-t border-white/10 px-6 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-[#F7F3FF]"
+            className="relative w-full rounded-t-[28px] bg-[#121016] border-t border-white/10 px-6 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-[#F7F3FF]"
             role="dialog" aria-modal="true" aria-labelledby="email-sheet-title"
           >
             <div className="relative z-10">
@@ -103,7 +103,7 @@ export default function EmailSignInSheet({ open, onClose, onSignedIn }: Props) {
                     {step === "email" ? t("email.lead") : t("email.codeLead").replace("{email}", email.trim())}
                   </p>
                 </div>
-                <button onClick={onClose} aria-label={t("email.close")} className="shrink-0 size-9 rounded-full bg-white/[0.07] text-white/70 text-lg">×</button>
+                <button onClick={onClose} aria-label={t("email.close")} className="shrink-0 size-11 rounded-full bg-[#1A1720] border border-white/[0.07] text-white/70 text-lg">×</button>
               </div>
 
               {step === "email" ? (

@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState, forwardRef, useImperativeHandle, useCallback } from "react";
 import { playTap } from "@/lib/sounds";
+import { Eraser, Trash2, Undo2 } from "lucide-react";
 
 export interface ReplayStroke {
   c: string;
@@ -284,14 +285,12 @@ const DrawingCanvas = forwardRef<DrawingCanvasRef, { disabled?: boolean; onLive?
     onLiveRef.current?.({ t: "x" });
   }
 
-  const iconButton = (active = false) =>
-    `size-9 rounded-xl flex items-center justify-center transition-all active:scale-90 flex-shrink-0 ${
-      active ? "bg-white text-black" : "bg-white/[0.06] text-white/70 border border-white/[0.08]"
-    }`;
+  const overlayButton =
+    "cc-press flex size-11 items-center justify-center rounded-full border border-white/10 bg-black/55 text-white/85 backdrop-blur-sm disabled:opacity-0 disabled:pointer-events-none transition-opacity";
 
   return (
-    <div className="flex flex-col gap-2 flex-1 min-h-0">
-      <div className="flex-1 rounded-2xl overflow-hidden border border-white/[0.08] relative min-h-0 bg-[#0a0a0a]">
+    <div className="flex flex-col gap-1.5 flex-1 min-h-0">
+      <div className="flex-1 rounded-[22px] overflow-hidden border border-cc-hairline relative min-h-0 bg-[#0a0a0a]">
         <canvas
           ref={canvasRef}
           className="w-full h-full touch-none cursor-none"
@@ -309,33 +308,45 @@ const DrawingCanvas = forwardRef<DrawingCanvasRef, { disabled?: boolean; onLive?
             <div className="rounded-full border-2 border-white/70" style={{ width: ERASER_WIDTH, height: ERASER_WIDTH }} />
           )}
         </div>
+        {/* Undo and clear float in the corner, out of the colour row; they hide while there is nothing to undo. */}
+        <div className="absolute right-2 top-2 flex gap-1.5">
+          <button aria-label="undo" onClick={undo} disabled={!strokeCount} className={overlayButton}>
+            <Undo2 className="size-[18px]" aria-hidden />
+          </button>
+          <button aria-label="clear" onClick={clearAll} disabled={!strokeCount} className={overlayButton}>
+            <Trash2 className="size-[18px]" aria-hidden />
+          </button>
+        </div>
       </div>
 
-      {/* One row: colours (= pen) · eraser · undo · clear */}
-      <div className="flex items-center gap-1.5">
+      {/* One row: colours (= pen) · eraser. Each target is 44px; the swatch inside is smaller. */}
+      <div className="flex items-center justify-between" role="toolbar">
         {COLORS.map((c) => {
           const active = tool === "pen" && color === c;
           return (
             <button
               key={c}
               aria-label={c}
+              aria-pressed={active}
               onClick={() => { setColor(c); setTool("pen"); }}
-              className={`size-8 rounded-full flex items-center justify-center transition-all active:scale-90 flex-shrink-0 ${active ? "ring-2 ring-white ring-offset-2 ring-offset-[#050505]" : "opacity-70"}`}
-              style={{ backgroundColor: c }}
+              className="cc-press flex size-11 shrink-0 items-center justify-center rounded-full"
             >
-              {active && <span className={c === "#FFFFFF" ? "text-black" : "text-white"}><PenIcon size={13} /></span>}
+              <span
+                className={`flex size-[30px] items-center justify-center rounded-full transition-shadow ${active ? "shadow-[0_0_0_2px_#07060A,0_0_0_4px_#F7F3FF]" : ""}`}
+                style={{ backgroundColor: c }}
+              >
+                {active && <span className={c === "#FFFFFF" ? "text-black" : "text-white"}><PenIcon size={13} /></span>}
+              </span>
             </button>
           );
         })}
-        <div className="flex-1" />
-        <button aria-label="eraser" onClick={() => { playTap(); setTool("eraser"); }} className={iconButton(tool === "eraser")}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" /><path d="M22 21H7" /><path d="m5 11 9 9" /></svg>
-        </button>
-        <button aria-label="undo" onClick={undo} disabled={!strokeCount} className={`${iconButton()} disabled:opacity-30`}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
-        </button>
-        <button aria-label="clear" onClick={clearAll} disabled={!strokeCount} className={`${iconButton()} disabled:opacity-30`}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
+        <button
+          aria-label="eraser"
+          aria-pressed={tool === "eraser"}
+          onClick={() => { playTap(); setTool("eraser"); }}
+          className={`cc-press flex size-11 shrink-0 items-center justify-center rounded-full ${tool === "eraser" ? "bg-cc-ink text-[#07060A]" : "border border-cc-hairline bg-cc-surface-2 text-cc-ink-2"}`}
+        >
+          <Eraser className="size-[18px]" aria-hidden />
         </button>
       </div>
     </div>
