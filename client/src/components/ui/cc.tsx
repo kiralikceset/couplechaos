@@ -117,8 +117,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       className={cn(
-        "cc-press relative inline-flex min-w-0 items-center justify-center gap-2 rounded-2xl px-4 font-semibold disabled:opacity-40",
-        size === "lg" ? "h-[54px] text-[16px]" : "h-[46px] text-[15px]",
+        "cc-press relative inline-flex min-w-0 items-center justify-center gap-2 rounded-2xl font-semibold disabled:opacity-40",
+        size === "lg" ? "h-[54px] px-4 text-[16px]" : "h-[46px] gap-1.5 px-3 text-[14.5px]",
         variant === "primary" && "bg-cc-pink text-white font-bold cc-e2",
         variant === "secondary" && "bg-cc-surface-2 text-cc-ink border border-cc-hairline cc-e1",
         variant === "ghost" && "min-h-11 bg-transparent text-cc-ink-2",
