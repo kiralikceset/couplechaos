@@ -171,12 +171,13 @@ Raw captures for these are produced by the `shots3.cjs` demo harness (1320×2868
 
 - **Model:** freemium. 5 free games a day (already in code: `FREE_DAILY_LIMIT`), Premium subscription, token packs for hints.
 - **Suggested prices (USD base, let Play auto-convert, then lower TR by hand):**
-  - Premium monthly $3.99, yearly $24.99 (shown as "$2.08/month, save 48%"), 3-day free trial on yearly only.
+  - Premium monthly $3.99, yearly $29.99 (shown as "$2.50/month"), **7-day** free trial on yearly only. Evidence (Dec 2026): Pushcroll found a 7-day trial beat 3-day; an indie A/B on X reported 7/14-day trials and $39.99 yearly converting best (4% → 10%). The trial length is set on the product in App Store Connect / Play Console, not in code (the app reads it from the store).
+  - First experiment once there is traffic (≥1,000 paywall views per variant): yearly $29.99 vs $39.99, then 7 vs 14-day trial. A/B tooling (Adapty, RevenueCat) only pays off at that volume.
   - Tokens: 60 for $0.99, 200 for $2.99 ("popular"), 500 for $5.99 ("best value").
   - Turkey: monthly ₺79.99, yearly ₺449.99. Couples app pricing in TR sits well below USD conversion.
 - **Paywall moments (in order of intent):** after the 5th free game of the day; when picking a locked theme; from the crown on Home. Never mid-round.
 - **Paywall copy rules:** lead with the outcome ("Unlimited nights of chaos"), show yearly first and pre-selected, show the trial timeline (already built), one clear button, "Restore purchases" and terms links visible.
-- **One subscription covers both partners?** Not today. It's the most-asked feature in couple apps; consider "Premium for two" (one purchase unlocks the partner's room) as the first pricing experiment after launch.
+- **One subscription covers both partners:** yes, built (a Premium player's room is Premium for the partner); it leads the paywall perks.
 
 ## 6. Onboarding and sign-up (onboarding, signup)
 
