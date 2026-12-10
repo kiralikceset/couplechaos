@@ -43,3 +43,4 @@ echo 'export HYPERFRAMES_BROWSER_PATH=$(ls -d /opt/pw-browsers/chromium-*/chrome
 [ -d /home/claude/appllama/appllama-skills ] || GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 https://github.com/appllama/appllama-skills /home/claude/appllama/appllama-skills
 for s in appllama-app-design-skill appllama-usage; do rm -rf ~/.claude/skills/$s; cp -r /home/claude/appllama/appllama-skills/skills/$s ~/.claude/skills/; done
 git clone --depth 1 https://github.com/dickwu/apple-design-skill ~/.claude/skills/apple-design-hig && sed -i "0,/^name: apple-design$/s//name: apple-hig-review/" ~/.claude/skills/apple-design-hig/SKILL.md
+git clone --depth 1 https://github.com/scrolltide/ai-studio-skill /tmp/st && cp -r /tmp/st/skills/scrolltide-ai-studio ~/.claude/skills/
