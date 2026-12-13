@@ -1,3 +1,5 @@
+import {AnimatePresence,LazyMotion,MotionConfig,m,domAnimation} from "framer-motion";
+import {routeMotion,time,useReducedMotion} from "@/lib/motion";
 import { Suspense, startTransition, useEffect, useState, useRef } from "react";
 import { preloadable } from "@/lib/preloadable";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -69,6 +71,7 @@ function Startup() {
   const [runtime, setRuntime] = useState<GameAppStart | null>(() =>
     peekPendingInvite() ? { initialScreen: "invite" } : hasOnboarded() ? {} : null
   );
+  const quiet = useReducedMotion();
   const [instructions, setInstructions] = useState(false);
   const [transport] = useState(initialTransport);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -132,7 +135,11 @@ function Startup() {
   if (loadError) throw loadError;
   if (runtime) return <GameRuntime {...runtime} />;
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-body overflow-hidden">
+    <div className="relative min-h-screen bg-[#050505] text-white font-body overflow-hidden">
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig reducedMotion="user" transition={{duration:time.fast}}>
+        <AnimatePresence initial={false} custom={instructions?1:-1}>
+          <m.div key={instructions?"how":"welcome"} custom={instructions?1:-1} className="cc-route" {...routeMotion(quiet)}>
       {instructions ? (
         <HowItWorksScreen
           onBack={() => {
@@ -173,6 +180,10 @@ function Startup() {
           }
         />
       )}
+          </m.div>
+        </AnimatePresence>
+        </MotionConfig>
+      </LazyMotion>
     </div>
   );
 }

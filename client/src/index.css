@@ -383,8 +383,8 @@
 .cc-draw .cc-draw-3 { animation-delay: 0.9s; animation-duration: 0.35s; }
 @keyframes cc-pen { to { stroke-dashoffset: 0; } }
 
-.cc-press { transition: transform 120ms ease; }
-.cc-press:active { transform: scale(0.98); }
+.cc-press { transition: transform var(--cc-fast) ease-out; }
+.cc-press:active { transform: scale(0.96); }
 
 @media (prefers-reduced-motion: reduce) {
   .cc-draw path { animation: none; stroke-dashoffset: 0; }

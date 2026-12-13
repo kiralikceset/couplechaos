@@ -13,6 +13,7 @@ import {
 } from "react";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { springs } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /* ── Screen ─────────────────────────────────────────────────────────── */
@@ -21,7 +22,7 @@ import { cn } from "@/lib/utils";
 export function Screen({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("relative flex flex-col h-[100dvh] w-full overflow-hidden bg-cc-bg text-cc-ink", className)}
+      className={cn("cc-surface relative flex flex-col h-[100dvh] w-full overflow-hidden bg-cc-bg text-cc-ink", className)}
       {...rest}
     >
       {children}
@@ -331,7 +332,7 @@ export function Sheet({
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 32, stiffness: 340 }}
+            transition={springs.smooth}
             onClick={(event) => event.stopPropagation()}
             className={cn(
               "flex max-h-[85dvh] w-full max-w-[520px] flex-col rounded-t-[28px] border-t border-cc-hairline bg-cc-surface-1 text-cc-ink shadow-[0_-24px_60px_rgba(0,0,0,0.6)] outline-none",
@@ -367,7 +368,7 @@ export function ProgressOverlay({ label, progress }: { label: string; progress: 
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/80 px-10" role="status" aria-live="polite">
       <p className="font-display text-[17px] font-bold text-white">{label}</p>
       <div className="h-1.5 w-full max-w-[240px] overflow-hidden rounded-full bg-white/10">
-        <div className="h-full rounded-full bg-cc-gold transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />
+        <div className="h-full rounded-full bg-cc-gold origin-left transition-transform" style={{ transform: "scaleX("+progress+")" }} />
       </div>
       <p className="font-display text-sm tabular-nums text-cc-ink-3">{Math.round(progress * 100)}%</p>
     </div>

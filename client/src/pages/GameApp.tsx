@@ -38,7 +38,7 @@ import {
   playPartnerJoined,
   playError,
   playSuccess,
-  playConfetti,
+  playAchievement,
 } from "@/lib/sounds";
 import {
   recordGamePlayed,
@@ -66,6 +66,8 @@ import { INVITE_EVENT, takePendingInvite } from "@/lib/invite";
 import WaitingScreen from "@/components/screens/WaitingScreen";
 import CoDrawScreen from "@/components/screens/CoDrawScreen";
 import { createThumbnail } from "@/lib/imageUtils";
+import { AnimatePresence, m } from "framer-motion";
+import { routeMotion, haptic, time, useReducedMotion } from "@/lib/motion";
 import { toast } from "sonner";
 import TokenShop from "@/components/TokenShop";
 import { initTokenStore } from "@/lib/tokenStore";
@@ -178,9 +180,15 @@ export default function GameApp({
     return "onboarding";
   };
 
-  const [screen, setScreen] = useState<ScreenState>(
+  const [screen, commitScreen] = useState<ScreenState>(
     () => initialScreen ?? getInitialScreen()
   );
+  const quiet = useReducedMotion();
+  const [direction,setDirection]=useState(1);
+  const setScreen=useCallback((to:ScreenState,back=false)=>{
+    setDirection(back||to==="home"?-1:1);
+    commitScreen(to);
+  },[]);
   const [history, setHistory] = useState<ScreenState[]>(initialHistory);
   const [roomCode, setRoomCode] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
@@ -308,7 +316,7 @@ export default function GameApp({
       }
       const newHistory = [...prev];
       const last = newHistory.pop()!;
-      setScreen(last);
+      setScreen(last,true);
       return newHistory;
     });
   }, [screen]);
@@ -411,6 +419,8 @@ export default function GameApp({
       if (data?.partnerAvatar) setPartnerAvatar(data.partnerAvatar);
       track("partner_joined");
       playPartnerJoined();
+      haptic("medium");
+      toast.custom(()=><div aria-hidden className="cc-pair"><span>{getProfile().avatar || "💗"}</span><span>{data.partnerAvatar || "💕"}</span></div>, {duration:time.celebration*1000});
       stopPartnerWaitingNotifications();
     };
     const onGameStarted = () => {
@@ -587,11 +597,16 @@ export default function GameApp({
       if (selectedCategory === "daily_challenge") completeDailyChallenge();
       void saveGameHistory(nextResult);
 
-      checkNewAchievements(); // keeps the unlock record; no pop-up over the result
+      const [badge] = checkNewAchievements();
+      if(badge){
+        haptic("medium");
+        playAchievement();
+        toast.custom(()=><div className="cc-award" role="status"><span>{badge.emoji}</span>{t(badge.nameKey)}</div>,{duration:time.pulse*1000});
+      }
 
       setHistory(["home"]);
       setScreen("result");
-      playConfetti();
+
     };
     const onPartnerDisconnected = () => {
       resetGame();
@@ -813,11 +828,13 @@ export default function GameApp({
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#07060A] text-white font-body overflow-hidden">
+    <div className="relative min-h-[100dvh] bg-[#07060A] text-white font-body overflow-hidden">
       <TokenShop />
       <Suspense
         fallback={<div className="h-[100dvh] bg-[#07060A]" aria-busy="true" />}
       >
+        <AnimatePresence initial={false} custom={direction}>
+          <m.div key={screen} data-screen={screen} className="cc-route" custom={direction} {...routeMotion(quiet)}>
         {/* === ONBOARDING FLOW === */}
         {screen === "onboarding" && (
           <OnboardingScreen
@@ -986,6 +1003,8 @@ export default function GameApp({
         {screen === "album" && <AlbumScreen onBack={goBack} onPremium={() => openPaywall("album")} />}
         {screen === "achievements" && <AchievementsScreen onBack={goBack} />}
 
+          </m.div>
+        </AnimatePresence>
       </Suspense>
       {/* Connection indicator */}
       {(screen === "connect" || screen === "waiting" || screen === "game") && (

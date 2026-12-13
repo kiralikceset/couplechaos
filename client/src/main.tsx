@@ -2,7 +2,11 @@ import { createRoot } from "react-dom/client";
 import App, { prepareStartup } from "./App";
 import { init as initAnalytics, track } from "./lib/analytics";
 import "./index.css";
+import "./studio.css";
+import {bindFeedback} from "@/lib/motion";
 
+const unbind = bindFeedback();
+if(import.meta.hot) import.meta.hot.dispose(unbind);
 const root = createRoot(document.getElementById("root")!);
 
 // Dev-only screen preview (?preview=home): `import.meta.env.DEV` is false in production
