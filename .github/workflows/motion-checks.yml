@@ -1,0 +1,25 @@
+name: Motion checks
+on:
+  push:
+    branches: [agent/codex-pro-motion]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -s check
+      - run: pnpm -s test
+      - run: pnpm -s run build
+      - name: Measure compressed JavaScript and CSS
+        run: find dist/public/assets -type f \( -name '*.js' -o -name '*.css' \) -exec gzip -c {} \; | wc -c
