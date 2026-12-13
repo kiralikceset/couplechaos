@@ -1,3 +1,4 @@
+import {useFirstView} from "@/lib/motion";
 /**
  * Achievements — a compact summary (streak, numbers) and every badge in a 4-column grid.
  * Tapping a badge opens its details in a sheet. Only the grid scrolls, and only if it must.
@@ -24,6 +25,7 @@ const RARITY_RING: Record<string, string> = {
 };
 
 export default function AchievementsScreen({ onBack }: Props) {
+  const first=useFirstView("Achievements");
   const { t } = useLocale();
   const [streak, setStreak] = useState({ currentStreak: 0, longestStreak: 0, lastPlayDate: "" });
   const [stats, setStats] = useState({ totalGames: 0, sharedResults: 0, categoriesPlayed: 0 });
@@ -40,7 +42,7 @@ export default function AchievementsScreen({ onBack }: Props) {
   const openUnlocked = open ? unlockedIds.includes(open.id) : false;
 
   return (
-    <Screen>
+    <Screen className="cc-achievements">
       <ScreenHeader onBack={() => { playTap(); onBack(); }} backLabel={t("common.back")} title={t("ach.title")} />
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 px-5 pt-2">
@@ -75,7 +77,7 @@ export default function AchievementsScreen({ onBack }: Props) {
         <h2 className="mt-1 shrink-0 text-[11px] font-bold uppercase tracking-[0.08em] text-cc-ink-3">{t("ach.allBadges")}</h2>
 
         {/* Badges: 4 columns; scrolls inside only if a phone is too short. */}
-        <ul className="cc-scroll -mx-1 grid min-h-0 flex-1 grid-cols-4 content-start gap-x-1 gap-y-2 px-1 pb-4" aria-label={t("ach.allBadges")}>
+        <ul data-enter={first} className="cc-medals cc-scroll -mx-1 grid min-h-0 flex-1 grid-cols-4 content-start gap-x-1 gap-y-2 px-1 pb-4" aria-label={t("ach.allBadges")}>
           {ACHIEVEMENTS.map((ach) => {
             const unlocked = unlockedIds.includes(ach.id);
             return (

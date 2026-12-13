@@ -6,6 +6,8 @@
 import { useState, useEffect, type CSSProperties } from "react";
 import { Check, Copy, Share, UserRound } from "lucide-react";
 import { Button, IconButton, Screen, ScreenHeader } from "@/components/ui/cc";
+import Muse from "@/components/game/Muse";
+import { time } from "@/lib/motion";
 import { m as motion } from "framer-motion";
 import { useLocale } from "@/contexts/LocaleContext";
 import { playTap, playCopy } from "@/lib/sounds";
@@ -22,6 +24,8 @@ interface Props {
 }
 
 export default function WaitingScreen({ code, onBack, onProfile }: Props) {
+  const [tip,setTip]=useState(0);
+  useEffect(()=>{const id=setInterval(()=>setTip(i=>(i+1)%3),time.tip*1000);return ()=>clearInterval(id)},[]);
   const { t } = useLocale();
   const [copied, setCopied] = useState(false);
 
@@ -72,7 +76,7 @@ export default function WaitingScreen({ code, onBack, onProfile }: Props) {
   }
 
   return (
-    <Screen>
+    <Screen className="cc-waiting">
       <ScreenHeader
         onBack={() => { playTap(); onBack(); }}
         backLabel={t("common.back")}
@@ -84,6 +88,7 @@ export default function WaitingScreen({ code, onBack, onProfile }: Props) {
       />
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col justify-center px-5">
+        <Muse className="cc-wait-muse" mood="wait" />
         <h1 className="cc-in font-display text-[28px] font-bold leading-8 tracking-[-0.02em]">{t("waiting.heading")}</h1>
         <p className="cc-in mt-2 text-[15px] leading-[22px] text-cc-ink-2" style={{ "--d": "40ms" } as CSSProperties}>{t("waiting.lead")}</p>
 
@@ -103,7 +108,7 @@ export default function WaitingScreen({ code, onBack, onProfile }: Props) {
             {/* The code, for telling it out loud */}
             <button onClick={copyCode} className="cc-press mt-5 rounded-[22px] border border-dashed border-white/15 px-5 py-5 text-center">
               <span className="block text-[13px] text-cc-ink-3">{t("waiting.orCode")}</span>
-              <span className="mt-1 block font-display text-[40px] font-bold leading-[44px] tracking-[0.18em] tabular-nums">{code}</span>
+              <span className="mt-1 block font-display text-[40px] font-bold leading-[44px] tracking-[0.18em] tabular-nums">{code.split("").map((c,i)=><span className="cc-digit" key={i} style={{animationDelay:i*time.step+"s"}}>{c}</span>)}</span>
               <span className={`mt-1 inline-flex items-center gap-1.5 text-[12px] font-medium ${copied ? "text-cc-green" : "text-cc-ink-3"}`}>
                 {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
                 {copied ? t("waiting.copied") : t("waiting.tapCopy")}
@@ -120,11 +125,11 @@ export default function WaitingScreen({ code, onBack, onProfile }: Props) {
               key={i}
               className="size-1.5 rounded-full bg-cc-pink"
               animate={{ opacity: [0.25, 1, 0.25] }}
-              transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }}
+              transition={{ duration: time.celebration, repeat: Infinity, delay: i * time.fast }}
             />
           ))}
         </span>
-        {t("waiting.status")}
+        <span className="cc-tip" key={tip}>{t(["waiting.status","waiting.tip1","waiting.tip2"][tip])}</span>
       </footer>
     </Screen>
   );

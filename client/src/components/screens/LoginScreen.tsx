@@ -70,10 +70,10 @@ export default function LoginScreen({ onSignedIn }: Props) {
   }, [useWebGoogle, locale]);
 
   return (
-    <Screen>
+    <Screen className="cc-login">
       <main className="relative z-10 flex min-h-0 flex-1 flex-col justify-center px-6 pt-6">
         {/* Hero: the two of you, drawing yourselves. What you keep sits around it. */}
-        <div className="cc-login-hero relative mx-auto w-full max-w-[280px]" aria-hidden>
+        <div className="cc-login-hero cc-charm relative mx-auto w-full max-w-[280px]" aria-hidden>
           <div className="cc-login-card relative mx-auto w-[76%] rounded-[28px] bg-[#FF1A6C] p-2.5 shadow-[0_26px_50px_-24px_rgba(255,26,108,0.7)]">
             <div className="aspect-[1.15] rounded-[20px] bg-[#FFF4F8] text-[#07060A]">
               <svg viewBox="0 10 230 160" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className="cc-login-draw h-full w-full">

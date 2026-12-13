@@ -1,9 +1,10 @@
 /**
  * DEV ONLY screen preview for screenshots (see boot.ts). Renders one screen with sample props.
  */
-import { Suspense, lazy, type ReactNode } from "react";
+import { Suspense, lazy, useEffect,useState, type ReactNode } from "react";
 import type { Root } from "react-dom/client";
-import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
+import { AnimatePresence,m,LazyMotion, MotionConfig, domAnimation } from "framer-motion";
+import {routeMotion,useReducedMotion,time} from "@/lib/motion";
 import { LocaleProvider } from "@/contexts/LocaleContext";
 import { Toaster } from "@/components/ui/sonner";
 import socket from "@/lib/socket";
@@ -75,17 +76,28 @@ async function seedProgress(params: URLSearchParams) {
   for (let i = 0; i < count; i++) {
     const [word, emoji] = words[i % words.length];
     const ts = Date.now() - i * 86_400_000 * 0.7;
-    await addToAlbum({ id: String(ts), ts, mode: "classic", partner: "Sample", word, emoji, score: (i * 37) % 97 + 3, guessCorrect: i % 3 !== 0, category: "home", imageData: doodle(i + 1, 240) });
+    await addToAlbum({ id: String(ts), ts, mode: "classic", partner: "Deniz", word, emoji, score: (i * 37) % 97 + 3, guessCorrect: i % 3 !== 0, category: "home", imageData: i===0?cat():doodle(i + 1, 240) });
   }
 }
 
+function cat(){
+ const c=document.createElement("canvas"); c.width=480;c.height=480;
+ const ctx=c.getContext("2d")!;
+ ctx.fillStyle="#100e14";ctx.fillRect(0,0,480,480);
+ ctx.lineCap=ctx.lineJoin="round";ctx.lineWidth=9;
+ const line=(color:string,path:string)=>{ctx.strokeStyle=color;ctx.stroke(new Path2D(path))}
+ line("#fff9f2","M91 207 L100 80 L175 149 Q234 126 304 146 L378 78 L386 210 C452 390 46 412 87 223 Z M133 223 Q155 250 174 222 M283 220 Q310 248 330 220 M215 238 L249 238 L231 252 Z M231 250 Q227 285 195 264 M231 250 Q238 283 268 264 M45 236 L113 253 M47 285 L116 279 M350 249 L427 227 M351 277 L425 285")
+ line("#ff5988","M126 151 L127 126 L147 151 M328 151 L354 126 L355 153 M147 266 l-9 11 M163 266 l-8 12 M308 267 l-7 12 M321 266 l-6 12")
+ line("#ffcd57","M185 118 L210 118 L185 94 L207 94 M224 79 L254 79 L223 50 L254 50 M330 345 Q308 319 289 337 Q276 357 328 384 Q388 348 365 331 Q344 321 330 345")
+ return c.toDataURL()
+}
 function sampleResult(variant: string): GameResult {
   const base: GameResult = {
     word: variant === "long" ? "Tuvalet kağıdı" : "Horlama",
     wordEmoji: variant === "long" ? "🧻" : "😴",
-    imageData: doodle(7),
+    imageData: cat(),
     aiComment: "Bu bir horlama değil, bu bir uzay gemisinin kalkış anı.",
-    aiScore: 62,
+    aiScore: variant === "high" ? 94 : variant === "low" ? 28 : 62,
     mode: "classic",
     guessCorrect: variant !== "wrong",
     playerGuess: variant === "wrong" ? "Ampul" : "Horlama",
@@ -97,12 +109,24 @@ function sampleResult(variant: string): GameResult {
   return base;
 }
 
+const PreviewJudge = lazy(()=>import("@/components/game/JudgingView"));
+function PreviewReveal(){
+ const quiet=useReducedMotion()
+ const [ready,set]=useState(false)
+ useEffect(()=>{const id=setTimeout(()=>set(true),time.pulse*1000);return()=>clearTimeout(id)},[])
+ return <div className="relative min-h-[100dvh]"><AnimatePresence initial={false} custom={1}>
+ <m.div key={String(ready)} custom={1} className="cc-route" {...routeMotion(quiet)}>
+ {ready?<S.result result={sampleResult("high")} partnerName="Deniz" onHome={noop} onPlayAgain={noop} onLeaderboard={noop}/>:<PreviewJudge image={cat()}/>}
+ </m.div></AnimatePresence></div>
+}
 function pick(name: string, params: URLSearchParams): ReactNode {
   const v = params.get("variant") || "";
   switch (name) {
     case "onboarding": return <S.onboarding onNext={noop} onProfile={noop} transport="online" />;
     case "how": return <S.how onBack={noop} onNext={noop} />;
     case "login": return <S.login onSignedIn={noop} />;
+    case "judging": return <PreviewJudge image={cat()} />;
+    case "reveal": return <PreviewReveal />;
     case "home": return <S.home onPlayClassic={noop} onPlayCoDraw={noop} onDailyChallenge={noop} onPlaySolo={noop} onLeaderboard={noop} onProfile={noop} onPremium={noop} onAchievements={noop} onAlbum={noop} partnerName={null} />;
     case "connect": return (
       <S.connect
@@ -120,17 +144,17 @@ function pick(name: string, params: URLSearchParams): ReactNode {
       return (
         <S.game
           phase={phase} role={role} word="Horlama" wordEmoji="😴" timeLimit={60} endsAt={Date.now() + 42_000} roundNumber={1}
-          code="K7Q2MX" onProfile={noop} partnerName="Sample" partnerGuess={null}
+          code="K7Q2MX" onProfile={noop} partnerName="Deniz" partnerGuess={null}
           receivedHints={[{ id: "1", text: "Gece çok ses" }, { id: "2", text: "Yatakta olur" }, { id: "3", text: "Burnundan" }]}
           hintOptions={[{ id: "a", label: "İlk harf", cost: 2, kind: "letter", used: false }, { id: "b", label: "Harf sayısı", cost: 1, kind: "count", used: false }, { id: "c", label: "Yapay zekâ ipucu", cost: 4, kind: "ai", used: false }]}
           guessOptions={["Ampul", "Horlama", "Çorap", "Duş"]}
         />
       );
     }
-    case "codraw": return <S.codraw word="Pizza" timeLimit={20} endsAt={Date.now() + 15_000} roundNumber={1} seat={0} myName="Sample" myAvatar="🦊" partnerName="Partner" partnerAvatar="🐼" />;
-    case "result": return <S.result result={sampleResult(v)} partnerName="Sample" onPlayAgain={noop} onHome={noop} onLeaderboard={noop} onReport={params.has("report") ? noop : undefined} onPeakOffer={v === "peak" ? noop : undefined} />;
+    case "codraw": return <S.codraw word="Pizza" timeLimit={20} endsAt={Date.now() + 15_000} roundNumber={1} seat={0} myName="Mira" myAvatar="🦊" partnerName="Partner" partnerAvatar="🐼" />;
+    case "result": return <S.result result={sampleResult(v)} partnerName="Deniz" onPlayAgain={noop} onHome={noop} onLeaderboard={noop} onReport={params.has("report") ? noop : undefined} onPeakOffer={v === "peak" ? noop : undefined} />;
     case "premium": return <S.premium reason={v === "limit" ? "limit" : "upgrade"} onBack={noop} onPurchased={noop} />;
-    case "profile": return <S.profile onBack={noop} partnerName="Sample" onPremium={noop} onAlbum={noop} onSignIn={noop} onAchievements={noop} onSignedOut={noop} onAccountDeleted={noop} />;
+    case "profile": return <S.profile onBack={noop} partnerName="Deniz" onPremium={noop} onAlbum={noop} onSignIn={noop} onAchievements={noop} onSignedOut={noop} onAccountDeleted={noop} />;
     case "achievements": return <S.achievements onBack={noop} />;
     case "album": return <S.album onBack={noop} onPremium={noop} />;
     case "leaderboard": return <S.leaderboard onBack={noop} onPlayDaily={noop} />;

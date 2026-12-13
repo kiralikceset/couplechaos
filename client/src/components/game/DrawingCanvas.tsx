@@ -293,7 +293,7 @@ const DrawingCanvas = forwardRef<DrawingCanvasRef, { disabled?: boolean; onLive?
       <div className="flex-1 rounded-[22px] overflow-hidden border border-cc-hairline relative min-h-0 bg-[#0a0a0a]">
         <canvas
           ref={canvasRef}
-          className="w-full h-full touch-none cursor-none"
+          className="cc-drawing w-full h-full touch-none cursor-none"
           onPointerDown={startDraw}
           onPointerMove={draw}
           onPointerUp={endDraw}
@@ -301,6 +301,10 @@ const DrawingCanvas = forwardRef<DrawingCanvasRef, { disabled?: boolean; onLive?
           onLostPointerCapture={endDraw}
           onPointerLeave={() => moveCursor(null)}
         />
+        {!strokeCount && <div className="cc-sketch-hint" aria-hidden>
+          <svg viewBox="0 0 130 80"><path d="M9 51C23 8 51 10 35 48S58 78 72 38S101 30 88 49Q76 73 117 41" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="4 7" strokeLinecap="round"/></svg>
+          <PenIcon size={26}/>
+        </div>}
         <div ref={cursorRef} className="pointer-events-none absolute left-0 top-0 opacity-0 will-change-transform">
           {tool === "pen" ? (
             <span style={{ color }} className="block drop-shadow-[0_0_4px_rgba(0,0,0,0.9)]"><PenIcon size={22} /></span>
@@ -332,7 +336,7 @@ const DrawingCanvas = forwardRef<DrawingCanvasRef, { disabled?: boolean; onLive?
               className="cc-press flex size-11 shrink-0 items-center justify-center rounded-full"
             >
               <span
-                className={`flex size-[30px] items-center justify-center rounded-full transition-shadow ${active ? "shadow-[0_0_0_2px_#07060A,0_0_0_4px_#F7F3FF]" : ""}`}
+                className={`flex size-[30px] items-center justify-center rounded-full ${active ? "shadow-[0_0_0_2px_#07060A,0_0_0_4px_#F7F3FF]" : ""}`}
                 style={{ backgroundColor: c }}
               >
                 {active && <span className={c === "#FFFFFF" ? "text-black" : "text-white"}><PenIcon size={13} /></span>}

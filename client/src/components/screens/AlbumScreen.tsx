@@ -1,3 +1,4 @@
+import {useFirstView} from "@/lib/motion";
 /**
  * Memories album: every saved drawing with word, score, date and partner.
  * Premium extras: "Our worst drawings" video and a shareable recap card.
@@ -33,6 +34,7 @@ interface Props {
 }
 
 export default function AlbumScreen({ onBack, onPremium }: Props) {
+  const first=useFirstView("Album");
   const { t, locale } = useLocale();
   const [premium, setPremium] = useState(isPremiumUser());
   const [entries, setEntries] = useState<AlbumEntry[] | null>(null);
@@ -149,7 +151,7 @@ export default function AlbumScreen({ onBack, onPremium }: Props) {
   );
 
   return (
-    <Screen>
+    <Screen className="cc-album">
       <ScreenHeader
         onBack={() => { playTap(); onBack(); }}
         backLabel={t("common.back")}
@@ -189,7 +191,7 @@ export default function AlbumScreen({ onBack, onPremium }: Props) {
           </div>
         ) : (
           /* Dense 3-column wall; it scrolls inside, the header actions stay put. */
-          <ul className="cc-scroll -mx-5 grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 px-5 pb-5" aria-label={t("album.title")}>
+          <ul data-enter={first} className="cc-roll cc-scroll -mx-5 grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 px-5 pb-5" aria-label={t("album.title")}>
             {list.map((entry) => (
               <li key={entry.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_120px]">
                 <button

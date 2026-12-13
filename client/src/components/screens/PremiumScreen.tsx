@@ -182,7 +182,7 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
     : "";
 
   return (
-    <Screen>
+    <Screen className="cc-premium">
       <ScreenHeader
         onBack={() => { playTap(); onBack(); }}
         backLabel={t("common.close")}
@@ -288,7 +288,7 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
                 {t("premium.retry")}
               </button>
             )}
-            <Button onClick={() => void subscribe()} disabled={!selected || busy !== null} className="w-full text-[17px]">
+            <Button onClick={() => void subscribe()} disabled={!selected || busy !== null} className="cc-trial w-full text-[17px]">
               {busy === "buy" ? "…" : ctaLabel}
             </Button>
             {selected && (

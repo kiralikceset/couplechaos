@@ -89,7 +89,7 @@ export default function InviteScreen({ code, onCancel }: Props) {
   const mode = info?.mode === "co-draw" ? t("home.coDraw") : t("home.classic");
 
   return (
-    <Screen>
+    <Screen className="cc-invite">
       <main className="relative z-10 flex min-h-0 flex-1 flex-col justify-center px-5 pt-6">
         {info === null ? (
           <div className="h-40 rounded-[22px] bg-cc-surface-1 motion-safe:animate-pulse" aria-busy="true" />

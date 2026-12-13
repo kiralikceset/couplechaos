@@ -23,3 +23,14 @@ jobs:
       - run: pnpm -s run build
       - name: Measure compressed JavaScript and CSS
         run: find dist/public/assets -type f \( -name '*.js' -o -name '*.css' \) -exec gzip -c {} \; | wc -c
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build Android debug APK
+        run: |
+          pnpm exec cap sync android
+          cd android
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon -q

@@ -129,7 +129,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
   const accountLabel = account ? (account.name || account.email || (account.provider === "apple" ? "Apple" : account.provider === "google" ? "Google" : "E-mail")) : t("profile.guest");
 
   return (
-    <Screen>
+    <Screen className="cc-profile">
       <ScreenHeader
         onBack={() => { playTap(); onBack(); }}
         backLabel={t("common.back")}
@@ -149,7 +149,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 px-5 pb-3 pt-2">
         {/* Who you are */}
-        <Card className="flex shrink-0 items-center gap-3.5 p-3.5">
+        <Card className="cc-person flex shrink-0 items-center gap-3.5 p-3.5">
           <button
             onClick={() => { if (!editing) { playTap(); setEditing(true); } }}
             aria-label={t("profile.editProfile")}

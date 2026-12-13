@@ -1,3 +1,5 @@
+import Muse from "./Muse";
+import {fade,popIn} from "@/lib/motion";
 /**
  * Shown while the AI scores the drawing (a few seconds).
  * The drawing itself sits in the middle with a scan line passing over it, and three steps
@@ -30,33 +32,17 @@ export default function JudgingView({ image }: { image: string | null }) {
   }, []);
 
   return (
-    <div className="relative flex flex-col items-center justify-center h-[100dvh] w-full bg-cc-bg px-8">
-      <motion.div
-        initial={{ opacity: 0, y: 12, rotate: -2 }}
-        animate={{ opacity: 1, y: 0, rotate: -2 }}
-        transition={{ type: "spring", damping: 22, stiffness: 220 }}
-        className="relative w-[min(64vw,260px)] aspect-[3/4] rounded-[22px] bg-[#0A0A0A] border border-cc-hairline shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)] overflow-hidden"
-      >
-        {image ? (
-          <img src={image} alt="" className="absolute inset-0 size-full object-contain" />
-        ) : (
-          <svg viewBox="0 0 100 100" className="absolute inset-0 m-auto size-1/2 opacity-30" aria-hidden>
-            <path d="M18 70 C 30 40, 48 78, 60 44 S 82 30, 84 52" fill="none" stroke="#F7F3FF" strokeWidth="4" strokeLinecap="round" />
-          </svg>
-        )}
-        {!reduceMotion && (
-          <motion.div
-            aria-hidden
-            className="absolute inset-x-0 h-16 pointer-events-none"
-            style={{ background: "linear-gradient(to bottom, rgba(139,92,246,0) 0%, rgba(139,92,246,0.28) 85%, #8B5CF6 100%)" }}
-            initial={{ top: "-20%" }}
-            animate={{ top: ["-20%", "100%"] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut", repeatDelay: 0.15 }}
-          />
-        )}
-      </motion.div>
+    <div className="cc-judging relative flex flex-col items-center justify-center h-[100dvh] w-full bg-cc-bg px-8">
+      <div className="cc-studio">
+        <Muse mood="judge" className="cc-judge-muse"/>
+        <motion.div className="cc-easel" {...(reduceMotion?fade:popIn)}>
+          {image?<img src={image} alt=""/>:<svg viewBox="0 0 100 100" aria-hidden><path d="M18 70 C 30 40, 48 78, 60 44 S 82 30, 84 52" fill="none" stroke="white" strokeWidth="4" strokeLinecap="round" /></svg>}
+          <i className="cc-light" aria-hidden/>
+        </motion.div>
+        <div className="cc-dots" aria-hidden><i/><i/><i/></div>
+      </div>
 
-      <h2 className="mt-9 font-display text-[1.6rem] leading-tight font-bold tracking-[-0.02em] text-[#F7F3FF] text-center">
+      <h2 className="mt-4 font-display text-[1.6rem] leading-tight font-bold tracking-[-0.02em] text-[#F7F3FF] text-center">
         {t("game.judgingTitle")}
       </h2>
 

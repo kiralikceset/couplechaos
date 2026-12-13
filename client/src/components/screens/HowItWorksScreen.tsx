@@ -107,7 +107,7 @@ export default function HowItWorksScreen({ onBack, onNext }: Props) {
     onNext();
   }
   return (
-    <Screen>
+    <Screen className="cc-howitworks">
       {/* Header: back · progress · skip */}
       <header className="relative z-10 flex h-[60px] shrink-0 items-center gap-3 px-4 pt-2">
         <IconButton
@@ -142,7 +142,7 @@ export default function HowItWorksScreen({ onBack, onNext }: Props) {
       </header>
 
       {/* Slide: a small game screen on a card, then the words */}
-      <main key={currentSlide} className="intro-slide relative z-10 flex min-h-0 flex-1 flex-col justify-center px-5">
+      <main key={currentSlide} className="intro-slide cc-slide relative z-10 flex min-h-0 flex-1 flex-col justify-center px-5">
         <Card className="relative flex justify-center overflow-hidden py-7">
           {slide.illustration}
         </Card>

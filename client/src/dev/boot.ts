@@ -23,7 +23,7 @@ export async function boot(root: Root) {
   localStorage.setItem("cc_tokens", "47");
   localStorage.setItem(
     "couple_chaos_profile",
-    JSON.stringify({ username: params.get("name") ?? "Sample", avatar: "🦊", gamesPlayed: 12, streak: 4 }),
+    JSON.stringify({ username: params.get("name") ?? "Mira", avatar: "🦊", gamesPlayed: 12, streak: 4 }),
   );
   stubFetch();
 

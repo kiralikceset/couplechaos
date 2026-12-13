@@ -329,7 +329,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
   };
 
   return (
-    <Screen>
+    <Screen className="cc-connect">
       <ScreenHeader
         onBack={() => { playTap(); onBack(); }}
         backLabel={t("common.back")}
@@ -536,6 +536,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
                         {isLocked && <Lock className="absolute -bottom-1 -right-1.5 size-3 text-cc-gold" />}
                       </span>
                       <span className={`line-clamp-3 min-w-0 flex-1 ${isLocked ? "text-cc-ink-2" : ""}`}>{card.label}</span>
+                      {active && <Check aria-hidden className="size-4 shrink-0 text-cc-pink"/>}
                     </button>
                   );
                 })}

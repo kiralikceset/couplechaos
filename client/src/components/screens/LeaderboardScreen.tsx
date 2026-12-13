@@ -67,7 +67,7 @@ export default function LeaderboardScreen({ onBack, onPlayDaily }: Props) {
   const podiumOrder = [2, 1, 3].map((rank) => podium.find((entry) => entry.rank === rank)).filter(Boolean) as Entry[];
 
   return (
-    <Screen>
+    <Screen className="cc-leaderboard">
       <ScreenHeader onBack={() => { playTap(); onBack(); }} backLabel={t("common.back")} title={t("board.title")} />
       <p className="shrink-0 px-6 text-center text-[13px] leading-[18px] text-cc-ink-3">{t("board.sub")}</p>
 
@@ -90,7 +90,7 @@ export default function LeaderboardScreen({ onBack, onPlayDaily }: Props) {
         ) : (
           <>
             {/* Top three */}
-            <ol className="grid shrink-0 grid-cols-3 items-end gap-2" aria-label="Top 3">
+            <ol className="cc-podium grid shrink-0 grid-cols-3 items-end gap-2" aria-label="Top 3">
               {podiumOrder.map((entry) => {
                 const mine = isMine(entry);
                 const first = entry.rank === 1;

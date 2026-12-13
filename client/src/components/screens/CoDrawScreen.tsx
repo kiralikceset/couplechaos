@@ -340,7 +340,7 @@ export default function CoDrawScreen({
   const partnerLabel = partnerName || "Partner";
 
   return (
-    <Screen className="select-none">
+    <Screen className="cc-codraw select-none">
       {/* Header: timer · word · done */}
       <header className="relative z-20 flex shrink-0 items-center gap-3 px-4 pt-3">
         <div className="flex size-11 shrink-0 items-center justify-center">

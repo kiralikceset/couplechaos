@@ -3,6 +3,7 @@
  * sits next to it, and the AI jury delivers its verdict. Then one button.
  * Same sketchbook look as the home screen.
  */
+import Muse from "@/components/game/Muse";
 import { useLocale } from "@/contexts/LocaleContext";
 import { playTap } from "@/lib/sounds";
 
@@ -45,6 +46,7 @@ export default function OnboardingScreen({ onNext }: Props) {
             <span className="font-display text-[1.9rem] font-bold leading-none text-[#FF1A6C]">23</span>
             <span className="text-[0.6rem] font-bold text-white/60">/100</span>
           </div>
+          <Muse mood="judge" className="cc-w-helper" />
           <p className="cc-w-verdict cc-hand absolute left-2 right-6 bottom-0 rounded-[18px] rounded-tl-[6px] bg-[#FBBF24] text-[#07060A] px-4 py-2.5 text-[1.3rem] leading-[1.1] shadow-[0_16px_30px_-14px_rgba(251,191,36,.6)]">
             {t("onboarding.verdict")}
           </p>

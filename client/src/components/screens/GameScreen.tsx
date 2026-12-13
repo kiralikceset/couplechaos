@@ -231,7 +231,7 @@ export default function GameScreen({
     const sent = messages.filter(m => m.mine).slice().reverse();
     const drawingNow = phase === "watch_drawing";
     return (
-      <Screen>
+      <Screen className="cc-game">
         <header className="flex shrink-0 items-center gap-2.5 px-4 pt-3">
           <CountdownTimer key={`${phase}-${endsAt}`} endsAt={endsAt} duration={timeLimit} size="sm" onComplete={phase === "describing" ? handleDescriptionDone : undefined} onTick={playTick} />
           <div className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-cc-hairline bg-cc-surface-1 px-3 py-1.5">
@@ -254,7 +254,7 @@ export default function GameScreen({
               <div className="absolute left-6 top-5 flex max-w-[calc(100%-48px)] items-center gap-1.5 rounded-full border border-white/10 bg-black/70 px-3 py-1.5 text-[12px] backdrop-blur-sm" aria-live="polite">
                 <span className="size-1.5 shrink-0 rounded-full bg-red-500 motion-safe:animate-pulse" aria-hidden />
                 <span className="truncate text-white/60">{t("game.partnerGuess").replace("{name}", partner)}</span>
-                <span className={`shrink-0 font-bold ${partnerGuess ? "text-cc-gold" : "text-white/55"}`}>{partnerGuess || t("game.noGuessYet")}</span>
+                <span key={partnerGuess} className={`cc-guess shrink-0 font-bold ${partnerGuess ? "text-cc-gold" : "text-white/55"}`}>{partnerGuess || t("game.noGuessYet")}</span>
               </div>
             </>
           ) : (
@@ -331,7 +331,7 @@ export default function GameScreen({
   if (phase === "drawing") {
     const latest = messages.filter(m => !m.mine).slice().reverse();
     return (
-      <Screen>
+      <Screen className="cc-game">
         <header className="flex shrink-0 items-center gap-2.5 px-4 pt-3">
           <CountdownTimer key={`${phase}-${endsAt}`} endsAt={endsAt} duration={timeLimit} size="sm" onComplete={submitDrawing} onTick={playTick} />
           <h2 className="min-w-0 flex-1 truncate text-center font-display text-[17px] font-bold">{t("game.drawAndGuess")}</h2>
@@ -364,7 +364,7 @@ export default function GameScreen({
         {guessOptions.length > 0 && (
           <div className="shrink-0 px-4 pb-4">
             <p className="mb-1.5 text-center text-[12px] text-cc-ink-3">{t("game.guessTitle")}</p>
-            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("game.guessTitle")}>
+            <div className="cc-options grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("game.guessTitle")}>
               {guessOptions.map(option => {
                 const selected = myGuess === option;
                 return (
@@ -393,7 +393,7 @@ export default function GameScreen({
   // Drawer before the canvas opens: read the first hints
   if (phase === "watch_drawing" || phase === "describing") {
     return (
-      <Screen>
+      <Screen className="cc-game">
         <header className="flex shrink-0 items-center gap-3 px-4 pt-3">
           <CountdownTimer key={endsAt} endsAt={endsAt} duration={timeLimit} size="sm" />
           <div className="min-w-0 flex-1">

@@ -1,3 +1,5 @@
+import Muse from "@/components/game/Muse";
+import { useFirstView } from "@/lib/motion";
 /**
  * Home — fits one screen. One pink card for the main game (its doodle draws itself
  * once), two quiet tiles for the other modes, the daily word, and the album.
@@ -31,16 +33,6 @@ interface Props {
 }
 
 /** Pen-stroke doodles (white lines, drawn like the game's own canvas). */
-function HeartDoodle() {
-  return (
-    <svg viewBox="0 0 160 120" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className="cc-draw w-full h-full">
-      <path pathLength={1} strokeWidth={5} d="M80 104 C 40 78, 14 56, 22 32 C 30 10, 62 10, 76 34 C 88 10, 124 6, 136 30 C 146 54, 116 80, 80 104 Z" />
-      <path pathLength={1} strokeWidth={4} className="cc-draw-2" d="M118 18 l 22 -12 M130 30 l 20 -4 M110 8 l 6 -6" />
-      <path pathLength={1} strokeWidth={3.5} className="cc-draw-3" d="M44 44 q 6 -12 18 -10" />
-    </svg>
-  );
-}
-
 function CanvasDoodle() {
   return (
     <svg viewBox="0 0 80 56" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
@@ -78,6 +70,7 @@ export default function HomeScreen({
   onAchievements,
   onAlbum,
 }: Props) {
+  const first=useFirstView("home");
   const { t } = useLocale();
   const [streak, setStreak] = useState(0);
   const [tokens, setTokens] = useState(getTokens());
@@ -117,7 +110,7 @@ export default function HomeScreen({
   const lettersLabel = t("home.dailyLetters").replace("{n}", String(dailyWord.replace(/\s/g, "").length));
 
   return (
-    <Screen>
+    <Screen className={first?"cc-home cc-first":"cc-home"}>
       <header className="relative z-10 flex h-[60px] shrink-0 items-center justify-between gap-2 px-5 pt-2">
         <button
           onClick={tap(onAchievements)}
@@ -127,7 +120,7 @@ export default function HomeScreen({
           {streak > 0 ? (
             <>
               <span className="tabular-nums">{streak}</span>
-              <span className="truncate font-normal text-cc-ink-3">{t("home.streak")}</span>
+              <span className="truncate font-normal text-cc-ink-3">{t(streak===1?"common.oneDay":"home.streak")}</span>
             </>
           ) : (
             <span className="truncate font-medium text-cc-ink-2">{t("home.streakStart")}</span>
@@ -179,12 +172,11 @@ export default function HomeScreen({
         {/* Main game: the one saturated block on the screen. It absorbs the spare height. */}
         <button
           onClick={tap(onPlayClassic)}
-          className="cc-press cc-in relative flex min-h-[128px] max-h-[280px] flex-1 flex-col justify-end overflow-hidden rounded-[28px] bg-cc-pink p-5 text-left text-white shadow-[0_18px_40px_-22px_rgba(255,26,108,0.8)]"
+          className="cc-classic cc-press cc-in relative flex min-h-[128px] max-h-[280px] flex-1 flex-col justify-end overflow-hidden rounded-[28px] bg-cc-pink p-5 text-left text-white shadow-[0_18px_40px_-22px_rgba(255,26,108,0.8)]"
           style={{ "--d": "40ms" } as CSSProperties}
         >
-          <div className="pointer-events-none absolute right-2 top-2 aspect-[4/3] h-[56%] max-h-[170px] text-white/95" aria-hidden>
-            <HeartDoodle />
-          </div>
+          <div className="cc-orbit" aria-hidden><i/><i/><i/></div>
+          <Muse className="cc-home-muse" />
           <h2 className="relative font-display text-[30px] font-bold leading-none tracking-[-0.02em]">{t("home.classic")}</h2>
           <div className="relative mt-2 flex items-end justify-between gap-3">
             <p className="line-clamp-2 max-w-[62%] text-[14px] leading-[19px] text-white/85">{t("home.classicDesc")}</p>
