@@ -152,7 +152,8 @@ export default function HomeScreen({
       </header>
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 px-5 pb-4 pt-3">
-        <div className="cc-in shrink-0">
+        <div className="cc-in mo-greeting">
+          <Muse/>
           <h1 className="truncate font-display text-[28px] font-bold leading-8 tracking-[-0.02em]">
             {name ? t("home.hello").replace("{name}", name) : t("home.helloAnon")}
           </h1>
@@ -169,22 +170,14 @@ export default function HomeScreen({
           </div>
         </div>
 
-        {/* Main game: the one saturated block on the screen. It absorbs the spare height. */}
-        <button
-          onClick={tap(onPlayClassic)}
-          className="cc-classic cc-press cc-in relative flex min-h-[128px] max-h-[280px] flex-1 flex-col justify-end overflow-hidden rounded-[28px] bg-cc-pink p-5 text-left text-white shadow-[0_18px_40px_-22px_rgba(255,26,108,0.8)]"
-          style={{ "--d": "40ms" } as CSSProperties}
-        >
-          <div className="cc-orbit" aria-hidden><i/><i/><i/></div>
-          <Muse className="cc-home-muse" />
-          <h2 className="relative font-display text-[30px] font-bold leading-none tracking-[-0.02em]">{t("home.classic")}</h2>
-          <div className="relative mt-2 flex items-end justify-between gap-3">
-            <p className="line-clamp-2 max-w-[62%] text-[14px] leading-[19px] text-white/85">{t("home.classicDesc")}</p>
-            <span className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#07060A] pl-4 pr-3.5 text-[14px] font-bold text-white">
-              {t("home.play")}
-              <Play className="size-3.5 fill-current" aria-hidden />
-            </span>
+        <button onClick={tap(onPlayClassic)} className="cc-classic cc-press cc-in gap-3 text-left" style={{ "--d":"40ms" } as CSSProperties}>
+          <div className="min-w-0">
+            <h2 className="font-display font-bold">{t("home.classic")}</h2>
+            <p className="line-clamp-2 mt-1">{t("home.classicDesc")}</p>
           </div>
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-bold text-cc-pink">
+            {t("home.play")} <Play className="size-3.5 fill-current" aria-hidden/>
+          </span>
         </button>
 
         {/* Other modes: quiet tiles, the colour lives in the doodle. */}
@@ -209,7 +202,7 @@ export default function HomeScreen({
         </div>
 
         {/* Daily word */}
-        <Card className="cc-in shrink-0 p-4" style={{ "--d": "120ms" } as CSSProperties}>
+        <Card className="cc-in shrink-0 mo-daily" style={{ "--d": "120ms" } as CSSProperties}>
           <button onClick={tap(onDailyChallenge)} className="block w-full text-left">
             <span className="flex items-baseline justify-between gap-3">
               <span className="truncate font-display text-[16px] font-bold">{t("home.dailyTitle")}</span>

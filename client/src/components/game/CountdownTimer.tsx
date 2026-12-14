@@ -98,7 +98,7 @@ export default function CountdownTimer({ duration, endsAt, size = "md", onComple
           
         />
       </svg>
-      <span className={`absolute font-display font-bold tabular-nums ${fontSize === 'text-xs' ? 'text-[15px]' : fontSize} ${isUrgent ? 'text-cc-red' : 'text-white'}`} aria-hidden>
+      <span className={`absolute font-display font-bold tabular-nums ${fontSize === 'text-xs' ? 'text-[15px]' : fontSize} ${isUrgent ? 'text-cc-red' : 'text-cc-ink'}`} aria-hidden>
         {Math.ceil(timeLeft)}
       </span>
     </div>

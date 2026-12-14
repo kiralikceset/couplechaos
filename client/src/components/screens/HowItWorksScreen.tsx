@@ -1,3 +1,4 @@
+import Muse from "@/components/game/Muse";
 /**
  * How it works: three steps, each a tiny game screen on a card. Fits one screen.
  */
@@ -143,6 +144,7 @@ export default function HowItWorksScreen({ onBack, onNext }: Props) {
 
       {/* Slide: a small game screen on a card, then the words */}
       <main key={currentSlide} className="intro-slide cc-slide relative z-10 flex min-h-0 flex-1 flex-col justify-center px-5">
+        <Muse className="mo-coach" mood={isLast?"judge":"draw"}/>
         <Card className="relative flex justify-center overflow-hidden py-7">
           {slide.illustration}
         </Card>

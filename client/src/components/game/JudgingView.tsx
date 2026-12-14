@@ -42,7 +42,7 @@ export default function JudgingView({ image }: { image: string | null }) {
         <div className="cc-dots" aria-hidden><i/><i/><i/></div>
       </div>
 
-      <h2 className="mt-4 font-display text-[1.6rem] leading-tight font-bold tracking-[-0.02em] text-[#F7F3FF] text-center">
+      <h2 className="mt-4 font-display text-[1.6rem] leading-tight font-bold tracking-[-0.02em] text-cc-ink text-center">
         {t("game.judgingTitle")}
       </h2>
 
@@ -66,7 +66,7 @@ export default function JudgingView({ image }: { image: string | null }) {
                   />
                 ) : null}
               </span>
-              <span className={`text-[0.95rem] font-semibold transition-colors duration-300 ${state === "todo" ? "text-[#5E5869]" : "text-[#F7F3FF]"}`}>
+              <span className={`text-[0.95rem] font-semibold transition-colors duration-300 ${state === "todo" ? "text-[#5E5869]" : "text-cc-ink"}`}>
                 {label}
               </span>
             </li>

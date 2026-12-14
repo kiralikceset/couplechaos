@@ -68,7 +68,7 @@ export function ScoreReveal({
         >
           {quiet ? value : 0}
         </span>
-        <span className="text-[11px] font-bold text-cc-ink-2">/100</span>
+        <span className="text-[11px] font-bold text-white/80">/100</span>
       </div>
       {burst && !quiet && <Sparkles />}
     </>

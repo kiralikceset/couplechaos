@@ -3,6 +3,7 @@ import App, { prepareStartup } from "./App";
 import { init as initAnalytics, track } from "./lib/analytics";
 import "./index.css";
 import "./studio.css";
+import "./mochi.css";
 import {bindFeedback} from "@/lib/motion";
 
 const unbind = bindFeedback();

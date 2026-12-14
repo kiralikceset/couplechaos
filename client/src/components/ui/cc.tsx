@@ -124,7 +124,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         variant === "secondary" && "bg-cc-surface-2 text-cc-ink border border-cc-hairline cc-e1",
         variant === "ghost" && "min-h-11 bg-transparent text-cc-ink-2",
         variant === "gold" && "bg-cc-gold text-[#07060A] font-bold",
-        variant === "light" && "bg-cc-ink text-[#07060A] font-bold",
+        variant === "light" && "bg-cc-ink text-white font-bold",
         className,
       )}
       {...rest}
@@ -340,7 +340,7 @@ export function Sheet({
             )}
             style={{ paddingBottom: "calc(var(--sab) + 16px)" }}
           >
-            <div className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-white/15" aria-hidden />
+            <div className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-cc-hairline" aria-hidden />
             <div className="flex shrink-0 items-start gap-3 px-5 pt-3">
               <div className="min-w-0 flex-1 pt-1.5">
                 <h2 id={titleId} className="font-display text-[22px] font-bold leading-[26px] tracking-[-0.02em]">

@@ -1,7 +1,7 @@
 name: Motion checks
 on:
   push:
-    branches: [agent/codex-pro-motion]
+    branches: [agent/mochi-redesign]
 permissions:
   contents: read
 jobs:

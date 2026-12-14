@@ -1,3 +1,4 @@
+import Muse from "@/components/game/Muse";
 /**
  * Login: the couple draws itself on a card, and what sign-in keeps (streak,
  * drawings, tokens) floats around it. Apple, Google or email sign-in.
@@ -74,6 +75,7 @@ export default function LoginScreen({ onSignedIn }: Props) {
       <main className="relative z-10 flex min-h-0 flex-1 flex-col justify-center px-6 pt-6">
         {/* Hero: the two of you, drawing yourselves. What you keep sits around it. */}
         <div className="cc-login-hero cc-charm relative mx-auto w-full max-w-[280px]" aria-hidden>
+          <Muse className="mo-login"/>
           <div className="cc-login-card relative mx-auto w-[76%] rounded-[28px] bg-[#FF1A6C] p-2.5 shadow-[0_26px_50px_-24px_rgba(255,26,108,0.7)]">
             <div className="aspect-[1.15] rounded-[20px] bg-[#FFF4F8] text-[#07060A]">
               <svg viewBox="0 10 230 160" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className="cc-login-draw h-full w-full">
@@ -137,7 +139,7 @@ export default function LoginScreen({ onSignedIn }: Props) {
             disabled={busy !== null}
             className={`w-full h-[54px] flex items-center justify-center gap-3 font-semibold text-base rounded-2xl disabled:opacity-60 ${
               providers.length || useWebGoogle
-                ? "bg-cc-surface-2 text-[#F7F3FF] border border-cc-hairline"
+                ? "bg-cc-surface-2 text-cc-ink border border-cc-hairline"
                 : "bg-[#F7F3FF] text-[#07060A]"
             }`}
           >

@@ -1,3 +1,4 @@
+import Muse from "@/components/game/Muse";
 /**
  * Game screen, one phase at a time: describing → drawing → watch_drawing → generating.
  * Every phase fits one screen; the canvas takes the spare height.
@@ -358,6 +359,7 @@ export default function GameScreen({
         </div>
 
         <main className="flex min-h-0 flex-1 flex-col px-4 py-2">
+          <Muse mood="draw" className="mo-game"/>
           <DrawingCanvas ref={canvasRef} disabled={submitting} onLive={sendLive} />
         </main>
 

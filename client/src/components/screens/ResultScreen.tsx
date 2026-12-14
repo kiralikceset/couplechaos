@@ -1,3 +1,4 @@
+import Muse from "@/components/game/Muse";
 import {ScoreReveal,VerdictLine} from "@/components/game/ScoreReveal";
 import {haptic,time,useReducedMotion,springs} from "@/lib/motion";
 /**
@@ -167,7 +168,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
             </IconButton>
           )}
         </div>
-        <div className="flex-1" />
+        <div className="flex flex-1 justify-center"><Muse className="mo-avatar" mood={score>=80?"win":"judge"}/></div>
         <div className="flex min-w-11 items-center justify-end gap-2">
           {result.dailyRank && (
             <button
