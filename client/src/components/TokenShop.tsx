@@ -89,20 +89,20 @@ export default function TokenShop() {
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
             onClick={(event) => event.stopPropagation()}
-            className="w-full bg-[#121016] rounded-t-[28px] border-t border-white/[0.07] px-5 pt-5 text-[#F7F3FF]"
+            className="w-full bg-cc-bg rounded-t-[28px] border-t border-white/[0.07] px-5 pt-5 text-cc-ink"
             style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)" }}
           >
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="font-display text-[1.9rem] leading-none font-bold tracking-[-0.02em]">{t("shop.title")}</h2>
-                <p className="mt-2 text-sm text-[#B9B3C7]">
-                  {t("shop.balance")} <span className="font-bold text-[#FBBF24] tabular-nums">{tokens}</span>
+                <p className="mt-2 text-sm text-cc-ink-2">
+                  {t("shop.balance")} <span className="font-bold text-[#8C4600] tabular-nums">{tokens}</span>
                 </p>
               </div>
               <button
                 onClick={() => !busy && setOpen(false)}
                 aria-label={t("common.close")}
-                className="size-11 rounded-full bg-[#1A1720] text-white/60 text-xl leading-none"
+                className="size-11 rounded-full bg-cc-surface-2 text-cc-ink-2 text-xl leading-none"
               >
                 ×
               </button>
@@ -117,7 +117,7 @@ export default function TokenShop() {
                     disabled={!price || Boolean(busy)}
                     onClick={() => void buy(pack)}
                     className={`cc-press relative flex items-center gap-4 rounded-[22px] px-4 py-3.5 text-left disabled:opacity-100 ${
-                      pack.badge === "popular" ? "bg-[#FF1A6C]" : "bg-[#17141D]"
+                      pack.badge === "popular" ? "bg-cc-pink text-white" : "bg-cc-surface-2"
                     }`}
                   >
                     <CoinStack count={index + 1} />
@@ -126,7 +126,7 @@ export default function TokenShop() {
                         {t("shop.tokens").replace("{n}", String(pack.tokens))}
                       </span>
                       {pack.badge && (
-                        <span className={`block text-xs font-semibold ${pack.badge === "popular" ? "text-white/85" : "text-[#FBBF24]"}`}>
+                        <span className={`block text-xs font-semibold ${pack.badge === "popular" ? "text-white/85" : "text-[#8C4600]"}`}>
                           {t(pack.badge === "popular" ? "shop.popular" : "shop.best")}
                         </span>
                       )}
@@ -141,7 +141,7 @@ export default function TokenShop() {
               })}
             </div>}
 
-            <p className="mt-4 text-xs leading-relaxed text-[#8C8798]">
+            <p className="mt-4 text-xs leading-relaxed text-cc-ink-3">
               {!native
                 ? t("shop.appOnly")
                 : failed

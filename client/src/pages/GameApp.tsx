@@ -828,10 +828,10 @@ export default function GameApp({
   }
 
   return (
-    <div className="relative min-h-[100dvh] bg-[#07060A] text-white font-body overflow-hidden">
+    <div className="relative min-h-[100dvh] bg-cc-bg text-white font-body overflow-hidden">
       <TokenShop />
       <Suspense
-        fallback={<div className="h-[100dvh] bg-[#07060A]" aria-busy="true" />}
+        fallback={<div className="h-[100dvh] bg-cc-bg" aria-busy="true" />}
       >
         <AnimatePresence initial={false} custom={direction}>
           <m.div key={screen} data-screen={screen} className="cc-route" custom={direction} {...routeMotion(quiet)}>

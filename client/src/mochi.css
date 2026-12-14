@@ -117,3 +117,16 @@ html,body,#root {background:#fff7f5;color:var(--cc-ink)}
 .cc-surface .cc-login-card {background:#de0a58}
 .cc-judging .cc-easel {box-shadow:0 12px 40px #9b224a3b}
 .cc-surface .cc-roll li button {border-radius:13px}
+.cci {position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#ffc5d9,#fff8f6 66%);transition:opacity .32s ease;touch-action:manipulation}
+.cci-leave {opacity:0;pointer-events:none}
+.mo-intro {text-align:center;font-size:clamp(32px,10vw,54px);font-weight:800;letter-spacing:-.06em;color:var(--cc-ink)}
+.mo-intro .font-display span{color:var(--cc-pink)}
+.mo-brand {width:min(76vw,42dvh,315px);margin:0 auto 14px}
+.cci:not(.cci-reduced) .mo-brand {animation:mo-arrive .86s both}
+.cci:not(.cci-reduced) .mo-intro>.font-display {animation:mo-title .48s .54s both}
+@keyframes mo-arrive {0%{opacity:0;transform:translateY(-28vh) rotate(-22deg) scale(.55)}48%{opacity:1;transform:translateY(6%) scale(1.12,.86)}70%{transform:translateY(-7%) rotate(6deg)}}
+@keyframes mo-title {from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cc-game [role=radio][aria-checked=true]{color:#331d00}
+.cc-surface [class*="bg-black/85"].text-cc-gold {color:#ffd057}
+.cc-home .mo-greeting h1 {flex-shrink:0}
+.mo-game+div {min-height:0}
