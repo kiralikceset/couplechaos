@@ -1,3 +1,4 @@
+import Muse from "@/components/game/Muse";
 /**
  * Connect: pick a theme (all on one screen), an optional bet, then create / join / play.
  * Bets, "our words" and the random-match rules open in sheets.
@@ -348,7 +349,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
               <div className="relative mb-3 flex size-28 items-center justify-center">
                 <span className="absolute inset-0 rounded-full border-2 border-cc-gold/40 motion-safe:animate-ping" />
                 <span className="absolute inset-3 rounded-full border-2 border-cc-gold/60" />
-                <Dices className="size-10 text-cc-gold" aria-hidden />
+                <Muse mood="wait" className="w-24"/>
               </div>
               <h2 className="font-display text-[22px] font-bold leading-[26px]">{t("match.searching")}</h2>
               <p className="text-[15px] text-cc-ink-2">{t("match.searchingSub")}</p>

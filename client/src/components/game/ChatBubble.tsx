@@ -17,8 +17,8 @@ export default function ChatBubble({ text, mine }: ChatBubbleProps) {
     >
       <div className={`px-4 py-2.5 rounded-2xl text-sm font-medium ${
         mine
-          ? 'bg-primary/20 border border-primary/30 text-white rounded-br-md'
-          : 'bg-white/[0.06] border border-white/[0.08] text-white/80 rounded-bl-md'
+          ? 'bg-cc-pink text-white rounded-br-md'
+          : 'bg-white border border-cc-hairline text-cc-ink rounded-bl-md'
       }`}>
         {text}
       </div>

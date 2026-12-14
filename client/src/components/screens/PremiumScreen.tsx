@@ -1,3 +1,4 @@
+import Muse from "@/components/game/Muse";
 /**
  * Premium — the paywall and, for subscribers, their status.
  * Shows what Premium adds, two plans (yearly preselected), the price and renewal terms the
@@ -55,27 +56,6 @@ function Perk({ kind, color, title, text, delay }: { kind: string; color: string
         <span className="mt-0.5 hidden text-[12.5px] leading-4 text-cc-ink-3 [@media(min-height:860px)]:block">{text}</span>
       </span>
     </li>
-  );
-}
-
-/** The two of you, crowned. */
-function Hero() {
-  return (
-    <svg viewBox="0 0 260 150" className="h-full w-auto max-w-[230px]" aria-hidden>
-      <g className="cc-hero-a"><circle cx="92" cy="98" r="42" fill="#F7F3FF" />
-        <circle cx="78" cy="94" r="4.5" fill="#FF1A6C" /><circle cx="104" cy="94" r="4.5" fill="#FF1A6C" />
-        <path d="M76 110 q16 14 32 0" fill="none" stroke="#FF1A6C" strokeWidth="6" strokeLinecap="round" /></g>
-      <g className="cc-hero-b"><circle cx="168" cy="98" r="42" fill="#07060A" stroke="#F7F3FF" strokeOpacity=".15" strokeWidth="2" />
-        <path d="M150 93 q7-8 14 0 M172 93 q7-8 14 0" fill="none" stroke="#FBBF24" strokeWidth="5" strokeLinecap="round" />
-        <path d="M152 110 q16 14 32 0" fill="none" stroke="#FBBF24" strokeWidth="6" strokeLinecap="round" /></g>
-      <g className="cc-hero-crown">
-        <path d="M100 44 L96 12 L113 26 L130 4 L147 26 L164 12 L160 44 Z" fill="#FBBF24" stroke="#07060A" strokeWidth="4" strokeLinejoin="round" />
-        <circle cx="130" cy="4" r="5" fill="#FF1A6C" stroke="#07060A" strokeWidth="3" />
-      </g>
-      <g className="cc-hero-spark" stroke="#FBBF24" strokeWidth="4" strokeLinecap="round">
-        <path d="M36 40 l-14 -10 M30 62 l-18 0 M224 40 l14 -10 M230 62 l18 0" />
-      </g>
-    </svg>
   );
 }
 
@@ -205,7 +185,7 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
       <main className="relative z-10 flex min-h-0 flex-1 flex-col px-6">
         <div className="relative flex min-h-0 flex-1 justify-center py-1 [max-height:150px]">
           <div className="absolute inset-x-[-24px] inset-y-0 bg-[radial-gradient(50%_70%_at_50%_55%,rgba(255,26,108,0.28),transparent_70%)]" aria-hidden />
-          <div className="relative h-full"><Hero /></div>
+          <Muse mood="win" className="h-full"/>
         </div>
         <h1 className="mt-2 text-balance text-center font-display text-[24px] font-bold leading-[28px] tracking-[-0.02em]">{title}</h1>
         <p className="mt-1.5 text-balance text-center text-[15px] leading-[20px] text-cc-ink-2">{lead}</p>

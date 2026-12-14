@@ -1,3 +1,4 @@
+import Muse from "@/components/game/Muse";
 /**
  * Opened from an invite link: shows who is inviting, asks for a name, joins.
  * Works for brand-new players too (no onboarding in the way).
@@ -95,7 +96,8 @@ export default function InviteScreen({ code, onCancel }: Props) {
           <div className="h-40 rounded-[22px] bg-cc-surface-1 motion-safe:animate-pulse" aria-busy="true" />
         ) : info.open ? (
           <>
-            <div className="cc-in flex items-center gap-3" aria-hidden>
+            <div className="cc-in flex justify-center items-center gap-3" aria-hidden>
+              <Muse mood="wait" className="w-16"/>
               <span className="flex size-[72px] items-center justify-center rounded-[22px] bg-cc-pink text-[40px]">{info.hostAvatar || "😎"}</span>
               <Heart className="size-5 fill-cc-pink text-cc-pink" />
               <span className="flex size-[72px] items-center justify-center rounded-[22px] border border-dashed border-white/20 bg-cc-surface-1 text-[40px]">{avatar}</span>

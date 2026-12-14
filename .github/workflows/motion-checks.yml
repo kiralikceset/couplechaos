@@ -34,3 +34,24 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon -q
+
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check mobile layouts with local fixtures
+        run: |
+          pnpm exec vite --host 127.0.0.1 &
+          vite_pid=$!
+          trap 'kill "$vite_pid" || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/ >/dev/null
+          node scripts/mochi-smoke.mjs

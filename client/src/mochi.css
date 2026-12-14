@@ -104,3 +104,16 @@ html,body,#root {background:#fff7f5;color:var(--cc-ink)}
 .cc-surface [role=timer] {background:#fff;border-radius:50%}
 .cc-surface .cc-wait-muse {width:min(46vw,20dvh)}
 .cc-home .mo-greeting>div {flex-shrink:0}
+.cc-surface .mo-greeting .mochi {min-height:78px}
+.cc-surface .mo-greeting {min-height:144px}
+.cc-invite main>h1,.cc-invite main>p {text-align:center}
+.cc-profile .cc-person,.cc-achievements main>.cc-e1:first-child {background:linear-gradient(125deg,#fff0cf,#fffaf2 52%,white);border-radius:26px}
+.cc-profile .cc-person>button:first-child {background:white;box-shadow:0 3px 9px #73214e21;rotate:-5deg}
+.cc-leaderboard .cc-podium {background:linear-gradient(transparent,#ffdde655);border-radius:24px}
+.cc-album .cc-roll li {box-shadow:0 3px 8px #a1143214;border:3px solid white}
+.cc-waiting main button.border-dashed .cc-digit {color:var(--cc-pink)}
+.cc-codraw header,.cc-game header {background:#fff9;border-radius:0 0 24px 24px;padding-bottom:8px}
+.cc-award,.cc-pair span {background:white;color:var(--cc-ink)}
+.cc-surface .cc-login-card {background:#de0a58}
+.cc-judging .cc-easel {box-shadow:0 12px 40px #9b224a3b}
+.cc-surface .cc-roll li button {border-radius:13px}
