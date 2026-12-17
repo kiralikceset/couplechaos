@@ -40,6 +40,7 @@ import {
   playSuccess,
   playConfetti,
 } from "@/lib/sounds";
+import { judgeVoiceUrl, playJudgeVoice, stopJudgeVoice } from "@/lib/judgeVoice";
 import {
   recordGamePlayed,
   checkNewAchievements,
@@ -137,6 +138,8 @@ export interface GameResult {
   betMine?: number;
   betPartner?: number;
   betRounds?: number;
+  /** Server path of the spoken judge comment, when the judge voice is on. */
+  aiVoice?: string;
 }
 
 export interface HintOptionView {
@@ -212,6 +215,11 @@ export default function GameApp({
   const [inviteCode, setInviteCode] = useState<string | null>(() => (initialScreen === "invite" ? takePendingInvite() : null));
   // Paid-but-unfinished token purchases (crash, lost connection, Ask to Buy) are granted here,
   // then the Premium subscription is refreshed and its weekly tokens handed out.
+  // The spoken judge comment belongs to the result screen only.
+  useEffect(() => {
+    if (screen !== "result") stopJudgeVoice();
+  }, [screen]);
+
   useEffect(() => {
     const bonusToast = (tokens: number) => toast.success(t("premium.bonusToast").replace("{n}", String(tokens)));
     // Server switches first (purchases may be turned off), then the stores.
@@ -524,6 +532,7 @@ export default function GameApp({
       betMine,
       betPartner,
       betRounds,
+      aiVoice,
     }: GameResult) => {
       const numericScore = Number.isFinite(aiScore)
         ? Math.max(1, Math.min(100, Math.round(aiScore!)))
@@ -592,6 +601,7 @@ export default function GameApp({
       setHistory(["home"]);
       setScreen("result");
       playConfetti();
+      playJudgeVoice(judgeVoiceUrl(socket.baseUrl, aiVoice));
     };
     const onPartnerDisconnected = () => {
       resetGame();
