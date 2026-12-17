@@ -79,7 +79,7 @@ export function ScreenHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("relative z-10 flex h-[60px] shrink-0 items-center gap-2 px-4 pt-2", className)}>
+    <header className={cn("app-title relative z-10 flex h-[60px] shrink-0 items-center gap-2 px-4 pt-2", className)}>
       <div className="flex min-w-11 items-center">
         {leading ??
           (onBack ? (
@@ -124,7 +124,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         variant === "secondary" && "bg-cc-surface-2 text-cc-ink border border-cc-hairline cc-e1",
         variant === "ghost" && "min-h-11 bg-transparent text-cc-ink-2",
         variant === "gold" && "bg-cc-gold text-[#07060A] font-bold",
-        variant === "light" && "bg-cc-ink text-white font-bold",
+        variant === "light" && "bg-cc-ink text-cc-bg font-bold",
         className,
       )}
       {...rest}
@@ -319,7 +319,7 @@ export function Sheet({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 flex items-end justify-center bg-[rgba(4,3,6,0.72)]"
+          className="studio-veil fixed inset-0 flex items-end justify-center bg-[rgba(4,3,6,0.72)]"
           style={{ zIndex }}
           onClick={onClose}
         >
@@ -335,7 +335,7 @@ export function Sheet({
             transition={springs.smooth}
             onClick={(event) => event.stopPropagation()}
             className={cn(
-              "flex max-h-[85dvh] w-full max-w-[520px] flex-col rounded-t-[28px] border-t border-cc-hairline bg-cc-surface-1 text-cc-ink shadow-[0_-24px_60px_rgba(0,0,0,0.6)] outline-none",
+              "studio-panel flex max-h-[85dvh] w-full max-w-[520px] flex-col rounded-t-[28px] border-t border-cc-hairline bg-cc-surface-1 text-cc-ink shadow-[0_-24px_60px_rgba(0,0,0,0.6)] outline-none",
               className,
             )}
             style={{ paddingBottom: "calc(var(--sab) + 16px)" }}

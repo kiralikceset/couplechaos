@@ -368,7 +368,7 @@ export default function CoDrawScreen({
       </header>
 
       {/* Players strip */}
-      <div className="relative z-10 mt-3 flex shrink-0 items-center justify-center gap-2 px-4">
+      <div className="duo-players relative z-10 mt-3 flex shrink-0 items-center justify-center gap-2 px-4">
         <div className="flex min-w-0 items-center gap-1.5 rounded-full border border-cc-hairline bg-cc-surface-1 px-2.5 py-1">
           <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
           <span className="text-[14px]" aria-hidden>{myAvatar}</span>
@@ -399,7 +399,7 @@ export default function CoDrawScreen({
       </p>
 
       {/* Shared canvas */}
-      <main ref={wrapRef} className="relative z-10 flex-1 mx-3 my-2 min-h-0 flex items-center justify-center">
+      <main ref={wrapRef} className="shared-board relative z-10 flex-1 mx-3 my-2 min-h-0 flex items-center justify-center">
         <canvas
           ref={canvasRef}
           className="rounded-[22px] border border-cc-hairline touch-none"

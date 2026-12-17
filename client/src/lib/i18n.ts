@@ -62,6 +62,10 @@ export const translations: Record<Locale, Record<string, string>> = {
   // TURKISH
   // ═══════════════════════════════════════════
   tr: {
+    "status.error": "Bir şeyler ters gitti",
+    "status.retry": "Tekrar dene",
+    "status.missing": "Bu sayfa bulunamadı",
+    "status.home": "Ana ekrana dön",
     "onboarding.title1": "COUPLE",
     "onboarding.title2": "CHAOS",
     "onboarding.subtitle": "Çiz, tahmin et, gül, tekrarla. Asla sıkıcı olmayan kaotik çift oyunu.",
@@ -267,6 +271,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "waiting.whatsapp": "WhatsApp'tan davet et",
     "waiting.shareLink": "Linki paylaş",
     "waiting.inviteText": "Couple Chaos'ta seninle çizim düellosu! Linke dokun, direkt odaya gir: {url}",
+    "waiting.roomCode": "Oda kodu",
     "waiting.orCode": "ya da bu kodu söyle",
     "waiting.heading": "Partnerini çağır",
     "waiting.lead": "Linke dokunduğu an odaya girer, oyun başlar.",
@@ -676,6 +681,10 @@ export const translations: Record<Locale, Record<string, string>> = {
   // ENGLISH
   // ═══════════════════════════════════════════
   en: {
+    "status.error": "Something went wrong",
+    "status.retry": "Try again",
+    "status.missing": "Page not found",
+    "status.home": "Go home",
     "onboarding.title1": "COUPLE",
     "onboarding.title2": "CHAOS",
     "onboarding.subtitle": "Draw, guess, laugh, repeat. The chaotic couple game that never gets boring.",
@@ -881,6 +890,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "waiting.whatsapp": "Invite on WhatsApp",
     "waiting.shareLink": "Share link",
     "waiting.inviteText": "Drawing duel on Couple Chaos! Tap the link to jump into my room: {url}",
+    "waiting.roomCode": "Room code",
     "waiting.orCode": "or tell them this code",
     "waiting.heading": "Call your partner",
     "waiting.lead": "The moment they tap the link, they're in and the game starts.",
@@ -1290,6 +1300,10 @@ export const translations: Record<Locale, Record<string, string>> = {
   // GERMAN
   // ═══════════════════════════════════════════
   de: {
+    "status.error": "Etwas ist schiefgelaufen",
+    "status.retry": "Erneut versuchen",
+    "status.missing": "Seite nicht gefunden",
+    "status.home": "Zur Startseite",
     "onboarding.title1": "COUPLE",
     "onboarding.title2": "CHAOS",
     "onboarding.subtitle": "Zeichne, rate, lache, wiederhole. Das chaotische Paar-Spiel, das nie langweilig wird.",
@@ -1495,6 +1509,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "waiting.whatsapp": "Per WhatsApp einladen",
     "waiting.shareLink": "Link teilen",
     "waiting.inviteText": "Zeichenduell bei Couple Chaos! Tippe auf den Link und komm in meinen Raum: {url}",
+    "waiting.roomCode": "Raumcode",
     "waiting.orCode": "oder nenne diesen Code",
     "waiting.heading": "Hol deinen Partner",
     "waiting.lead": "Sobald der Link angetippt wird, geht's los.",
@@ -1904,6 +1919,10 @@ export const translations: Record<Locale, Record<string, string>> = {
   // SPANISH
   // ═══════════════════════════════════════════
   es: {
+    "status.error": "Algo salió mal",
+    "status.retry": "Intentar de nuevo",
+    "status.missing": "Página no encontrada",
+    "status.home": "Volver al inicio",
     "onboarding.title1": "COUPLE",
     "onboarding.title2": "CHAOS",
     "onboarding.subtitle": "Dibuja, adivina, ríe, repite. El juego caótico de parejas que nunca aburre.",
@@ -2109,6 +2128,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "waiting.whatsapp": "Invitar por WhatsApp",
     "waiting.shareLink": "Compartir enlace",
     "waiting.inviteText": "¡Duelo de dibujo en Couple Chaos! Toca el enlace y entra a mi sala: {url}",
+    "waiting.roomCode": "Código de sala",
     "waiting.orCode": "o dile este código",
     "waiting.heading": "Llama a tu pareja",
     "waiting.lead": "En cuanto toque el enlace, entra y empieza la partida.",

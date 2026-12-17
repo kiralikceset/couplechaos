@@ -168,7 +168,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
             </IconButton>
           )}
         </div>
-        <div className="flex flex-1 justify-center"><Muse className="mo-avatar" mood={score>=80?"win":"judge"}/></div>
+        <div className="flex-1"/>
         <div className="flex min-w-11 items-center justify-end gap-2">
           {result.dailyRank && (
             <button
@@ -190,7 +190,8 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-2.5 px-5 pb-1">
         {/* Word + verdict */}
-        <div className="cc-in -mt-1 shrink-0 text-center">
+        <div className="verdict-title cc-in -mt-1 shrink-0 text-center">
+          {!result.dailyRank && !onReport && <Muse className="judge-pin" mood={score>=80?"win":"judge"}/>}
           <p className="truncate text-[12px] font-semibold uppercase tracking-[0.08em] text-cc-ink-3">
             {result.mode === "co-draw" ? t("co.resultTitle") : t("result.wordWas")}
           </p>
@@ -221,12 +222,12 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
         {/* Signature: the drawing taped onto paper, the real thing pinned beside it, the score stamped on. */}
         <div className="relative flex min-h-0 flex-1 items-center justify-center" style={{ containerType: "size" }}>
           <figure
-            className="cc-paper cc-masterpiece relative flex max-h-full flex-col rounded-[6px] p-3 pb-2.5"
+            className="result-print cc-paper cc-masterpiece relative flex max-h-full flex-col rounded-[6px] p-3 pb-2.5"
             style={{ width: "min(100cqw, calc(100cqh - 40px))", "--r": "-1.5deg" } as CSSProperties}
           >
             <span className="cc-tape -top-2.5 left-1/2 -ml-9 -rotate-3" aria-hidden />
             {/* The drawing stays square while there is room, and gives way (never the jury's line) when there isn't. */}
-            <div className="relative aspect-square min-h-0 w-full shrink">
+            <div className="print-art relative aspect-square min-h-0 w-full shrink">
               <div className="relative size-full overflow-hidden rounded-[3px] bg-[#0A0A0A]">
                 {result.imageData
                   ? <img src={result.imageData} alt={drawingLabel} className="size-full object-contain" />

@@ -1,3 +1,4 @@
+import { Pencil } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import socket from "@/lib/socket";
 import { LIVE_BG, type LiveOp } from "./DrawingCanvas";
@@ -134,7 +135,7 @@ export default function LiveCanvas({ roundNumber, placeholder, onSnapshot }: { r
       <canvas ref={canvasRef} className="rounded-2xl border border-white/[0.08] bg-[#0a0a0a]" />
       {!hasInk && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 pointer-events-none">
-          <span className="text-3xl animate-pulse">✏️</span>
+          <span className="live-pen" aria-hidden><Pencil/><i/></span>
           <span className="text-white/55 text-xs font-semibold">{placeholder}</span>
         </div>
       )}

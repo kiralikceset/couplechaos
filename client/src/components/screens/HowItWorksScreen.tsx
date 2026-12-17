@@ -144,11 +144,11 @@ export default function HowItWorksScreen({ onBack, onNext }: Props) {
 
       {/* Slide: a small game screen on a card, then the words */}
       <main key={currentSlide} className="intro-slide cc-slide relative z-10 flex min-h-0 flex-1 flex-col justify-center px-5">
-        <Muse className="mo-coach" mood={isLast?"judge":"draw"}/>
-        <Card className="relative flex justify-center overflow-hidden py-7">
+        <Muse className="mo-coach" mood={isLast?"judge":currentSlide===0?"wait":"draw"}/>
+        <Card className="demo-sheet relative flex justify-center overflow-hidden py-6">
           {slide.illustration}
         </Card>
-        <p className="mt-7 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: slide.accentColor }}>
+        <p className="mt-7 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--accent)" }}>
           {t("how.step")} {currentSlide + 1}/{slides.length}
         </p>
         <h2 className="mt-1.5 font-display text-[28px] leading-8 font-bold tracking-[-0.02em]">{slide.title}</h2>

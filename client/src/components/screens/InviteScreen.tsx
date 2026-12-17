@@ -1,10 +1,11 @@
 import Muse from "@/components/game/Muse";
+
 /**
  * Opened from an invite link: shows who is inviting, asks for a name, joins.
  * Works for brand-new players too (no onboarding in the way).
  */
 import { useEffect, useState, type CSSProperties } from "react";
-import { DoorClosed, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { Button, Screen } from "@/components/ui/cc";
 import { isPremiumUser } from "@/lib/premium";
 import socket from "@/lib/socket";
@@ -96,8 +97,8 @@ export default function InviteScreen({ code, onCancel }: Props) {
           <div className="h-40 rounded-[22px] bg-cc-surface-1 motion-safe:animate-pulse" aria-busy="true" />
         ) : info.open ? (
           <>
-            <div className="cc-in flex justify-center items-center gap-3" aria-hidden>
-              <Muse mood="wait" className="w-16"/>
+            <div className="invite-pair cc-in flex justify-center items-center gap-3" aria-hidden>
+
               <span className="flex size-[72px] items-center justify-center rounded-[22px] bg-cc-pink text-[40px]">{info.hostAvatar || "😎"}</span>
               <Heart className="size-5 fill-cc-pink text-cc-pink" />
               <span className="flex size-[72px] items-center justify-center rounded-[22px] border border-dashed border-white/20 bg-cc-surface-1 text-[40px]">{avatar}</span>
@@ -133,7 +134,7 @@ export default function InviteScreen({ code, onCancel }: Props) {
           </>
         ) : (
           <div className="text-center">
-            <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-cc-surface-2 text-cc-ink-3"><DoorClosed className="size-7" aria-hidden /></span>
+            <Muse mood="wait" className="studio-empty mx-auto"/>
             <h1 className="mt-4 font-display text-[22px] font-bold leading-[26px]">{t("invite.closed")}</h1>
             <p className="mt-2 text-[15px] text-cc-ink-2">{t("invite.closedLead")}</p>
           </div>

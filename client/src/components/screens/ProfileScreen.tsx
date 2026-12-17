@@ -149,7 +149,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 px-5 pb-3 pt-2">
         {/* Who you are */}
-        <Card className="cc-person flex shrink-0 items-center gap-3.5 p-3.5">
+        <Card className="cc-person identity flex shrink-0 items-center gap-3.5 p-3.5">
           <button
             onClick={() => { if (!editing) { playTap(); setEditing(true); } }}
             aria-label={t("profile.editProfile")}
@@ -168,7 +168,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
               {t("profile.level")} {level.level}{partnerName ? ` · 💞 ${partnerName}` : ""}
             </p>
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level.progress * 100)} aria-label={`${t("profile.level")} ${level.level}`}>
-              <div className="h-full rounded-full bg-cc-gold" style={{ width: `${Math.round(level.progress * 100)}%` }} />
+              <div className="xp-fill h-full rounded-full bg-cc-gold" style={{ width: `${Math.round(level.progress * 100)}%` }} />
             </div>
           </div>
           <div className="flex shrink-0 flex-col items-center gap-0.5 pl-1">

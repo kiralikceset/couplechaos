@@ -66,7 +66,7 @@ import { INVITE_EVENT, takePendingInvite } from "@/lib/invite";
 import WaitingScreen from "@/components/screens/WaitingScreen";
 import CoDrawScreen from "@/components/screens/CoDrawScreen";
 import { createThumbnail } from "@/lib/imageUtils";
-import { AnimatePresence, m } from "framer-motion";
+import { m } from "framer-motion";
 import { routeMotion, haptic, time, useReducedMotion } from "@/lib/motion";
 import { toast } from "sonner";
 import TokenShop from "@/components/TokenShop";
@@ -833,7 +833,7 @@ export default function GameApp({
       <Suspense
         fallback={<div className="h-[100dvh] bg-cc-bg" aria-busy="true" />}
       >
-        <AnimatePresence initial={false} custom={direction}>
+        {/* Unmount outgoing timers and socket listeners before the next turn enters. */}
           <m.div key={screen} data-screen={screen} className="cc-route" custom={direction} {...routeMotion(quiet)}>
         {/* === ONBOARDING FLOW === */}
         {screen === "onboarding" && (
@@ -1004,7 +1004,7 @@ export default function GameApp({
         {screen === "achievements" && <AchievementsScreen onBack={goBack} />}
 
           </m.div>
-        </AnimatePresence>
+
       </Suspense>
       {/* Connection indicator */}
       {(screen === "connect" || screen === "waiting" || screen === "game") && (

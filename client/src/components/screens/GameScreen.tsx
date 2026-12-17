@@ -1,4 +1,5 @@
 import Muse from "@/components/game/Muse";
+
 /**
  * Game screen, one phase at a time: describing → drawing → watch_drawing → generating.
  * Every phase fits one screen; the canvas takes the spare height.
@@ -232,7 +233,7 @@ export default function GameScreen({
     const sent = messages.filter(m => m.mine).slice().reverse();
     const drawingNow = phase === "watch_drawing";
     return (
-      <Screen className="cc-game">
+      <Screen className={"cc-game phase-"+phase}>
         <header className="flex shrink-0 items-center gap-2.5 px-4 pt-3">
           <CountdownTimer key={`${phase}-${endsAt}`} endsAt={endsAt} duration={timeLimit} size="sm" onComplete={phase === "describing" ? handleDescriptionDone : undefined} onTick={playTick} />
           <div className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-cc-hairline bg-cc-surface-1 px-3 py-1.5">
@@ -259,8 +260,8 @@ export default function GameScreen({
               </div>
             </>
           ) : (
-            <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-[22px] border border-dashed border-white/12 px-6 text-center">
-              <span className="flex size-12 items-center justify-center rounded-full bg-cc-surface-2 text-cc-ink-2" aria-hidden><MessageCircle className="size-6" /></span>
+            <div className="studio-describe flex flex-1 flex-col items-center justify-center gap-4 rounded-[22px] border border-dashed border-white/12 px-6 text-center">
+              <Muse mood="wait" className="studio-empty"/>
               <p className="text-[15px] font-medium leading-[21px] text-cc-ink-2">{t("game.hintFirst").replace("{name}", partner)}</p>
               <Button variant="gold" size="md" onClick={() => { playTap(); handleDescriptionDone(); }} icon={<Pencil className="size-4 shrink-0" aria-hidden />}>
                 {t("game.startDrawingNow").replace("{name}", partner)}
@@ -332,7 +333,7 @@ export default function GameScreen({
   if (phase === "drawing") {
     const latest = messages.filter(m => !m.mine).slice().reverse();
     return (
-      <Screen className="cc-game">
+      <Screen className={"cc-game phase-"+phase}>
         <header className="flex shrink-0 items-center gap-2.5 px-4 pt-3">
           <CountdownTimer key={`${phase}-${endsAt}`} endsAt={endsAt} duration={timeLimit} size="sm" onComplete={submitDrawing} onTick={playTick} />
           <h2 className="min-w-0 flex-1 truncate text-center font-display text-[17px] font-bold">{t("game.drawAndGuess")}</h2>
@@ -343,7 +344,7 @@ export default function GameScreen({
         </header>
 
         {/* Hints from the partner (newest first) */}
-        <div className="cc-scroll-x flex min-h-[44px] shrink-0 items-center gap-1.5 px-4 pt-2" aria-live="polite">
+        <div className="clues cc-scroll-x flex min-h-[44px] shrink-0 items-center gap-1.5 px-4 pt-2" aria-live="polite">
           {latest.length === 0 ? (
             <span className="flex items-center gap-1.5 text-[13px] text-cc-ink-3"><MessageCircle className="size-4" aria-hidden />{t("game.waitHints")}</span>
           ) : latest.map((m, index) => (
@@ -359,7 +360,7 @@ export default function GameScreen({
         </div>
 
         <main className="flex min-h-0 flex-1 flex-col px-4 py-2">
-          <Muse mood="draw" className="mo-game"/>
+
           <DrawingCanvas ref={canvasRef} disabled={submitting} onLive={sendLive} />
         </main>
 
@@ -395,7 +396,7 @@ export default function GameScreen({
   // Drawer before the canvas opens: read the first hints
   if (phase === "watch_drawing" || phase === "describing") {
     return (
-      <Screen className="cc-game">
+      <Screen className={"cc-game phase-"+phase}>
         <header className="flex shrink-0 items-center gap-3 px-4 pt-3">
           <CountdownTimer key={endsAt} endsAt={endsAt} duration={timeLimit} size="sm" />
           <div className="min-w-0 flex-1">
@@ -404,7 +405,8 @@ export default function GameScreen({
           </div>
           {reportButton}
         </header>
-        <div className="cc-scroll flex min-h-0 flex-1 flex-col gap-2 px-4 py-5">
+        <div className="studio-chat cc-scroll flex min-h-0 flex-1 flex-col gap-2 px-4 py-5">
+          <Muse className="studio-empty self-center" mood="wait"/>
           {messages.map((m, index) => (
             <motion.div
               key={m.id}
@@ -450,6 +452,7 @@ export default function GameScreen({
   return (
     <Screen className="items-center justify-center">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center" role="status">
+        <Muse mood="play" className="studio-empty mx-auto"/>
         <div className="mb-5 flex justify-center gap-2" aria-hidden>
           {[0, 1, 2].map(i => (
             <motion.div key={i} animate={{ scale: [1, 1.4, 1] }} transition={{ duration: 1.2, delay: i * 0.2, repeat: Infinity }} className="size-2.5 rounded-full bg-cc-pink" />

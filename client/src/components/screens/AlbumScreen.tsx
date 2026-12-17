@@ -1,3 +1,4 @@
+import Muse from "@/components/game/Muse";
 import {useFirstView} from "@/lib/motion";
 /**
  * Memories album: every saved drawing with word, score, date and partner.
@@ -5,7 +6,7 @@ import {useFirstView} from "@/lib/motion";
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { ChartNoAxesColumn, Clapperboard, Images, Lock } from "lucide-react";
+import { ChartNoAxesColumn, Clapperboard, Lock } from "lucide-react";
 import { IconButton, ProgressOverlay, Screen, ScreenHeader, Sheet, StatGroup } from "@/components/ui/cc";
 import { useLocale } from "@/contexts/LocaleContext";
 import { track } from "@/lib/analytics";
@@ -186,22 +187,23 @@ export default function AlbumScreen({ onBack, onPremium }: Props) {
 
         {entries && list.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 pb-10 text-center">
-            <span className="flex size-14 items-center justify-center rounded-full bg-cc-surface-2 text-cc-ink-3"><Images className="size-6" aria-hidden /></span>
+            <Muse mood="play" className="studio-empty"/>
             <p className="max-w-[260px] text-[15px] text-cc-ink-2">{t("album.empty")}</p>
           </div>
         ) : (
-          /* Dense 3-column wall; it scrolls inside, the header actions stay put. */
-          <ul data-enter={first} className="cc-roll cc-scroll -mx-5 grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 px-5 pb-5" aria-label={t("album.title")}>
+          /* Two-column print wall; it scrolls inside, the header actions stay put. */
+          <ul data-enter={first} className="cc-roll cc-scroll -mx-5 grid min-h-0 flex-1 grid-cols-2 content-start gap-3 px-5 pb-5" aria-label={t("album.title")}>
             {list.map((entry) => (
               <li key={entry.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_120px]">
                 <button
                   onClick={() => { playTap(); setOpen(entry); }}
                   aria-label={`${t("album.drawing")}: ${entry.word}, ${t("album.score").replace("{n}", String(entry.score))}, ${dateOf(entry)}`}
-                  className="cc-press relative block aspect-square w-full overflow-hidden rounded-[14px] border border-cc-hairline bg-[#0A0A0A]"
+                  className="print cc-press relative block aspect-square w-full overflow-hidden rounded-[14px] border border-cc-hairline bg-[#0A0A0A]"
                 >
                   {entry.imageData
                     ? <img src={entry.imageData} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
                     : <span className="flex size-full items-center justify-center text-3xl" aria-hidden>{entry.emoji || "🎨"}</span>}
+                  <span className="print-title">{entry.word}</span>
                   <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/85 px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums text-cc-gold">
                     {entry.score}
                   </span>

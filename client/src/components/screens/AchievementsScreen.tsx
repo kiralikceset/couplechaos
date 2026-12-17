@@ -47,7 +47,7 @@ export default function AchievementsScreen({ onBack }: Props) {
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 px-5 pt-2">
         {/* Streak */}
-        <Card className="cc-in flex shrink-0 items-center gap-4 p-4">
+        <Card className="streak-banner cc-in flex shrink-0 items-center gap-3 p-4">
           <span className={`flex size-14 shrink-0 items-center justify-center rounded-[18px] ${streak.currentStreak > 0 ? "bg-[#FF8A3D]/15 text-[#FF8A3D]" : "bg-cc-surface-3 text-cc-ink-3"}`} aria-hidden>
             <Flame className="size-7" />
           </span>
@@ -76,12 +76,12 @@ export default function AchievementsScreen({ onBack }: Props) {
 
         <h2 className="mt-1 shrink-0 text-[11px] font-bold uppercase tracking-[0.08em] text-cc-ink-3">{t("ach.allBadges")}</h2>
 
-        {/* Badges: 4 columns; scrolls inside only if a phone is too short. */}
-        <ul data-enter={first} className="cc-medals cc-scroll -mx-1 grid min-h-0 flex-1 grid-cols-4 content-start gap-x-1 gap-y-2 px-1 pb-4" aria-label={t("ach.allBadges")}>
+        {/* Badges: 3 columns; scrolls inside only if a phone is too short. */}
+        <ul data-enter={first} className="cc-medals cc-scroll -mx-1 grid min-h-0 flex-1 grid-cols-3 content-start gap-x-2 gap-y-2 px-1 pb-4" aria-label={t("ach.allBadges")}>
           {ACHIEVEMENTS.map((ach) => {
             const unlocked = unlockedIds.includes(ach.id);
             return (
-              <li key={ach.id}>
+              <li key={ach.id} data-earned={unlocked}>
                 <button
                   onClick={() => { playTap(); setOpen(ach); }}
                   aria-label={`${t(ach.nameKey)}${unlocked ? "" : `, ${t("ach.locked")}`}`}

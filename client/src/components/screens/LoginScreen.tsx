@@ -73,24 +73,9 @@ export default function LoginScreen({ onSignedIn }: Props) {
   return (
     <Screen className="cc-login">
       <main className="relative z-10 flex min-h-0 flex-1 flex-col justify-center px-6 pt-6">
-        {/* Hero: the two of you, drawing yourselves. What you keep sits around it. */}
-        <div className="cc-login-hero cc-charm relative mx-auto w-full max-w-[280px]" aria-hidden>
-          <Muse className="mo-login"/>
-          <div className="cc-login-card relative mx-auto w-[76%] rounded-[28px] bg-[#FF1A6C] p-2.5 shadow-[0_26px_50px_-24px_rgba(255,26,108,0.7)]">
-            <div className="aspect-[1.15] rounded-[20px] bg-[#FFF4F8] text-[#07060A]">
-              <svg viewBox="0 10 230 160" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className="cc-login-draw h-full w-full">
-                <path pathLength={1} strokeWidth={5} d="M38 118 C 30 82, 52 58, 82 60 C 110 62, 122 88, 116 116 C 110 144, 46 148, 38 118 Z" />
-                <path pathLength={1} strokeWidth={5} className="cc-d2" d="M120 112 C 116 80, 138 58, 166 62 C 196 66, 206 94, 196 120 C 186 146, 126 142, 120 112 Z" />
-                <path pathLength={1} strokeWidth={4.5} className="cc-d3" d="M44 76 C 54 50, 92 44, 108 70 M126 74 C 136 52, 176 46, 192 76 M150 58 l -4 -14 M164 58 l 6 -14" />
-                <path pathLength={1} strokeWidth={4} className="cc-d4" d="M64 100 h 2 M92 98 h 2 M66 118 q 12 12 24 0 M146 98 q 5 -6 10 0 M174 98 q 5 -6 10 0 M150 118 q 12 10 26 0" />
-                <path pathLength={1} strokeWidth={4.5} stroke="#FF1A6C" className="cc-d5" d="M118 52 C 104 40, 98 30, 106 24 C 112 19, 118 24, 118 30 C 118 24, 124 19, 130 24 C 138 30, 132 40, 118 52 Z" />
-              </svg>
-            </div>
-            <p className="mt-2 mb-0.5 text-center font-display text-[15px] font-bold text-white">{t("login.caption")}</p>
-          </div>
-          <span className="cc-login-chip cc-chip-1 absolute -left-1 top-5 flex size-12 items-center justify-center rounded-2xl border border-cc-hairline bg-cc-surface-2 text-[#FF8A3D] shadow-lg"><Flame className="size-6" /></span>
-          <span className="cc-login-chip cc-chip-2 absolute -right-1 top-[40%] flex size-12 items-center justify-center rounded-2xl border border-cc-hairline bg-cc-surface-2 text-[#A78BFA] shadow-lg"><Images className="size-6" /></span>
-          <span className="cc-login-chip cc-chip-3 absolute -left-1 bottom-[24%] flex size-11 items-center justify-center rounded-2xl border border-cc-hairline bg-cc-surface-2 shadow-lg"><CoinIcon size={24} /></span>
+        <div className="secure-art">
+          <Muse mood="win"/>
+          <span><Flame/></span><span><Images/></span><span><CoinIcon size={30}/></span>
         </div>
         <h1 className="mt-8 font-display text-[28px] leading-8 font-bold tracking-[-0.02em]">{t("login.heading")}</h1>
         <p className="mt-2 text-cc-ink-2 text-[15px] leading-[22px] max-w-[330px]">{t("login.lead")}</p>
@@ -140,7 +125,7 @@ export default function LoginScreen({ onSignedIn }: Props) {
             className={`w-full h-[54px] flex items-center justify-center gap-3 font-semibold text-base rounded-2xl disabled:opacity-60 ${
               providers.length || useWebGoogle
                 ? "bg-cc-surface-2 text-cc-ink border border-cc-hairline"
-                : "bg-[#F7F3FF] text-[#07060A]"
+                : "bg-cc-pink text-white"
             }`}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

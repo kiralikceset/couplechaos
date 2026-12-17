@@ -29,6 +29,7 @@ import {
 } from "@/lib/premium";
 
 interface Props {
+  sample?: PremiumProduct[];
   reason: "limit" | "limit_peak" | "upgrade" | "album";
   onBack: () => void;
   onPurchased: () => void;
@@ -67,11 +68,11 @@ function formatMoney(amount: number, currency: string, locale: string): string {
   }
 }
 
-export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
+export default function PremiumScreen({ sample, reason, onBack, onPurchased }: Props) {
   const { t, locale } = useLocale();
-  const native = canBuyPremium();
+  const native = !!sample || canBuyPremium();
   const [status, setStatus] = useState(getPremiumStatus());
-  const [products, setProducts] = useState<PremiumProduct[] | null>(null);
+  const [products, setProducts] = useState<PremiumProduct[] | null>(sample ?? null);
   const [failed, setFailed] = useState(false);
   const [plan, setPlan] = useState<PlanId>("yearly");
   const [busy, setBusy] = useState<"buy" | "restore" | null>(null);
@@ -98,8 +99,8 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
       .catch(() => setFailed(true));
   }
   useEffect(() => {
-    if (native && !status.isPremium) load();
-  }, [native, status.isPremium]);
+    if (!sample && native && !status.isPremium) load();
+  }, [native, status.isPremium, sample]);
 
   const byPlan = (id: PlanId) => products?.find((product) => product.plan === id);
   const yearly = byPlan("yearly");
@@ -111,7 +112,7 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
   const selected = byPlan(plan);
 
   async function subscribe() {
-    if (!selected || busy) return;
+    if (sample || !selected || busy) return;
     playTap();
     setBusy("buy");
     track("purchase_started", { plan });
@@ -128,7 +129,7 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
   }
 
   async function restore() {
-    if (busy || !native) return;
+    if (sample || busy || !native) return;
     playTap();
     setBusy("restore");
     const restored = await restorePremium();
@@ -185,7 +186,7 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
       <main className="relative z-10 flex min-h-0 flex-1 flex-col px-6">
         <div className="relative flex min-h-0 flex-1 justify-center py-1 [max-height:150px]">
           <div className="absolute inset-x-[-24px] inset-y-0 bg-[radial-gradient(50%_70%_at_50%_55%,rgba(255,26,108,0.28),transparent_70%)]" aria-hidden />
-          <Muse mood="win" className="h-full"/>
+          <Muse mood="win" className="premium-muse"/>
         </div>
         <h1 className="mt-2 text-balance text-center font-display text-[24px] font-bold leading-[28px] tracking-[-0.02em]">{title}</h1>
         <p className="mt-1.5 text-balance text-center text-[15px] leading-[20px] text-cc-ink-2">{lead}</p>
@@ -223,7 +224,7 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
 
       <footer className="relative z-10 shrink-0 px-5 pb-3 pt-3">
         {status.isPremium ? (
-          <Button variant="secondary" onClick={() => { playTap(); void manageSubscription(); }} className="w-full">
+          <Button variant="secondary" onClick={() => { if (!sample) {playTap(); void manageSubscription();} }} className="w-full">
             {t("premium.manage")}
           </Button>
         ) : native ? (
@@ -280,7 +281,7 @@ export default function PremiumScreen({ reason, onBack, onPurchased }: Props) {
           </>
         ) : null}
         {native && !status.isPremium && (
-          <p className="mt-1.5 text-center text-[10.5px] leading-[14px] text-[#7F7A8C]">
+          <p className="mt-1.5 text-center text-[10.5px] leading-[14px] text-cc-ink-3">
             {t("premium.legal")}{" "}
             <a href={TERMS_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2">{t("premium.terms")}</a>
             {" · "}

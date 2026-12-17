@@ -93,7 +93,16 @@ export default function WaitingScreen({ code, onBack, onProfile }: Props) {
         <p className="cc-in mt-2 text-[15px] leading-[22px] text-cc-ink-2" style={{ "--d": "40ms" } as CSSProperties}>{t("waiting.lead")}</p>
 
         {code && (
-          <div className="cc-in mt-7 flex flex-col gap-2.5" style={{ "--d": "80ms" } as CSSProperties}>
+          <div className="invite-actions cc-in flex flex-col gap-2.5" style={{ "--d": "80ms" } as CSSProperties}>
+            {/* The code, for telling it out loud */}
+            <button onClick={copyCode} className="cc-press mb-1 rounded-[22px] border border-dashed border-white/15 px-5 py-5 text-center">
+              <span className="block text-[13px] text-cc-ink-3">{t("waiting.roomCode")}</span>
+              <span className="mt-1 block font-display text-[40px] font-bold leading-[44px] tracking-[0.18em] tabular-nums">{code.split("").map((c,i)=><span className="cc-digit" key={i} style={{animationDelay:i*time.step+"s"}}>{c}</span>)}</span>
+              <span className={`mt-1 inline-flex items-center gap-1.5 text-[12px] font-medium ${copied ? "text-cc-green" : "text-cc-ink-3"}`}>
+                {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
+                {copied ? t("waiting.copied") : t("waiting.tapCopy")}
+              </span>
+            </button>
             <button
               onClick={inviteOnWhatsApp}
               className="cc-press flex h-[54px] items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-[16px] font-bold text-[#07240F]"
@@ -105,15 +114,6 @@ export default function WaitingScreen({ code, onBack, onProfile }: Props) {
               {t("waiting.shareLink")}
             </Button>
 
-            {/* The code, for telling it out loud */}
-            <button onClick={copyCode} className="cc-press mt-5 rounded-[22px] border border-dashed border-white/15 px-5 py-5 text-center">
-              <span className="block text-[13px] text-cc-ink-3">{t("waiting.orCode")}</span>
-              <span className="mt-1 block font-display text-[40px] font-bold leading-[44px] tracking-[0.18em] tabular-nums">{code.split("").map((c,i)=><span className="cc-digit" key={i} style={{animationDelay:i*time.step+"s"}}>{c}</span>)}</span>
-              <span className={`mt-1 inline-flex items-center gap-1.5 text-[12px] font-medium ${copied ? "text-cc-green" : "text-cc-ink-3"}`}>
-                {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
-                {copied ? t("waiting.copied") : t("waiting.tapCopy")}
-              </span>
-            </button>
           </div>
         )}
       </main>

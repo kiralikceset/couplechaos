@@ -24,9 +24,15 @@ export const fade = {
   exit: { opacity: 0 },
   transition: { duration: time.fast },
 };
-export const screenEnter = (dir: number) => ({ x: dir * 38, opacity: 0 });
+export const screenEnter = (dir: number) => ({
+  x: dir * 22,
+  y: 7,
+  scale: 0.975,
+  opacity: 0,
+});
 export const screenExit = (dir: number) => ({
-  x: -dir * 32,
+  x: -dir * 18,
+  scale: 0.985,
   opacity: 0,
   transition: { duration: time.fast, ease: "easeIn" as const },
 });
@@ -63,9 +69,9 @@ export const routeMotion = (quiet: boolean) =>
     : {
         variants: { enter: screenEnter, leave: screenExit },
         initial: "enter",
-        animate: { x: 0, opacity: 1 },
+        animate: { x: 0, y: 0, scale: 1, opacity: 1 },
         exit: "leave",
-        transition: { duration: time.base, ease: "easeOut" as const },
+        transition: { duration: time.slow, ease: [0.18, 1, 0.32, 1] as const },
       };
 export function useReducedMotion() {
   const [quiet, set] = useState(

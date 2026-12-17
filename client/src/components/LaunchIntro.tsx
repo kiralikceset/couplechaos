@@ -16,8 +16,7 @@ const SEEN_KEY = "cc_intro_seen";
 
 function alreadySeen() {
   try {
-    if (localStorage.getItem(SEEN_KEY)) return true;
-    localStorage.setItem(SEEN_KEY, "1");
+    return Boolean(localStorage.getItem(SEEN_KEY));
   } catch {
     /* storage blocked: show it this time */
   }
@@ -32,8 +31,19 @@ export default function LaunchIntro() {
 
   useEffect(() => {
     if (seen) return;
-    const leave = window.setTimeout(() => setLeaving(true), (reduced ? REDUCED_MS : TOTAL_MS) - 350);
-    const end = window.setTimeout(() => setDone(true), reduced ? REDUCED_MS : TOTAL_MS);
+    try {
+      localStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      /* in-memory session */
+    }
+    const leave = window.setTimeout(
+      () => setLeaving(true),
+      (reduced ? REDUCED_MS : TOTAL_MS) - 350
+    );
+    const end = window.setTimeout(
+      () => setDone(true),
+      reduced ? REDUCED_MS : TOTAL_MS
+    );
     return () => {
       window.clearTimeout(leave);
       window.clearTimeout(end);
@@ -56,7 +66,9 @@ export default function LaunchIntro() {
     >
       <div className="mo-intro">
         <Muse mood="play" className="mo-brand" />
-        <div className="font-display">Couple <span>Chaos</span></div>
+        <div className="font-display">
+          Couple <span>Chaos</span>
+        </div>
       </div>
     </div>
   );
