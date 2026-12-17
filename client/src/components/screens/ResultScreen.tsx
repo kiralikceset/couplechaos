@@ -2,14 +2,13 @@ import Muse from "@/components/game/Muse";
 import {ScoreReveal,VerdictLine} from "@/components/game/ScoreReveal";
 import {haptic,time,useReducedMotion,springs} from "@/lib/motion";
 /**
- * Result — the brand's signature moment, on one screen: the word and verdict, the drawing
- * taped onto paper with the real thing pinned beside it, the score stamped on, the jury's
- * line in handwriting, your progress, the bet, and the actions.
+ * Result — the brand's signature moment, on one screen: the word and verdict, the drawing,
+ * the jury’s comment and score, the bet and the actions.
  */
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Clapperboard, Flag, Palette, RotateCcw, Share, Ticket, Timer, X } from "lucide-react";
-import { Badge, Button, IconButton, ProgressOverlay, Screen } from "@/components/ui/cc";
+import { Button, IconButton, ProgressOverlay, Screen } from "@/components/ui/cc";
 import { m as motion } from "framer-motion";
 import type { GameResult } from "@/pages/GameApp";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -167,7 +166,9 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
             </IconButton>
           )}
         </div>
-        <div className="flex-1"/>
+        <p className="flex-1 truncate text-center text-[12px] font-semibold uppercase tracking-[0.08em] text-cc-ink-3">
+          {result.betRounds === 2 ? t("classic.final") : result.betRounds === 1 ? t("classic.first") : result.mode === "co-draw" ? t("co.resultTitle") : t("result.wordWas")}
+        </p>
         <div className="flex min-w-11 items-center justify-end gap-2">
           {onReport && (
             <IconButton label={t("report.link")} onClick={() => { playTap(); onReport(); }} className="text-cc-red">
@@ -180,10 +181,6 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
       <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-2.5 px-5 pb-1">
         {/* Word + verdict */}
         <div className="verdict-title cc-in -mt-1 shrink-0 text-center">
-          {!onReport && <Muse className="judge-pin" mood={score >= 70 ? "win" : score < 40 ? "low" : "judge"}/>}
-          <p className="truncate text-[12px] font-semibold uppercase tracking-[0.08em] text-cc-ink-3">
-            {result.betRounds === 2 ? t("classic.final") : result.betRounds === 1 ? t("classic.first") : result.mode === "co-draw" ? t("co.resultTitle") : t("result.wordWas")}
-          </p>
           <h1 data-correct={classic?correct:undefined} className={`line-clamp-2 break-words font-display font-bold leading-[1.05] tracking-[-0.02em] ${longWord ? "text-[26px]" : "text-[34px]"}`}>
             {result.betRounds === 2 ? winner : result.word}
           </h1>
@@ -204,32 +201,25 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
           )}
         </div>
 
-        {/* Signature: the drawing taped onto paper, the real thing pinned beside it, the score stamped on. */}
-        <div className="relative flex min-h-0 flex-1 items-center justify-center" style={{ containerType: "size" }}>
-          <figure
-            className="result-print cc-paper cc-masterpiece relative flex max-h-full flex-col rounded-[6px] p-3 pb-2.5"
-            style={{ width: "min(100cqw, calc(100cqh - 40px))", "--r": "-1.5deg" } as CSSProperties}
-          >
-            <span className="cc-tape -top-2.5 left-1/2 -ml-9 -rotate-3" aria-hidden />
-            {/* The drawing stays square while there is room, and gives way (never the jury's line) when there isn't. */}
-            <div className="print-art relative aspect-square min-h-0 w-full shrink">
-              <div className="relative size-full overflow-hidden rounded-[3px] bg-[var(--board)]">
-                {result.imageData
-                  ? <img src={result.imageData} alt={drawingLabel} className="size-full object-contain" />
-                  : <div className="flex size-full items-center justify-center text-cc-ink-3"><Palette className="size-10" aria-hidden /></div>}
-                <span className="cc-hand absolute left-2.5 top-1.5 text-[17px] leading-none text-white/60">{drawingLabel}</span>
-              </div>
-              <ScoreReveal value={score} label={t("result.drawingScore")+" "+score+"/100, "+getScoreLabel(score)} />
+        {/* Keep every stroke visible, including strokes along the edges. */}
+        <figure className="result-print cc-paper cc-masterpiece">
+          <div className="print-meta">
+            <span>{drawingLabel}</span>
+            <span>{t("result.reality")} <span role="img" aria-label={result.word}>{result.wordEmoji || "❓"}</span></span>
+          </div>
+          <div className="print-art">
+            {result.imageData
+              ? <img src={result.imageData} alt={drawingLabel} className="size-full object-contain" />
+              : <Palette className="size-10 text-cc-ink-3" aria-hidden />}
+          </div>
+          <figcaption>
+            <Muse className="verdict-muse" mood={score >= 70 ? "win" : score < 40 ? "low" : "judge"} />
+            <div className="cc-hand cc-scroll"><VerdictLine text={comment} /></div>
+            <div className="print-score">
+              <ScoreReveal value={score} label={t("result.drawingScore") + " " + score + "/100, " + getScoreLabel(score)} />
             </div>
-            {/* The real thing */}
-            <div className="absolute -right-3 top-6 flex w-[27%] rotate-[5deg] flex-col items-center rounded-[14px] border border-white/10 bg-[var(--ink)] px-1 pb-1.5 pt-2 shadow-[0_14px_24px_-12px_rgba(0,0,0,0.8)]">
-              <span className="text-[clamp(26px,9cqw,44px)] leading-none" role="img" aria-label={result.word}>{result.wordEmoji || "❓"}</span>
-              <span className="cc-hand mt-1 line-clamp-2 max-w-full px-0.5 text-center text-[14px] leading-[13px] text-white/65">{t("result.reality")}</span>
-            </div>
-            {/* The jury, handwritten */}
-            <figcaption className="cc-hand mt-3.5 shrink-0 pr-8 text-[20px] leading-[21px] text-white"><VerdictLine text={comment}/></figcaption>
-          </figure>
-        </div>
+          </figcaption>
+        </figure>
 
         {classic && result.betRounds ? (
           <div className="match-tally">

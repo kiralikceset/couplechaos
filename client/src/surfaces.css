@@ -155,12 +155,11 @@
 .cc-judging ol li:has(svg) > span:first-child { background: var(--lemon) }
 .cc-judging .cc-dots i { background: var(--ink) }
 .cc-result .result-print { background: var(--ink); box-shadow: 0 9px 20px var(--shadow) }
-.cc-result .print-art .cc-hand { background: var(--ink); color: var(--blush); padding: 2px 6px; border-radius: 8px }
+.cc-judge-heading .cc-judge-muse img, .cc-result .verdict-muse img { inset: 2%; width: 96%; height: 96% }
 .cc-result .cc-meter { background: var(--ink); box-shadow: 0 3px 10px var(--shadow) }
 .cc-meter > span { color: var(--white) }
 .cc-meter::before { border-color: var(--line) }
 .cc-result .cc-hand { color: var(--white) }
-.cc-result .cc-tape { background: var(--lemon) }
 .cc-result .verdict-title .bg-cc-green { background-color: var(--success); color: var(--white) }
 .cc-result .verdict-title .text-cc-red { border-radius: 999px }
 .cc-result :is(.verdict-title,footer) > p, .cc-result h1 { color: var(--ink) }
@@ -223,8 +222,6 @@
 .match-tally p {color:var(--lemon);padding:0 14px;border-inline:1px solid var(--line);font-size:19px}
 .match-tally small {display:block;margin-top:3px;font-weight:500}
 .bonus {color:var(--lemon);background:var(--ink);padding:3px 9px;border-radius:99px;font-size:14px}
-.cc-result .judge-pin {width:84px;top:-30px;right:0}
-.cc-result .judge-pin::before {background:var(--ink)}
 @media (max-height:700px) {
   .classic .bubbles {height:40px}
   .classic .classic-chat {padding:6px 16px 9px}
@@ -251,12 +248,6 @@
 .cc-home .duet .duet-copy strong { max-width:100%; font-size:clamp(29px,9.4vw,39px) }
 .cc-connect [role="tab"][aria-selected="true"] { background:var(--blush); color:var(--ink) }
 .cc-connect [role="tab"][aria-selected="true"] svg { color:var(--ink) }
-.cc-result main .verdict-title:has(.judge-pin) > :is(p,h1) {
-  margin-left:0; width:calc(100% - 85px); max-width:none; text-align:center;
-}
-.cc-result main .verdict-title:has(.judge-pin) > h1 { font-size:clamp(24px,8vw,32px) }
-.cc-result .judge-pin { top:-29px; right:-3px; width:86px }
-.cc-result .judge-pin img { inset:2%; width:96%; height:96% }
 .cc-result .verdict-title .bg-cc-surface-2.text-cc-red { color:var(--lemon) }
 .cc-premium [role=radio] > span:first-child.absolute.left-3 { top:-16px }
 .cc-premium [role=radio] .lucide-check { color:var(--ink) }
@@ -271,5 +262,21 @@
   .cc-home .duet .play-band {height:46px}
   .cc-home .duet .duet-copy {gap:4px}
   .cc-home .side-games button {min-height:86px}
-  .cc-result main .verdict-title:has(.judge-pin) > h1 { font-size:24px }
+}
+
+/* Preserve drawing space on short phones without shrinking the tap targets. */
+@media (max-height: 760px) {
+  .cc-result > header { height: 48px; padding-top: 2px }
+  .cc-result .match-tally { padding-block: 7px }
+  .cc-result .print-meta { padding-block: 4px }
+  .cc-result main > [role="status"] { padding-block: 6px }
+  .cc-result > footer { padding-block: 5px 8px }
+  .cc-result > footer > div { margin-top: 6px }
+}
+@media (max-height: 680px) {
+  .cc-result main { gap: 5px }
+  .cc-result .match-tally p { font-size: 17px; padding-inline: 8px }
+  .cc-result .verdict-title > div { margin-top: 4px; height: 30px }
+  .cc-result .print-meta { font-size: 12px }
+  .cc-result > footer > button { height: 46px }
 }

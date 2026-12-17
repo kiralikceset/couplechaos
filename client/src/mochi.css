@@ -858,13 +858,10 @@ body,
   outline: 0;
 }
 /* Judge and reveal */
-.cc-studio .cc-judge-muse {
-  width: min(56vw, 26dvh);
-  margin-bottom: -5dvh;
+.cc-judge-heading .cc-judge-muse {
   animation: drift 2.8s ease-in-out infinite;
 }
 .cc-easel {
-  width: min(61vw, 33dvh);
   border-radius: 18px;
   border-width: 6px;
 }
@@ -877,7 +874,7 @@ body,
   animation: scan 1.5s ease-in-out infinite alternate;
 }
 .cc-judging h2 {
-  font-size: clamp(24px, 7vw, 32px);
+  font-size: clamp(21px, 6.4vw, 29px);
   line-height: 1.12;
 }
 .cc-judging ol {
@@ -885,7 +882,7 @@ body,
   border: 1px solid var(--cc-hairline);
   border-radius: 24px;
   padding: 16px 22px;
-  max-width: 305px;
+  max-width: var(--jury-width);
 }
 .cc-judging ol li > span + span {
   color: var(--blush);
@@ -898,25 +895,13 @@ body,
   position: relative;
   isolation: isolate;
 }
-.judge-pin {
-  position: absolute;
-  width: 78px;
-  right: 0;
-  top: -29px;
-  rotate: 11deg;
-  z-index: -1;
-}
 .verdict-title > h1 {
-  max-width: 66%;
+  max-width: 100%;
   margin: auto;
 }
 .cc-result .result-print {
   border-radius: 17px;
-  rotate: -2deg;
   animation: sheet 0.5s var(--spring);
-}
-.result-print .print-art > div:first-child {
-  border-radius: 10px;
 }
 .cc-result footer > div {
   margin-top: 12px;
@@ -1082,10 +1067,6 @@ body,
   .cc-result main h1 {
     font-size: 29px;
   }
-  .cc-result .judge-pin {
-    width: 66px;
-    top: -23px;
-  }
   .cc-result main dl > div {
     padding-block: 5px;
   }
@@ -1121,9 +1102,6 @@ body,
   .cc-result main dl {
     display: none;
   }
-  .cc-result .judge-pin {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .cc-surface *,
@@ -1147,11 +1125,6 @@ body,
   border: none;
 }
 
-.cc-result .judge-pin {
-  right: 4px;
-  top: -15px;
-  width: 66px;
-}
 .cc-result main h1 {
   overflow-wrap: anywhere;
 }
@@ -1235,9 +1208,6 @@ body,
   .cc-game .cc-options [aria-checked="true"] svg {
     animation: settle 0.32s var(--spring) both;
   }
-  .cc-result .cc-masterpiece .cc-tape {
-    animation: settle 0.4s 0.28s both var(--spring);
-  }
   .theme-pick:active > span:first-child {
     translate: 0 -4px;
   }
@@ -1275,9 +1245,6 @@ body,
     padding: 6px 8px;
     gap: 7px;
   }
-  .cc-result .judge-pin {
-    width: 58px;
-  }
 }
 
 /* Focus, tap and touch states */
@@ -1304,9 +1271,6 @@ body,
 .cc-welcome footer p,
 .cc-login main p {
   text-wrap: balance;
-}
-.cc-result main .verdict-title > h1 {
-  max-width: 72%;
 }
 .cc-surface .app-title {
   gap: 8px;

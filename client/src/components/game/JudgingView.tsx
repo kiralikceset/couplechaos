@@ -45,9 +45,12 @@ export default function JudgingView({ image }: { image: string | null }) {
   }, []);
 
   return (
-    <div className="cc-judging relative flex flex-col items-center justify-center h-[100dvh] w-full bg-cc-bg px-8">
-      <div className="cc-studio">
+    <div className="cc-judging relative flex flex-col items-center justify-center h-[100dvh] w-full bg-cc-bg px-5">
+      <header className="cc-judge-heading">
         <Muse mood="judge" className="cc-judge-muse" />
+        <h2 className="font-display text-cc-ink">{t("game.judgingTitle")}</h2>
+      </header>
+      <div className="cc-studio">
         <motion.div className="cc-easel" {...(reduceMotion ? fade : popIn)}>
           {image ? (
             <img src={image} alt="" />
@@ -70,10 +73,6 @@ export default function JudgingView({ image }: { image: string | null }) {
           <i />
         </div>
       </div>
-
-      <h2 className="mt-4 font-display text-[1.6rem] leading-tight font-bold tracking-[-0.02em] text-cc-ink text-center">
-        {t("game.judgingTitle")}
-      </h2>
 
       <ol
         className="mt-5 flex flex-col gap-3 w-full max-w-[260px]"
