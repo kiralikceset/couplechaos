@@ -26,13 +26,13 @@ describe("bets", () => {
     expect(betLine(drew, t)).toContain("64");
     const next = betOutcome("massage", { classic: true, mine: 0, partner: 64, rounds: 1 }, "en", "Ece");
     expect(next.kind).toBe("pendingPartner");
-    expect(betLine(next, t)).toBe("Ece scored 64. Now you draw.");
+    expect(betLine(next, t)).toBe("Ece: 64 points. Your turn, the rematch decides it");
   });
 
   it("higher total wins after two rounds", () => {
     const win = betOutcome("massage", { classic: true, mine: 90, partner: 64, rounds: 2 }, "en", "Ece");
     expect(win.kind).toBe("win");
-    expect(betLine(win, t)).toBe("Ece owes you a 5-minute massage.");
+    expect(betLine(win, t)).toBe("Ece owes you: a 5-minute massage");
     expect(betOutcome("massage", { classic: true, mine: 40, partner: 64, rounds: 2 }, "en", "Ece").kind).toBe("lose");
   });
 

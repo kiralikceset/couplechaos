@@ -16,10 +16,11 @@ import { deleteAccountAndData, getAccount, signOut, type Account } from "@/lib/a
 import PrivacySheet, { type LegalPage } from "@/components/PrivacySheet";
 import { toast } from "sonner";
 import { Crown, Globe, Volume2, VolumeX, UserRound, Trophy, Lock, FileText, MessageCircle, Gamepad2, Target, Flame, Images, Pencil } from "lucide-react";
-import { Button, Card, IconTile, ListRow, Screen, ScreenHeader, StatGroup } from "@/components/ui/cc";
+import { Button, Card, CoinIcon, IconTile, ListRow, Screen, ScreenHeader, StatGroup } from "@/components/ui/cc";
 
 const APP_VERSION = "1.3.0";
 import { getPlayerStats, getStreakData } from "@/lib/retention";
+import { getTokens } from "@/lib/tokens";
 
 interface HistoryItem {
   id: string;
@@ -62,6 +63,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
   const [soundOn, setSoundOn] = useState(isSoundEnabled());
   const premium = isPremiumUser();
   const streak = getStreakData().currentStreak;
+  const tokens = getTokens();
   const [account, setAccount] = useState<Account | null>(getAccount());
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [legal, setLegal] = useState<LegalPage | null>(null);
@@ -168,6 +170,10 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level.progress * 100)} aria-label={`${t("profile.level")} ${level.level}`}>
               <div className="xp-fill h-full rounded-full bg-cc-gold" style={{ width: `${Math.round(level.progress * 100)}%` }} />
             </div>
+          </div>
+          <div className="flex shrink-0 flex-col items-center gap-0.5 pl-1">
+            <CoinIcon size={28} />
+            <span className="text-[13px] font-bold tabular-nums text-cc-gold">{tokens}</span>
           </div>
         </Card>
 

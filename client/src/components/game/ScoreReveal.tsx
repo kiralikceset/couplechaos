@@ -7,7 +7,6 @@ import {
   ringColor,
 } from "@/lib/motion";
 import { palette } from "@/theme";
-import { playConfetti } from "@/lib/sounds";
 
 /** Keep per-frame writes local. Rendering the result again can also rerun stat lookups. */
 export function ScoreReveal({
@@ -46,7 +45,6 @@ export function ScoreReveal({
         if (value >= 80) {
           haptic("success");
           if (!quiet) {
-            playConfetti();
             setBurst(true);
           }
         } else if (value < 40) {

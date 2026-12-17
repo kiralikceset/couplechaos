@@ -16,6 +16,7 @@ import {
   FREE_DAILY_LIMIT,
   PREMIUM_EVENT,
   TERMS_URL,
+  WEEKLY_BONUS_TOKENS,
   buyPremium,
   canBuyPremium,
   getPremiumStatus,
@@ -40,7 +41,7 @@ const PERK_ICONS: Record<string, ReactNode> = {
   partner: <path d="M9 19s-6-3.6-6-8.2C3 8.6 4.6 7 6.6 7 7.8 7 9 7.8 9 9c0-1.2 1.2-2 2.4-2 2 0 3.6 1.6 3.6 3.8M15 21s-4.5-2.7-4.5-6.1c0-1.6 1.2-2.9 2.7-2.9.9 0 1.8.6 1.8 1.5 0-.9.9-1.5 1.8-1.5 1.5 0 2.7 1.3 2.7 2.9 0 3.4-4.5 6.1-4.5 6.1z" />,
   packs: <path d="M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4" />,
   album: <><rect x="4" y="5" width="16" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M4 16l5-4 4 3 3-2 4 3" /></>,
-  bets: <><circle cx="12" cy="12" r="8" /><path d="M12 7.5l1.4 2.9 3.2.4-2.4 2.2.6 3.1L12 14.6l-2.8 1.5.6-3.1-2.4-2.2 3.2-.4z" /></>,
+  weekly: <><circle cx="12" cy="12" r="8" /><path d="M12 7.5l1.4 2.9 3.2.4-2.4 2.2.6 3.1L12 14.6l-2.8 1.5.6-3.1-2.4-2.2 3.2-.4z" /></>,
   double: <path d="M5 8l5 8M10 8l-5 8M14.5 9.5c0-1.4 1.1-2.5 2.6-2.5s2.6 1 2.6 2.4c0 2.6-5.2 3.9-5.2 6.6h5.4" />,
 };
 
@@ -115,7 +116,7 @@ export default function PremiumScreen({ sample, reason, onBack, onPurchased }: P
     playTap();
     setBusy("buy");
     track("purchase_started", { plan });
-    const result = await buyPremium(selected);
+    const result = await buyPremium(plan);
     setBusy(null);
     if (result === "subscribed") track("purchase_success", { plan });
     else if (result === "failed") track("purchase_failed", { plan });
@@ -198,8 +199,8 @@ export default function PremiumScreen({ sample, reason, onBack, onPurchased }: P
           <Perk kind="partner" color="var(--blush)" delay={80} title={t("premium.perk.couple")} text={t("premium.perk.coupleText")} />
           <Perk kind="unlimited" color="var(--powder)" delay={130} title={t("premium.perk.unlimited")} text={t("premium.perk.unlimitedText").replace("{n}", String(FREE_DAILY_LIMIT))} />
           <Perk kind="packs" color="var(--lemon)" delay={180} title={t("premium.perk.packs")} text={t("premium.perk.packsText")} />
-          <Perk kind="bets" color="var(--blush)" delay={215} title={t("premium.perk.bets")} text={t("premium.perk.betsText")} />
           <Perk kind="album" color="var(--strawberry)" delay={230} title={t("premium.perk.album")} text={t("premium.perk.albumText")} />
+          <Perk kind="weekly" color="var(--blush)" delay={280} title={t("premium.perk.weekly").replace("{n}", String(WEEKLY_BONUS_TOKENS))} text={t("premium.perk.weeklyText")} />
         </ul>
 
         {!native && !status.isPremium && (

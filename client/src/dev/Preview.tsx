@@ -20,6 +20,9 @@ import {
 import type { GameResult } from "@/pages/GameApp";
 
 import LaunchIntro from "@/components/LaunchIntro";
+import TokenShop from "@/components/TokenShop";
+import { TOKEN_REWARD_ROUND, TOKEN_REWARD_CORRECT } from "@/lib/tokens";
+import { TOKEN_SHOP_EVENT, TOKEN_PACKS } from "@/lib/tokenStore";
 import { RetryScreen } from "@/components/ErrorBoundary";
 import NotFound from "@/pages/NotFound";
 import PrivacySheet, { type LegalPage } from "@/components/PrivacySheet";
@@ -39,6 +42,7 @@ const S = {
   profile: lazy(() => import("@/components/screens/ProfileScreen")),
   achievements: lazy(() => import("@/components/screens/AchievementsScreen")),
   album: lazy(() => import("@/components/screens/AlbumScreen")),
+  leaderboard: lazy(() => import("@/components/screens/LeaderboardScreen")),
 };
 
 const noop = () => {};
@@ -150,19 +154,38 @@ async function seedProgress(params: URLSearchParams) {
 }
 
 function sampleResult(variant: string): GameResult {
-  const final = ["low", "full", "wrong", "bet"].includes(variant);
-  if (variant === "codraw") return {
-    mode: "co-draw", word: "Pizza", wordEmoji: "🍕", aiScore: 72, imageData: doodle(2),
-    aiComment: "Bunu dilimlemek için iki kişi gerekmiş.",
+  const base: GameResult = {
+    word: variant === "long" ? "Tuvalet kağıdı" : "Horlama",
+    wordEmoji: variant === "long" ? "🧻" : "😴",
+    imageData: doodle(0),
+    aiComment: "Sesini bile duydum. Maalesef.",
+    aiScore: variant === "high" ? 94 : variant === "low" ? 28 : 62,
+    mode: "classic",
+    guessCorrect: variant !== "wrong",
+    playerGuess: variant === "wrong" ? "Ampul" : "Horlama",
+    tokensEarned: TOKEN_REWARD_ROUND + (variant === "wrong" ? 0 : TOKEN_REWARD_CORRECT),
   };
-  const aiScore = final ? 26 : variant === "high" ? 84 : 62;
-  return {
-    mode: "classic", word: final ? "Kedi" : "Horlama", wordEmoji: final ? "🐱" : "😴",
-    imageData: doodle(final ? 1 : 0),
-    aiComment: final ? "Kedi mi? Ben de bıyıklı patates sanmıştım." : "Sesini bile duydum. Maalesef.",
-    aiScore, drew: !final, guessCorrect: !final, playerGuess: final ? "Tilki" : "Horlama",
-    bet: "breakfast", betMine: final ? 104 : aiScore + 20, betPartner: final ? 26 : 0, betRounds: final ? 2 : 1,
-  };
+  if (variant === "bet" || variant === "full")
+    Object.assign(base, {
+      bet: "coffee",
+      betMine: 62,
+      betPartner: 48,
+      betRounds: 2,
+    });
+  if (variant === "daily" || variant === "full")
+    Object.assign(base, { dailyRank: 4, dailyTotal: 9 });
+  if (variant === "codraw")
+    Object.assign(base, {
+      mode: "co-draw",
+      word: "Pizza",
+      wordEmoji: "🍕",
+      imageData: doodle(2),
+      tokensEarned: TOKEN_REWARD_ROUND,
+      aiComment: "Bunu dilimlemek için iki kişi gerekmiş.",
+      guessCorrect: undefined,
+      playerGuess: undefined,
+    });
+  return base;
 }
 
 const PreviewJudge = lazy(() => import("@/components/game/JudgingView"));
@@ -187,6 +210,7 @@ function PreviewReveal() {
             partnerName="Deniz"
             onHome={noop}
             onPlayAgain={noop}
+            onLeaderboard={noop}
           />
         ) : (
           <PreviewJudge image={doodle(0)} />
@@ -221,6 +245,19 @@ function DocumentDemo({ page }: { page: LegalPage }) {
   }, [page]);
   return <PrivacySheet open sampleDocument={doc} page={page} onClose={noop} />;
 }
+function StoreDemo() {
+  useEffect(() => {
+    window.dispatchEvent(new Event(TOKEN_SHOP_EVENT));
+  }, []);
+  return (
+    <TokenShop
+      sample={TOKEN_PACKS.map(({ id }, i) => ({
+        id,
+        price: ["₺29,99", "₺89,99", "₺179,99"][i] ?? "—",
+      }))}
+    />
+  );
+}
 function EmailDemo({ code }: { code: boolean }) {
   useEffect(() => {
     if (!code) return;
@@ -253,6 +290,7 @@ function OpenExample({ panel }: { panel: string }) {
       earned: "li[data-earned=true] button",
       locked: "li[data-earned=false] button",
       join: ".cc-connect footer .grid button",
+      rules: ".cc-connect footer .grid button:nth-child(2)",
       bet: ".cc-connect [data-wager]",
       words: ".cc-connect main button.inline-flex",
     };
@@ -276,6 +314,13 @@ function pick(name: string, params: URLSearchParams): ReactNode {
         <>
           <LaunchIntro />
           {pick("onboarding", params)}
+        </>
+      );
+    case "shop":
+      return (
+        <>
+          {pick("home", params)}
+          <StoreDemo />
         </>
       );
     case "legal":
@@ -311,6 +356,9 @@ function pick(name: string, params: URLSearchParams): ReactNode {
         <S.home
           onPlayClassic={noop}
           onPlayCoDraw={noop}
+          onDailyChallenge={noop}
+          onPlaySolo={noop}
+          onLeaderboard={noop}
           onProfile={noop}
           onPremium={noop}
           onAchievements={noop}
@@ -325,10 +373,11 @@ function pick(name: string, params: URLSearchParams): ReactNode {
           onProfile={noop}
           onSelectCategory={noop}
           selectedCategory={
-            params.get("cat") || "home"
+            v === "daily" ? "daily_challenge" : params.get("cat") || "home"
           }
           mode={v === "codraw" ? "co-draw" : "classic"}
-          bet={params.get("bet") ?? "breakfast"}
+          solo={v === "solo"}
+          bet={params.get("bet") ?? "coffee"}
           onSelectBet={noop}
         />
       );
@@ -337,36 +386,77 @@ function pick(name: string, params: URLSearchParams): ReactNode {
     case "waiting":
       return <S.waiting code="K7Q2MX" onBack={noop} onProfile={noop} />;
     case "game": {
-      const watcher = v === "watch_drawing";
-      const round = Number(params.get("round") || 1);
-      return <>
-        <S.game
-          phase={v === "start" ? null : watcher ? "watch_drawing" : "drawing"}
-          role={watcher ? "guesser" : "drawer"}
-          word={watcher ? null : "Horlama"}
-          timeLimit={20}
-          endsAt={Date.now() + 14_000}
-          roundNumber={round}
-          code="K7Q2MX"
-          partnerName={watcher ? "Mira" : "Deniz"}
-          guesses={["Yatak", "Uyku", "Uyurgezer"].map((guess, index) => ({ guess, index, round, correct: false }))}
-        />
-        {v !== "start" && <SketchSample index={0} />}
-      </>;
+      const phase = (v || "drawing") as
+        | "describing"
+        | "drawing"
+        | "watch_drawing"
+        | "generating";
+      const role =
+        params.get("role") || (phase === "drawing" ? "drawer" : "describer");
+      return (
+        <>
+          {(phase === "drawing" || phase === "watch_drawing") && <SketchSample index={0} />}
+          <S.game
+            phase={v === "start" ? null : phase}
+            role={role}
+            word="Horlama"
+            wordEmoji="😴"
+            timeLimit={60}
+            endsAt={Date.now() + 42_000}
+            roundNumber={1}
+            code="K7Q2MX"
+            onProfile={noop}
+            partnerName="Deniz"
+            partnerGuess={phase === "watch_drawing" ? "Horlama" : null}
+            receivedHints={[
+              { id: "1", text: "Gece çok ses" },
+              { id: "2", text: "Yatakta olur" },
+              { id: "3", text: "Burnundan" },
+            ]}
+            hintOptions={[
+              {
+                id: "a",
+                label: "İlk harf",
+                cost: 2,
+                kind: "letter",
+                used: false,
+              },
+              {
+                id: "b",
+                label: "Harf sayısı",
+                cost: 1,
+                kind: "count",
+                used: false,
+              },
+              {
+                id: "c",
+                label: "Yapay zekâ ipucu",
+                cost: 4,
+                kind: "ai",
+                used: false,
+              },
+            ]}
+            guessOptions={["Ampul", "Horlama", "Çorap", "Duş"]}
+          />
+        </>
+      );
     }
     case "codraw":
       return (
-        <><SketchSample index={2} /><S.codraw
-          word="Pizza"
-          timeLimit={20}
-          endsAt={Date.now() + (v === "count" ? 23_000 : 15_000)}
-          roundNumber={1}
-          seat={0}
-          myName="Mira"
-          myAvatar="🦊"
-          partnerName="Deniz"
-          partnerAvatar="🐼"
-        /></>
+        <>
+          <SketchSample index={2} />
+          <S.codraw
+            word="Pizza"
+            timeLimit={20}
+            endsAt={Date.now() + (v === "count" ? 23_000 : 15_000)}
+            roundNumber={1}
+            seat={0}
+            myName="Mira"
+            myAvatar="🦊"
+            partnerName="Deniz"
+            partnerAvatar="🐼"
+          />
+        </>
       );
     case "result":
       return (
@@ -375,6 +465,7 @@ function pick(name: string, params: URLSearchParams): ReactNode {
           partnerName="Deniz"
           onPlayAgain={noop}
           onHome={noop}
+          onLeaderboard={noop}
           onReport={params.has("report") ? noop : undefined}
           onPeakOffer={v === "peak" ? noop : undefined}
         />
@@ -420,6 +511,8 @@ function pick(name: string, params: URLSearchParams): ReactNode {
       return <S.achievements onBack={noop} />;
     case "album":
       return <S.album onBack={noop} onPremium={noop} />;
+    case "leaderboard":
+      return <S.leaderboard onBack={noop} onPlayDaily={noop} />;
     default:
       return (
         <p style={{ color: "white", padding: 40 }}>Unknown preview: {name}</p>
@@ -507,7 +600,7 @@ export async function renderPreview(root: Root, params: URLSearchParams) {
               <OpenExample panel={params.get("panel") || ""} />
             </Suspense>
           </div>
-          {params.get("sat") !== "0" && <DeviceChrome />}
+          <DeviceChrome />
         </MotionConfig>
       </LazyMotion>
     </LocaleProvider>

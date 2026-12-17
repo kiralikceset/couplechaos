@@ -1,15 +1,20 @@
 import Muse from "@/components/game/Muse";
-/** Choose a theme and a classic wager, or join an existing room. */
-import { useEffect, useState } from "react";
+/**
+ * Connect: pick a theme (all on one screen), an optional bet, then create / join / play.
+ * Bets, "our words" and the random-match rules open in sheets.
+ */
+
+import { useEffect, useRef, useState } from "react";
 import { canPlayFree, isCategoryLocked, isPremiumUser } from "@/lib/premium";
 import { m as motion, AnimatePresence } from "framer-motion";
-import { Check, Crown, Link2, Lock, Pencil, Ticket, X, Zap } from "lucide-react";
+import { Bot, CalendarDays, Check, Crown, Dices, Link2, Lock, Pencil, Ticket, X, Zap } from "lucide-react";
 import { Button, Card, IconButton, IconTile, ListRow, Screen, ScreenHeader, Sheet } from "@/components/ui/cc";
 import socket from "@/lib/socket";
 import { getProfile } from "@/lib/gameData";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CATEGORIES, getCategorySamples, getCategoryWordCount, normalizeCategory } from "@/lib/wordPool";
 import { getLocale } from "@/lib/i18n";
+import { saveProfile } from "@/lib/gameData";
 import { playTap, playSend } from "@/lib/sounds";
 import { requestNotificationPermission } from "@/lib/notifications";
 import { toast } from "sonner";
@@ -25,6 +30,8 @@ interface Props {
   selectedCategory?: string | null;
   mode?: "classic" | "co-draw";
   onSelectCategory?: (category: string) => void;
+  /** Opened from "play with AI": one start button, no rooms. */
+  solo?: boolean;
   /** Free games for today are used up: show Premium. Joining a partner's room is always allowed. */
   onNeedPremium?: () => void;
   /** A locked Premium pack or bet was tapped: open the Premium screen. */
@@ -51,16 +58,21 @@ function shortSamples(scenes: string[], budget = 18): string {
   return picked.length ? `${picked.join(", ")}…` : scenes[0] || "";
 }
 
-export default function ConnectScreen({ onBack, onProfile, selectedCategory, mode: gameMode = "classic", onSelectCategory, onNeedPremium, onLockedPack, bet = NO_BET, onSelectBet }: Props) {
+export default function ConnectScreen({ onBack, onProfile, selectedCategory, mode: gameMode = "classic", onSelectCategory, solo = false, onNeedPremium, onLockedPack, bet = NO_BET, onSelectBet }: Props) {
   const outOfFreeGames = () => {
     if (canPlayFree()) return false;
     playTap();
     onNeedPremium?.();
     return true;
   };
+  const isDaily = selectedCategory === "daily_challenge" && gameMode === "classic";
   const { t, locale } = useLocale();
   const [joinCode, setJoinCode] = useState("");
-  const [mode, setMode] = useState<"choose" | "join">("choose");
+  const [mode, setMode] = useState<"choose" | "join" | "searching">("choose");
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [gender, setGender] = useState<"f" | "m" | undefined>(getProfile().gender);
+  const [adult, setAdult] = useState(() => { try { return localStorage.getItem("cc_adult_ok") === "1"; } catch { return false; } });
+  const [searchSeconds, setSearchSeconds] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [transport, setTransport] = useState(socket.transport);
   const profile = getProfile();
@@ -105,6 +117,45 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
     setBetOpen(false);
   }
 
+  // Random match only shows when the server has it switched on.
+  const [randomEnabled, setRandomEnabled] = useState(false);
+  useEffect(() => {
+    const base = socket.baseUrl;
+    if (!base) return;
+    const controller = new AbortController();
+    fetch(`${base}/api/health`, { signal: controller.signal })
+      .then((response) => response.json())
+      .then((data: { features?: { randomMatch?: boolean } }) => setRandomEnabled(Boolean(data?.features?.randomMatch)))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+  const canRandom = randomEnabled && !solo && !isDaily && gameMode === "classic" && transport === "online";
+  const canSolo = transport === "online" && gameMode === "classic" && (solo || isDaily);
+
+  // Random match: listen for the queue, count the seconds.
+  useEffect(() => {
+    if (mode !== "searching") return;
+    setSearchSeconds(0);
+    const started = Date.now();
+    const timer = window.setInterval(() => setSearchSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
+    const onTimeout = () => {
+      setMode("choose");
+      toast(t("match.timeout"));
+    };
+    const onError = () => setMode("choose");
+    socket.on("match_timeout", onTimeout);
+    socket.on("join_error", onError);
+    return () => {
+      window.clearInterval(timer);
+      socket.off("match_timeout", onTimeout);
+      socket.off("join_error", onError);
+    };
+  }, [mode, t]);
+
+  // Leaving the screen while searching = leave the queue.
+  useEffect(() => () => { if (searchingRef.current) socket.emit("cancel_match", {}); }, []);
+
+
   useEffect(() => {
     const handleTransport = ({ transport: nextTransport }: { transport: typeof socket.transport }) => {
       setTransport(nextTransport);
@@ -141,7 +192,6 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
   function handleCreate() {
     if (submitting || outOfFreeGames()) return;
     playTap();
-    if (gameMode === "classic" && !bet) { setBetOpen(true); return; }
     if (isCategoryLocked(category)) {
       onLockedPack?.();
       return;
@@ -157,11 +207,66 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
       mode: gameMode,
       category: selectedCategory || "mixed",
       customWords: category === "custom" ? customWords : undefined,
-      bet: gameMode === "classic" ? bet : undefined,
+      bet: solo || !bet ? undefined : bet,
       locale: getLocale(),
       premium: isPremiumUser(),
     });
     void requestNotificationPermission();
+  }
+
+  const searchingRef = useRef(false);
+  searchingRef.current = mode === "searching";
+
+  function sendFindMatch() {
+    socket.emit("find_match", {
+      username: profile.username || "Player",
+      avatar: profile.avatar,
+      mode: gameMode,
+      category: selectedCategory || "mixed",
+      locale: getLocale(),
+      gender,
+      adult,
+      premium: isPremiumUser(),
+    });
+  }
+
+  function startMatch() {
+    if (!gender || !adult || outOfFreeGames()) return;
+    playTap();
+    try { localStorage.setItem("cc_adult_ok", "1"); } catch {}
+    if (profile.gender !== gender) saveProfile({ ...getProfile(), gender });
+    setRulesOpen(false);
+    setMode("searching");
+    sendFindMatch();
+    void requestNotificationPermission();
+  }
+
+  function cancelMatch() {
+    playTap();
+    socket.emit("cancel_match", {});
+    setMode("choose");
+  }
+
+  function handleSolo() {
+    if (submitting || outOfFreeGames()) return;
+    playTap();
+    if (isCategoryLocked(category)) {
+      onLockedPack?.();
+      return;
+    }
+    if (category === "custom" && customWords.length < CUSTOM_MIN_WORDS) {
+      setOwnOpen(true);
+      return;
+    }
+    setSubmitting(true);
+    socket.emit("start_solo", {
+      username: profile.username || "Player",
+      avatar: profile.avatar,
+      category: selectedCategory || "mixed",
+      customWords: category === "custom" ? customWords : undefined,
+      locale: getLocale(),
+      premium: isPremiumUser(),
+    });
   }
 
   function handleJoin() {
@@ -180,7 +285,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
     void requestNotificationPermission();
   }
 
-  const modeTitle = gameMode === "co-draw" ? t("home.coDraw") : t("home.classic");
+  const modeTitle = isDaily ? t("home.dailyChallenge") : solo ? t("home.solo") : gameMode === "co-draw" ? t("home.coDraw") : t("home.classic");
   const freeThemes = CATEGORY_CHIPS.filter((c) => !c.premium);
   const premiumThemes = CATEGORY_CHIPS.filter((c) => c.premium);
   const premiumLocked = premiumThemes.length > 0 && isCategoryLocked(premiumThemes[0].id);
@@ -194,7 +299,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
           : t("own.chipEmpty")
         : shortSamples(getCategorySamples(category, locale, 100), 40);
   const betCard = BETS.find((c) => c.id === bet);
-  const betLabel = betCard ? betCard.owe[locale] || betCard.owe.en : t("classic.chooseBet");
+  const betLabel = betCard ? betCard.owe[locale] || betCard.owe.en : t("bet.none");
 
   const themeTile = (chip: (typeof CATEGORY_CHIPS)[number], rail = false) => {
     const active = category === chip.id;
@@ -239,8 +344,35 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
 
       <main className={`relative z-10 flex min-h-0 flex-1 flex-col px-5 ${mode === "choose" ? "pt-2" : mode === "join" ? "pt-8" : "justify-center"}`}>
         <AnimatePresence mode="wait">
-          {mode === "choose" ? (
+          {mode === "searching" ? (
+            <motion.div key="searching" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center gap-3 text-center">
+              <div className="relative mb-3 flex size-28 items-center justify-center">
+                <span className="absolute inset-0 rounded-full border-2 border-cc-gold/40 motion-safe:animate-ping" />
+                <span className="absolute inset-3 rounded-full border-2 border-cc-gold/60" />
+                <Muse mood="wait" className="w-24"/>
+              </div>
+              <h2 className="font-display text-[22px] font-bold leading-[26px]">{t("match.searching")}</h2>
+              <p className="text-[15px] text-cc-ink-2">{t("match.searchingSub")}</p>
+              <p className="font-display text-[13px] tabular-nums text-cc-ink-3" aria-live="polite">{searchSeconds}s</p>
+              <Button variant="secondary" size="md" onClick={cancelMatch} className="mt-3 px-6">
+                {t("match.cancel")}
+              </Button>
+            </motion.div>
+          ) : mode === "choose" ? (
             <motion.div key="choose" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex min-h-0 flex-1 flex-col">
+              {isDaily ? (
+                <>
+                <div className="studio-daily">
+                  <Muse mood="win" className="daily-star"/>
+                  <h2 style={{ color: "var(--ink)" }}>{t("home.dailyPlay")}</h2>
+                </div>
+                <Card className="flex items-start gap-3 p-4">
+                  <IconTile tone="gold"><CalendarDays className="size-[18px]" /></IconTile>
+                  <p className="text-[15px] leading-[21px] text-cc-ink-2">{t("connect.dailyInfo")}</p>
+                </Card>
+                </>
+              ) : (
+                <>
                   <h2 className="font-display text-[26px] font-bold leading-[30px] tracking-[-0.02em]">{t("connect.pickTheme")}</h2>
                   <p className="mt-0.5 truncate text-[14px] text-cc-ink-3">{t("connect.pickThemeSub")}</p>
 
@@ -278,11 +410,16 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
                       </button>
                     )}
                   </div>
-              {gameMode === "classic" && (
-                <Card className="overflow-hidden mt-1">
+                </>
+              )}
+
+              {/* Pre-game bet: the loser pays. Hidden against the AI. */}
+              {!solo && (
+                <Card className={`overflow-hidden ${isDaily ? "mt-3" : "mt-1"}`}>
                   <ListRow
+                    data-wager
                     onClick={() => { playTap(); setBetTab(BETS.find((c) => c.id === bet)?.premium ? "pro" : "free"); setBetOpen(true); }}
-                    aria-haspopup="dialog" data-wager
+                    aria-haspopup="dialog"
                     icon={bet ? <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-cc-gold/15 text-[18px]" aria-hidden>{betCard?.emoji ?? "🎟️"}</span> : <IconTile><Ticket className="size-[18px]" /></IconTile>}
                     title={t("bet.title")}
                     detail={<span className={bet ? "text-cc-gold" : undefined}>{betLabel}</span>}
@@ -335,15 +472,32 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
       </main>
 
       {/* Actions — at the bottom, where the thumb is */}
-      {mode === "choose" && (
+      {mode === "choose" && solo && (
+        <footer className="relative z-10 shrink-0 px-5 pb-4 pt-3">
+          <Button variant="gold" onClick={handleSolo} disabled={submitting || !canSolo} className="w-full" icon={<Bot className="size-5 shrink-0" aria-hidden />}>
+            {t("connect.soloStart")}
+          </Button>
+        </footer>
+      )}
+      {mode === "choose" && !solo && (
         <footer className="relative z-10 flex shrink-0 flex-col gap-2 px-5 pb-4 pt-3">
           <Button onClick={handleCreate} disabled={submitting} className="w-full" icon={<Zap className="size-[18px] shrink-0 fill-current" aria-hidden />}>
             {t("connect.create")}
           </Button>
-          <div className="grid">
+          <div className={`grid gap-2 ${canRandom || canSolo ? "grid-cols-2" : "grid-cols-1"}`}>
             <Button variant="secondary" size="md" onClick={() => { playTap(); setMode("join"); }} icon={<Link2 className="size-4 shrink-0 text-cc-ink-2" aria-hidden />}>
               {t("connect.joinShort")}
             </Button>
+            {canSolo && (
+              <Button variant="secondary" size="md" onClick={handleSolo} disabled={submitting} className="text-cc-gold" icon={<Bot className="size-4 shrink-0" aria-hidden />}>
+                {t("connect.withAi")}
+              </Button>
+            )}
+            {canRandom && (
+              <Button variant="secondary" size="md" onClick={() => { playTap(); setRulesOpen(true); }} className="text-cc-gold" icon={<Dices className="size-4 shrink-0" aria-hidden />}>
+                {t("match.button")}
+              </Button>
+            )}
           </div>
         </footer>
       )}
@@ -351,7 +505,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
       {/* Bet picker */}
       <Sheet open={betOpen} onClose={() => setBetOpen(false)} title={t("bet.title")} subtitle={t("bet.sub")} closeLabel={t("common.close")}>
         {(() => {
-          const freeCards = [...BETS.filter((c) => !c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: false, label: c.owe[locale] || c.owe.en }))];
+          const freeCards = [{ id: NO_BET, emoji: "🚫", premium: false, label: t("bet.none") }, ...BETS.filter((c) => !c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: false, label: c.owe[locale] || c.owe.en }))];
           const proCards = BETS.filter((c) => c.premium).map((c) => ({ id: c.id, emoji: c.emoji, premium: true, label: c.owe[locale] || c.owe.en }));
           const locked = isCategoryLocked("custom");
           const cards = betTab === "pro" ? proCards : freeCards;
@@ -364,6 +518,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
                     key={tab}
                     role="tab"
                     aria-selected={betTab === tab}
+                    data-wager
                     onClick={() => { playTap(); setBetTab(tab); }}
                     className={`cc-press flex min-h-[44px] items-center justify-center gap-1.5 rounded-[11px] text-[14px] font-semibold ${betTab === tab ? "bg-cc-surface-3 text-cc-ink" : "text-cc-ink-2"}`}
                   >
@@ -450,6 +605,37 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
         </ul>
       </Sheet>
 
+      {/* Random match rules: gender + 18+ */}
+      <Sheet
+        open={rulesOpen}
+        onClose={() => setRulesOpen(false)}
+        title={t("match.rulesTitle")}
+        subtitle={t("match.rules")}
+        closeLabel={t("common.close")}
+        footer={
+          <Button variant="gold" onClick={startMatch} disabled={!gender || !adult} className="w-full">
+            {t("match.start")}
+          </Button>
+        }
+      >
+        <p className="mb-2 text-[12px] font-semibold text-cc-ink-3">{t("profile.gender")}</p>
+        <div className="grid grid-cols-2 gap-2">
+          {(["f", "m"] as const).map((value) => (
+            <button
+              key={value}
+              onClick={() => { playTap(); setGender(value); }}
+              aria-pressed={gender === value}
+              className={`cc-press h-[46px] rounded-2xl border text-[15px] font-semibold transition-colors ${gender === value ? "border-cc-ink bg-cc-ink text-[color:var(--ink)]" : "border-cc-hairline bg-cc-surface-2 text-cc-ink-2"}`}
+            >
+              {value === "f" ? `👩 ${t("profile.female")}` : `👨 ${t("profile.male")}`}
+            </button>
+          ))}
+        </div>
+        <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 pb-2">
+          <input type="checkbox" checked={adult} onChange={(event) => setAdult(event.currentTarget.checked)} className="size-5 accent-amber-400" />
+          <span className="text-[15px] font-medium text-cc-ink">{t("match.adult")}</span>
+        </label>
+      </Sheet>
     </Screen>
   );
 }

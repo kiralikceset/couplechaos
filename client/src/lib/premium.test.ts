@@ -13,15 +13,19 @@ vi.stubGlobal("window", { dispatchEvent: () => true });
 import {
   FREE_DAILY_LIMIT,
   PLAN_PRODUCT,
-  eligibleTrialDays,
+  WEEKLY_BONUS_TOKENS,
   canPlayFree,
+  claimWeeklyBonus,
   getGamesToday,
   getPremiumStatus,
   getRemainingFreeGames,
   recordFreeGame,
   savePremiumStatus,
   statusFromTransactions,
+  tokenMultiplier,
+  weekKey,
 } from "./premium";
+import { getTokens } from "./tokens";
 import { applyFeatures, purchasesEnabled } from "./features";
 
 const DAY = 86_400_000;
@@ -97,18 +101,27 @@ describe("free games per day", () => {
   });
 });
 
-describe("store trial eligibility", () => {
-  const offer = { paymentMode: 0, numberOfPeriods: 1, subscriptionPeriod: { unitString: "week", numberOfUnits: 1 } };
-  it("converts the free week to seven days", () => {
-    expect(eligibleTrialDays(offer, true)).toBe(7);
+describe("premium perks", () => {
+  it("gives the weekly token bonus once per week, only to Premium", () => {
+    storage.set("cc_tokens", "10");
+    expect(claimWeeklyBonus(new Date(2026, 10, 13))).toBe(0); // free player
+    premiumFor(30 * DAY);
+    expect(claimWeeklyBonus(new Date(2026, 10, 13))).toBe(WEEKLY_BONUS_TOKENS);
+    expect(claimWeeklyBonus(new Date(2026, 10, 15))).toBe(0); // same week (Sunday)
+    expect(claimWeeklyBonus(new Date(2026, 10, 16))).toBe(WEEKLY_BONUS_TOKENS); // next Monday
+    expect(getTokens()).toBe(10 + WEEKLY_BONUS_TOKENS * 2);
   });
-  it("also handles seven daily units", () => {
-    expect(eligibleTrialDays({ ...offer, subscriptionPeriod: { unitString: "day", numberOfUnits: 7 } }, true)).toBe(7);
+
+  it("weeks start on Monday", () => {
+    expect(weekKey(new Date(2026, 10, 13))).toBe("2026-11-09"); // Friday → Monday 9th
+    expect(weekKey(new Date(2026, 10, 9))).toBe("2026-11-09");
+    expect(weekKey(new Date(2026, 10, 8))).toBe("2026-11-02"); // Sunday belongs to the week before
   });
-  it("does not promise a trial on an ineligible account or a paid offer", () => {
-    expect(eligibleTrialDays(offer, false)).toBe(0);
-    expect(eligibleTrialDays({ ...offer, paymentMode: 2 }, true)).toBe(0);
-    expect(eligibleTrialDays(undefined, true)).toBe(0);
+
+  it("doubles tokens earned for Premium", () => {
+    expect(tokenMultiplier()).toBe(1);
+    premiumFor(DAY);
+    expect(tokenMultiplier()).toBe(2);
   });
 });
 

@@ -7,8 +7,8 @@ import {haptic,time,useReducedMotion,springs} from "@/lib/motion";
  */
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Clapperboard, Flag, Palette, RotateCcw, Share, Ticket, Timer, X } from "lucide-react";
-import { Button, IconButton, ProgressOverlay, Screen } from "@/components/ui/cc";
+import { Check, ChevronRight, Clapperboard, Flag, Palette, RotateCcw, Share, Ticket, Timer, Trophy, X } from "lucide-react";
+import { Badge, Button, CoinIcon, IconButton, ProgressOverlay, Screen, StatGroup } from "@/components/ui/cc";
 import { m as motion } from "framer-motion";
 import type { GameResult } from "@/pages/GameApp";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -22,6 +22,7 @@ import { getProfile } from "@/lib/gameData";
 import { betLine, betOutcome } from "@/lib/bets";
 import { foldText } from "@/lib/hintFilter";
 import { recordScore } from "@/lib/scoreStats";
+import { getStreakData } from "@/lib/retention";
 import { getRemainingFreeGames, isPeakPaywallMoment, isPremiumUser, premiumOffered } from "@/lib/premium";
 import { toast } from "sonner";
 
@@ -32,22 +33,22 @@ interface Props {
   partnerName?: string | null;
   /** Only for random matches: report + block the stranger. */
   onReport?: () => void;
+  /** Daily challenge: open today's leaderboard. */
+  onLeaderboard?: () => void;
   /** Last free game finished: open the Premium offer (source limit_peak). */
   onPeakOffer?: () => void;
 }
 
-export default function ResultScreen({ result, onPlayAgain, onHome, onReport, onPeakOffer, partnerName }: Props) {
+export default function ResultScreen({ result, onPlayAgain, onHome, onReport, onLeaderboard, onPeakOffer, partnerName }: Props) {
   const { t, locale } = useLocale();
   const score = useRef(Number.isFinite(result.aiScore) ? Math.max(1, Math.min(100, Math.round(result.aiScore!))) : 3).current;
   const comment = useRef(result.aiComment || getRoast(score, result.word)).current;
   const quiet = useReducedMotion();
   const classic = result.mode !== "co-draw" && result.guessCorrect !== undefined;
   const correct = classic && !!result.guessCorrect;
-  // Record only the artist’s score once per result.
-  useEffect(() => {
-    if (result.drew !== false) recordScore(score, `${result.word}|${result.imageData?.length || 0}|${(result.imageData || "").slice(-24)}`);
-  }, [result, score]);
-
+  // Your progress: average of recent rounds, best ever, daily streak. Rounds the AI drew don't count.
+  const stats = useRef(result.botDrew ? null : recordScore(score, `${result.word}|${result.imageData?.length || 0}|${(result.imageData || "").slice(-24)}`)).current;
+  const streak = useRef(getStreakData().currentStreak).current;
 
   useEffect(() => {
     if (correct) { playSuccess(); if(score<80 && score>=40) haptic("success"); }
@@ -64,24 +65,23 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
   }, [correct, score]);
 
   // The last free game of the day (rounds in a Premium player's room are free and never count).
-  const peak = useRef(result.betRounds !== 1 && !!onPeakOffer && !result.premiumRoom && isPeakPaywallMoment(getRemainingFreeGames(), isPremiumUser(), premiumOffered())).current;
+  const peak = useRef(!!onPeakOffer && !result.premiumRoom && isPeakPaywallMoment(getRemainingFreeGames(), isPremiumUser(), premiumOffered())).current;
   const [videoProgress, setVideoProgress] = useState<number | null>(null);
 
   // Pre-game bet: who owes what. Only classic rounds with a person have a loser.
   const bet = betOutcome(
     result.bet,
-    { classic, mine: result.betMine ?? 0, partner: result.betPartner ?? 0, rounds: result.betRounds ?? 0 },
+    { classic: classic && !result.solo, mine: result.betMine ?? 0, partner: result.betPartner ?? 0, rounds: result.betRounds ?? 0 },
     locale,
     (partnerName || "").trim() || t("bet.partnerFallback"),
   );
   const betText = betLine(bet, t);
-  const winner = bet.kind === "win" ? t("classic.win") : bet.kind === "lose"
-    ? t("classic.winner").replace("{name}", bet.name) : t("classic.drawn");
 
+  // "Yusuf 💞 Elif" (or "Yusuf 🤖 Yapay Zekâ" against the AI)
   const playerNames = () => {
     const me = getProfile().username.trim();
     const partner = (partnerName || "").trim();
-    if (me && partner) return `${me} 💞 ${partner}`;
+    if (me && partner) return `${me} ${result.solo ? "🤖" : "💞"} ${partner}`;
     return me || partner || undefined;
   };
 
@@ -148,12 +148,12 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
 
   const verdict = classic
     ? correct
-      ? { icon: <Check className="size-4" strokeWidth={3} />, title: t("result.guessCorrect").replace(/\s*🎯\s*$/, ""), box: "bg-cc-green text-white", sub: "text-white" }
+      ? { icon: <Check className="size-4" strokeWidth={3} />, title: result.botDrew ? t("result.aiRight") : t("result.guessCorrect").replace(/\s*🎯\s*$/, ""), box: "bg-cc-green text-white", sub: "text-white" }
       : result.playerGuess
-        ? { icon: <X className="size-4" strokeWidth={3} />, title: t("result.guessWrong").replace(/\s*❌\s*$/, ""), box: "bg-cc-surface-2 text-cc-red", sub: "text-cc-red" }
+        ? { icon: <X className="size-4" strokeWidth={3} />, title: result.botDrew ? t("result.aiWrong") : t("result.guessWrong").replace(/\s*❌\s*$/, ""), box: "bg-cc-surface-2 text-cc-red", sub: "text-cc-red" }
         : { icon: <Timer className="size-4" />, title: t("result.guessNone").replace(/\s*🤷\s*$/, ""), box: "bg-cc-surface-2 text-cc-ink", sub: "text-cc-ink-3" }
     : null;
-  const drawingLabel = result.drew === false ? t("classic.theirArt") : t("result.yourDrawing");
+  const drawingLabel = result.botDrew ? t("result.aiDrawing") : t("result.yourDrawing");
   const longWord = result.word.length > 16;
 
   return (
@@ -167,9 +167,19 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
           )}
         </div>
         <p className="flex-1 truncate text-center text-[12px] font-semibold uppercase tracking-[0.08em] text-cc-ink-3">
-          {result.betRounds === 2 ? t("classic.final") : result.betRounds === 1 ? t("classic.first") : result.mode === "co-draw" ? t("co.resultTitle") : t("result.wordWas")}
+          {result.mode === "co-draw" ? t("co.resultTitle") : t("result.wordWas")}
         </p>
         <div className="flex min-w-11 items-center justify-end gap-2">
+          {result.dailyRank && (
+            <button
+              onClick={() => { playTap(); onLeaderboard?.(); }}
+              className="cc-press flex h-11 items-center gap-1.5 rounded-full bg-cc-surface-2 pl-3 pr-2.5 text-[13px] font-bold text-cc-gold"
+            >
+              <Trophy className="size-4" aria-hidden />
+              {t("board.rank").replace("{rank}", String(result.dailyRank)).replace("{total}", String(result.dailyTotal || result.dailyRank))}
+              <ChevronRight className="size-4" aria-hidden />
+            </button>
+          )}
           {onReport && (
             <IconButton label={t("report.link")} onClick={() => { playTap(); onReport(); }} className="text-cc-red">
               <Flag className="size-[18px]" aria-hidden />
@@ -182,7 +192,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
         {/* Word + verdict */}
         <div className="verdict-title cc-in -mt-1 shrink-0 text-center">
           <h1 data-correct={classic?correct:undefined} className={`line-clamp-2 break-words font-display font-bold leading-[1.05] tracking-[-0.02em] ${longWord ? "text-[26px]" : "text-[34px]"}`}>
-            {result.betRounds === 2 ? winner : result.word}
+            {result.word}
           </h1>
           {verdict && (
             <motion.div
@@ -194,9 +204,13 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-black/15" aria-hidden>{verdict.icon}</span>
               <span className="min-w-0 truncate text-[14px] font-bold">
                 {verdict.title}
-                <span className={`font-medium ${verdict.sub}`}> · {result.betRounds === 2 && !correct && result.playerGuess ? result.playerGuess + " → " + result.word : result.playerGuess || result.word}</span>
+                {result.playerGuess && <span className={`font-medium ${verdict.sub}`}> · {t("result.guessLabel")}: {result.playerGuess}</span>}
               </span>
-              {correct && <strong className="bonus">+20</strong>}
+              {!!result.tokensEarned && (
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--ink)] py-0.5 pl-1 pr-2 text-[12px] font-bold text-cc-gold">
+                  <CoinIcon size={16} />+{result.tokensEarned}
+                </span>
+              )}
             </motion.div>
           )}
         </div>
@@ -221,15 +235,24 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
           </figcaption>
         </figure>
 
-        {classic && result.betRounds ? (
-          <div className="match-tally">
-            <div><span>{t("classic.you")}</span><b>{result.betMine || "–"}</b></div>
-            <p>{score}{correct ? " + 20" : " + 0"}<small>{t("classic.points")}</small></p>
-            <div><span>{partnerName || t("game.partner")}</span><b>{result.betPartner || "–"}</b></div>
+        {/* Score label + your progress */}
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay:quiet?0:time.reveal }} className="shrink-0">
+          <div className="mb-1.5 flex items-center justify-center gap-2">
+            <span className="text-[13px] font-bold">{getScoreLabel(score)}</span>
+            {stats?.newBest && <Badge>{t("result.newBest")}</Badge>}
           </div>
-        ) : (
-          <div className="text-center font-bold">{getScoreLabel(score)}</div>
-        )}
+          {stats && (
+            <dl>
+              <StatGroup
+                items={[
+                  { label: t("result.average"), value: String(stats.average) },
+                  { label: t("result.best"), value: String(stats.best) },
+                  { label: t("result.streak"), value: streak===1?"1 "+t("common.oneDay"):t("result.days").replace("{n}", String(streak)) },
+                ]}
+              />
+            </dl>
+          )}
+        </motion.div>
 
         {/* Bet ticket */}
         {betText && (
@@ -250,7 +273,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
       <footer className="relative z-10 shrink-0 px-5 pb-4 pt-3">
         {peak && <p className="mb-2 text-center text-[12px] font-medium text-cc-gold">{t("result.lastFreeNote")}</p>}
         <Button onClick={() => { playTap(); if (peak) onPeakOffer?.(); else onPlayAgain(); }} className="w-full" icon={<RotateCcw className="size-[18px] shrink-0" aria-hidden />}>
-          {result.betRounds === 1 ? t("classic.swap") : peak ? t("result.oneMore") : t("result.playAgain")}
+          {peak ? t("result.oneMore") : t("result.playAgain")}
         </Button>
         <div className={`mt-2 grid gap-2 ${peak ? "grid-cols-3" : "grid-cols-2"}`}>
           {peak && (

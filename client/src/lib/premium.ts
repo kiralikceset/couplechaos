@@ -1,25 +1,21 @@
-/** Classic games count once after both turns. Premium covers both players.
- * Refresh native subscriptions at launch, on renewal, and after a purchase.
+/**
+ * Couple Chaos Premium (auto-renewing subscription, Apple In-App Purchase).
+ *
+ * Free:    5 games a day (a game = one finished round). Joining a Premium player's room is free.
+ * Premium: unlimited games, also for the partner in rooms the Premium player is in,
+ *          100 bonus tokens every week, double tokens from playing.
+ *
+ * The App Store is the source of truth; the status is cached on the device with its expiry
+ * so the app works offline and is refreshed at every launch and after every purchase.
  */
+import { earnTokens } from "./tokens";
 import { purchasesEnabled } from "./features";
+import { PREMIUM_PRODUCT_IDS, canBuyTokens, setSubscriptionHandler, storePlugin } from "./tokenStore";
 import { CATEGORIES } from "./wordPool";
-const PREMIUM_PRODUCT_IDS = ["com.couplechaos.app.premium.monthly", "com.couplechaos.app.premium.yearly"];
-type Plugin = typeof import("@capgo/native-purchases")["NativePurchases"];
-let pluginPromise: Promise<Plugin | null> | null = null;
-
-function storePlugin(): Promise<Plugin | null> {
-  if (!canBuyPremium()) return Promise.resolve(null);
-  pluginPromise ??= import("@capgo/native-purchases")
-    .then(async ({ NativePurchases }) => {
-      await NativePurchases.configure({ autoFinishTransactions: false });
-      return NativePurchases;
-    })
-    .catch(() => null);
-  return pluginPromise;
-}
-
 
 export const FREE_DAILY_LIMIT = 5;
+export const WEEKLY_BONUS_TOKENS = 100;
+export const PREMIUM_TOKEN_MULTIPLIER = 2;
 export const PREMIUM_EVENT = "cc-premium-changed";
 /** Apple's standard licence agreement (Terms of Use) for apps without their own EULA. */
 export const TERMS_URL = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
@@ -32,6 +28,7 @@ export const PLAN_PRODUCT: Record<PlanId, string> = {
 
 const PREMIUM_KEY = "couple_chaos_premium";
 const GAMES_TODAY_KEY = "couple_chaos_games_today";
+const BONUS_WEEK_KEY = "cc_premium_bonus_week";
 
 function localDateKey(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -57,8 +54,7 @@ function writeStoredObject(key: string, value: unknown): void {
 
 /** True where Premium can actually be bought (the iPhone app). */
 export function canBuyPremium(): boolean {
-  const capacitor = (globalThis as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
-  return Boolean(capacitor?.isNativePlatform?.()) && purchasesEnabled();
+  return canBuyTokens();
 }
 
 export interface PremiumStatus {
@@ -144,28 +140,20 @@ export async function refreshPremium(): Promise<PremiumStatus> {
 }
 
 let started = false;
-/** Listen for subscription changes without activating consumable products. */
-export async function initPremium(): Promise<void> {
-  const store = await storePlugin();
-  if (!store) return;
+/** At launch: refresh the subscription and hand out the weekly token bonus. */
+export async function initPremium(onBonus?: (tokens: number) => void): Promise<void> {
   if (!started) {
     started = true;
-    const settle = async (tx: SubscriptionTransaction & { transactionId?: string }) => {
-      if (!PREMIUM_PRODUCT_IDS.includes(tx.productIdentifier || "")) return;
-      if (tx.transactionId && !tx.verificationError) {
-        await store.finishTransaction({ transactionId: tx.transactionId }).catch(() => undefined);
-      }
-      await refreshPremium();
-    };
-    try {
-      await store.addListener("transactionUpdated", tx => { void settle(tx); });
-    } catch {
-      started = false;
-    }
-    const pending = await store.getUnfinishedTransactions().catch(() => null);
-    for (const tx of pending?.transactions ?? []) await settle(tx);
+    setSubscriptionHandler(() => {
+      void refreshPremium().then(() => {
+        const bonus = claimWeeklyBonus();
+        if (bonus) onBonus?.(bonus);
+      });
+    });
   }
   await refreshPremium();
+  const bonus = claimWeeklyBonus();
+  if (bonus) onBonus?.(bonus);
 }
 
 export interface PremiumProduct {
@@ -176,21 +164,6 @@ export interface PremiumProduct {
   currency: string;
   /** Free-trial length in days when the player is eligible, else 0. */
   trialDays: number;
-  offerToken?: string;
-  planIdentifier?: string;
-}
-
-/** Native Purchases maps free trials to mode 0 and paid instalments to 2. */
-export function eligibleTrialDays(intro: {
-  paymentMode: number;
-  numberOfPeriods?: number;
-  subscriptionPeriod?: { unitString?: string; numberOfUnits?: number } | null;
-} | null | undefined, eligible: boolean): number {
-  if (!eligible || !intro || intro.paymentMode !== 0) return 0;
-  const period = intro.subscriptionPeriod;
-  const units = (period?.numberOfUnits ?? 0) * (intro.numberOfPeriods || 1);
-  const unit = period?.unitString?.toLowerCase();
-  return unit === "week" ? units * 7 : unit === "day" ? units : 0;
 }
 
 export async function loadPremiumProducts(): Promise<PremiumProduct[]> {
@@ -200,32 +173,30 @@ export async function loadPremiumProducts(): Promise<PremiumProduct[]> {
   const { products } = await store.getProducts({ productIdentifiers: PREMIUM_PRODUCT_IDS, productType: PURCHASE_TYPE.SUBS });
   const result: PremiumProduct[] = [];
   for (const product of products) {
-    // On Play, identifier names the base plan and planIdentifier names the product.
-    const plan = (Object.keys(PLAN_PRODUCT) as PlanId[]).find(id =>
-      PLAN_PRODUCT[id] === (product.planIdentifier || product.identifier));
+    const plan = (Object.keys(PLAN_PRODUCT) as PlanId[]).find((id) => PLAN_PRODUCT[id] === product.identifier);
     if (!plan) continue;
-    const eligible = product.introEligibility === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE
-      || (!!product.offerToken && product.introEligibility === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_UNKNOWN);
-    const trialDays = eligibleTrialDays(product.introductoryPrice, eligible);
-    result.push({
-      plan, price: product.priceString, amount: product.price, currency: product.currencyCode,
-      trialDays, offerToken: product.offerToken,
-      planIdentifier: product.planIdentifier ? product.identifier : undefined,
-    });
+    const intro = product.introductoryPrice;
+    const eligible = product.introEligibility !== INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_INELIGIBLE;
+    let trialDays = 0;
+    if (intro && eligible && intro.paymentMode === 2) {
+      const unit = intro.subscriptionPeriod?.unitString;
+      const units = (intro.subscriptionPeriod?.numberOfUnits || 0) * (intro.numberOfPeriods || 1);
+      trialDays = unit === "week" ? units * 7 : unit === "month" ? units * 30 : unit === "day" ? units : 0;
+    }
+    result.push({ plan, price: product.priceString, amount: product.price, currency: product.currencyCode, trialDays });
   }
-  return result.sort((a, b) => Number(b.trialDays === 7) - Number(a.trialDays === 7));
+  return result;
 }
 
 export type PremiumResult = "subscribed" | "cancelled" | "pending" | "failed";
 
-export async function buyPremium({ plan, offerToken, planIdentifier }: PremiumProduct): Promise<PremiumResult> {
+export async function buyPremium(plan: PlanId): Promise<PremiumResult> {
   const store = await storePlugin();
   if (!store) return "failed";
   try {
     const { PURCHASE_TYPE } = await import("@capgo/native-purchases");
     const transaction = await store.purchaseProduct({
       productIdentifier: PLAN_PRODUCT[plan],
-      offerToken, planIdentifier,
       productType: PURCHASE_TYPE.SUBS,
       quantity: 1,
       autoAcknowledgePurchases: false,
@@ -238,6 +209,7 @@ export async function buyPremium({ plan, offerToken, planIdentifier }: PremiumPr
       // StoreKit sometimes lags a moment behind the purchase sheet.
       savePremiumStatus(statusFromTransactions([transaction]));
     }
+    claimWeeklyBonus();
     return isPremiumUser() ? "subscribed" : "pending";
   } catch (error) {
     const text = String((error as { message?: string })?.message || error).toLowerCase();
@@ -264,6 +236,31 @@ export async function manageSubscription(): Promise<void> {
   await store?.manageSubscriptions().catch(() => undefined);
 }
 
+// ── Weekly bonus ──────────────────────────────────────────────────────────
+/** Monday-based week key, e.g. "2026-11-09". */
+export function weekKey(date = new Date()): string {
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 6) % 7));
+  return localDateKey(monday);
+}
+
+/** Gives the weekly Premium tokens once per week. Returns the tokens added (0 if not due). */
+export function claimWeeklyBonus(now = new Date()): number {
+  if (!isPremiumUser()) return 0;
+  const week = weekKey(now);
+  try {
+    if (localStorage.getItem(BONUS_WEEK_KEY) === week) return 0;
+    localStorage.setItem(BONUS_WEEK_KEY, week);
+  } catch {
+    return 0;
+  }
+  earnTokens(WEEKLY_BONUS_TOKENS);
+  return WEEKLY_BONUS_TOKENS;
+}
+
+export function tokenMultiplier(): number {
+  return isPremiumUser() ? PREMIUM_TOKEN_MULTIPLIER : 1;
+}
+
 // ── Free games per day ───────────────────────────────────────────────────
 export function getGamesToday(now = new Date()): number {
   const data = readStoredObject(GAMES_TODAY_KEY);
@@ -272,7 +269,7 @@ export function getGamesToday(now = new Date()): number {
   return Number.isFinite(count) ? Math.max(0, count) : 0;
 }
 
-/** Counts a finished match. Matches in a Premium player's room are free and not counted. */
+/** Counts a finished round. Rounds in a Premium player's room are free and not counted. */
 export function recordFreeGame(premiumRoom: boolean, now = new Date()): number {
   if (premiumRoom || isPremiumUser()) return getGamesToday(now);
   const count = getGamesToday(now) + 1;
@@ -280,7 +277,7 @@ export function recordFreeGame(premiumRoom: boolean, now = new Date()): number {
   return count;
 }
 
-/** May this player start a new game (create a room or play again)? */
+/** May this player start a new game (create a room, play the AI, play again)? */
 export function canPlayFree(now = new Date()): boolean {
   // With purchases switched off there is no way to unlock more, so there is no limit either.
   return !purchasesEnabled() || isPremiumUser() || getGamesToday(now) < FREE_DAILY_LIMIT;

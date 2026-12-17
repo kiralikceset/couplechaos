@@ -1,5 +1,5 @@
 import { getLocale, t, type Locale } from "./i18n";
-import { findWordEmoji, getRandomWord, normalizeCategory } from "./wordPool";
+import { findWordEmoji, getDailyWord, getRandomWord, normalizeCategory } from "./wordPool";
 
 type Listener = (data?: any) => void;
 export type GameTransport = "online" | "local" | "connecting" | "offline";
@@ -63,6 +63,7 @@ function normalizeLocale(value: unknown): Locale {
 }
 
 function selectWord(category: string, locale: Locale): string {
+  if (category === "daily_challenge") return getDailyWord(locale).word;
   return getRandomWord(normalizeCategory(category), locale);
 }
 
@@ -450,16 +451,11 @@ export class GameSocket {
       this.dispatch("game_started", { mode: room.mode, local: true });
       this.dispatch("your_role", {
         mode: room.mode,
-        role: "drawer",
-        round: 1,
+        role: "describer",
         word: room.word,
         timeLimit: room.timeLimit,
         local: true,
       });
-      this.dispatch("start_drawing", { mode: room.mode, round: 1, timeLimit: room.timeLimit, local: true });
-      window.setTimeout(() => {
-        if (this.localRoom === room) this.dispatch("drawing_time_up", { round: 1 });
-      }, room.timeLimit * 1000);
     }, 350);
   }
 
@@ -516,6 +512,15 @@ export class GameSocket {
         this.dispatch("player_joined", { partnerName: "Tek cihaz modu", local: true });
         this.startLocalRound();
       }, 450);
+      return;
+    }
+
+    if (event === "description_done" && this.localRoom?.mode === "classic") {
+      this.dispatch("start_drawing", {
+        mode: "classic",
+        timeLimit: this.localRoom.timeLimit,
+        local: true,
+      });
       return;
     }
 

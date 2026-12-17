@@ -116,7 +116,7 @@ The preview is excluded from the production bundle.
 
 - Açılış · `?preview=launch&lang=tr`
 - Karşılama · `?preview=onboarding&lang=tr`
-- Oyun kuralları · `?preview=how&lang=tr`
+- Anlatmayı öğren · `?preview=how&lang=tr`
 - Çizmeyi öğren · `?preview=how&panel=step2&lang=tr`
 - Puanlamayı öğren · `?preview=how&panel=step3&lang=tr`
 - Giriş · `?preview=login&lang=tr`
@@ -125,16 +125,21 @@ The preview is excluded from the production bundle.
 - İlk profil · `?preview=profile&name=&lang=tr`
 - Ana ekran · `?preview=home&lang=tr`
 - Klasik oyun · `?preview=connect&lang=tr`
+- Tek kişilik oyun · `?preview=connect&variant=solo&lang=tr`
 - Ortak oyun kur · `?preview=connect&variant=codraw&lang=tr`
+- Günlük oyun · `?preview=connect&variant=daily&lang=tr`
 - İddia seç · `?preview=connect&panel=bet&lang=tr`
 - Kendi kelimelerin · `?preview=connect&cat=custom&panel=words&premiumUser=1&lang=tr`
 - Kodla katıl · `?preview=connect&panel=join&lang=tr`
+- Rastgele eşleş · `?preview=connect&panel=rules&lang=tr`
 - Davet kodu · `?preview=waiting&lang=tr`
 - Davet al · `?preview=invite&lang=tr`
 - Kapanmış oda · `?preview=invite&variant=closed&lang=tr`
 - Tur başlangıcı · `?preview=game&variant=start&lang=tr`
-- Gizli kelimeyi çiz · `?preview=game&lang=tr`
-- Canlı çizimi izle ve tahminini yaz · `?preview=game&variant=watch_drawing&lang=tr`
+- İpucu ver · `?preview=game&variant=describing&lang=tr`
+- İpuçlarını oku · `?preview=game&variant=describing&role=drawer&lang=tr`
+- Çiz ve tahmin et · `?preview=game&lang=tr`
+- Çizimi izle · `?preview=game&variant=watch_drawing&lang=tr`
 - Ortak tuval · `?preview=codraw&lang=tr`
 - Jüri · `?preview=judging&lang=tr`
 - Yüksek puan · `?preview=result&variant=high&lang=tr`
@@ -149,8 +154,12 @@ The preview is excluded from the production bundle.
 - Başarılar · `?preview=achievements&lang=tr`
 - Kazanılan rozet · `?preview=achievements&panel=earned&lang=tr`
 - Kilitli rozet · `?preview=achievements&panel=locked&lang=tr`
+- Günün sıralaması · `?preview=leaderboard&lang=tr`
+- İlk yarışmacı · `?preview=leaderboard&variant=empty&lang=tr`
+- Bağlantı hatası · `?preview=leaderboard&variant=offline&lang=tr`
 - Profil ve ayarlar · `?preview=profile&lang=tr`
 - Profili düzenle · `?preview=profile&panel=edit&lang=tr`
+- Jeton mağazası · `?preview=shop&lang=tr`
 - Premium · `?preview=premium&lang=tr`
 - Oyun limiti · `?preview=premium&variant=limit&lang=tr`
 - Üyelik · `?preview=premium&premiumUser=1&lang=tr`
@@ -162,5 +171,6 @@ The preview is excluded from the production bundle.
 - Sayfa bulunamadı · `?preview=missing&lang=tr`
 - Ortak geri sayım · `?preview=codraw&variant=count&lang=tr`
 - Ortak odaya katıl · `?preview=connect&variant=codraw&panel=join&lang=tr`
+- Günlük sonuç · `?preview=result&variant=daily&lang=tr`
 - İddia puanı · `?preview=result&variant=bet&lang=tr`
 - Puan animasyonu · `?preview=reveal&lang=tr`

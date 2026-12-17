@@ -1,4 +1,3 @@
-import type { Guess } from "@/components/screens/GameScreen";
 /**
  * DESIGN: Electric Pulse - Main Game Controller
  * Professional flow: Splash → Onboarding → Login → Premium → Home → Connect/Game
@@ -40,23 +39,29 @@ import {
   playError,
   playSuccess,
   playAchievement,
+  playConfetti,
 } from "@/lib/sounds";
+import { judgeVoiceUrl, playJudgeVoice, stopJudgeVoice } from "@/lib/judgeVoice";
 import {
   recordGamePlayed,
   checkNewAchievements,
   incrementStat,
   addCategoryPlayed,
+  completeDailyChallenge,
+  setDailyChallenge,
   updateCompatibility,
 } from "@/lib/retention";
 import { addToAlbum } from "@/lib/album";
-import { canPlayFree, initPremium, isPremiumUser, recordFreeGame } from "@/lib/premium";
+import { canPlayFree, claimWeeklyBonus, initPremium, isPremiumUser, recordFreeGame, tokenMultiplier } from "@/lib/premium";
 import { getLocale, t } from "@/lib/i18n";
-import { findWordEmoji } from "@/lib/wordPool";
+import { findWordEmoji, getDailyWord } from "@/lib/wordPool";
 import { getRoast } from "@/lib/aiRoast";
+import { earnTokens, TOKEN_REWARD_CORRECT, TOKEN_REWARD_ROUND } from "@/lib/tokens";
 import { scoreBucket, screen as trackScreen, track } from "@/lib/analytics";
 import OnboardingScreen from "@/components/screens/OnboardingScreen";
 import { isSignedIn } from "@/lib/auth";
 import ConnectScreen from "@/components/screens/ConnectScreen";
+import LeaderboardScreen from "@/components/screens/LeaderboardScreen";
 import InviteScreen from "@/components/screens/InviteScreen";
 import type { ReplayStroke } from "@/components/game/DrawingCanvas";
 import { INVITE_EVENT, takePendingInvite } from "@/lib/invite";
@@ -66,6 +71,8 @@ import { createThumbnail } from "@/lib/imageUtils";
 import { m } from "framer-motion";
 import { routeMotion, haptic, time, useReducedMotion } from "@/lib/motion";
 import { toast } from "sonner";
+import TokenShop from "@/components/TokenShop";
+import { initTokenStore } from "@/lib/tokenStore";
 import { refreshFeatures } from "@/lib/features";
 
 // These screens are packaged in the APK but parsed only when needed.
@@ -77,6 +84,7 @@ const AchievementsScreen = lazy(
 );
 
 export type GamePhase =
+  | "describing"
   | "drawing"
   | "watch_drawing"
   | "generating"
@@ -98,6 +106,7 @@ export type ScreenState =
   | "premium"
   | "album"
   | "achievements"
+  | "leaderboard"
   | "invite";
 
 export interface GameResult {
@@ -113,9 +122,16 @@ export interface GameResult {
   aiGuess?: string;
   playerGuess?: string | null;
   guessCorrect?: boolean;
-  drew?: boolean;
+  tokensEarned?: number;
+  /** Daily challenge: place on today's leaderboard. */
+  dailyRank?: number;
+  dailyTotal?: number;
+  /** Solo: the AI drew this one (the player gave the hints). */
+  botDrew?: boolean;
   /** The drawing as strokes, for the replay video. */
   strokes?: ReplayStroke[];
+  /** Played against the AI. */
+  solo?: boolean;
   strokeAspect?: number;
   /** A Premium player is in this room: the round doesn't count toward free games. */
   premiumRoom?: boolean;
@@ -125,6 +141,16 @@ export interface GameResult {
   betMine?: number;
   betPartner?: number;
   betRounds?: number;
+  /** Server path of the spoken judge comment, when the judge voice is on. */
+  aiVoice?: string;
+}
+
+export interface HintOptionView {
+  id: string;
+  label: string;
+  cost: number;
+  kind: string;
+  used: boolean;
 }
 
 export interface GameAppStart {
@@ -176,20 +202,39 @@ export default function GameApp({
   const [timeLimit, setTimeLimit] = useState(10);
   const [phaseEndsAt, setPhaseEndsAt] = useState<number | undefined>();
   const [roundNumber, setRoundNumber] = useState(1);
-  const [guesses, setGuesses] = useState<Guess[]>([]);
+  const [receivedHints, setReceivedHints] = useState<
+    Array<{ id: string; text: string; fromSelf?: boolean }>
+  >([]);
   const [gamePhase, setGamePhase] = useState<GamePhase>(null);
   const [result, setResult] = useState<GameResult | null>(null);
   const [partnerName, setPartnerName] = useState<string | null>(null);
   const [partnerAvatar, setPartnerAvatar] = useState<string | null>(null);
+  const [hintOptions, setHintOptions] = useState<HintOptionView[]>([]);
+  const [guessOptions, setGuessOptions] = useState<string[]>([]);
   /** Matched with a stranger: show report/block. */
   const [isRandom, setIsRandom] = useState(false);
+  /** Playing against the AI (play again can always restart). */
+  const [isSolo, setIsSolo] = useState(false);
+  const [partnerGuess, setPartnerGuess] = useState<string | null>(null);
+  const [wordEmoji, setWordEmoji] = useState<string>("");
   const [gameMode, setGameMode] = useState<GameMode>("classic");
   const [seat, setSeat] = useState(0);
   const [transport, setTransport] = useState(socket.transport);
   /** Room code from an invite link (shows the invite screen). */
   const [inviteCode, setInviteCode] = useState<string | null>(() => (initialScreen === "invite" ? takePendingInvite() : null));
+  // The spoken judge comment belongs to the result screen only.
   useEffect(() => {
-    void refreshFeatures(socket.baseUrl).then(() => initPremium());
+    if (screen !== "result") stopJudgeVoice();
+  }, [screen]);
+
+  // Paid-but-unfinished token purchases (crash, lost connection, Ask to Buy) are granted here,
+  // then the Premium subscription is refreshed and its weekly tokens handed out.
+  useEffect(() => {
+    const bonusToast = (tokens: number) => toast.success(t("premium.bonusToast").replace("{n}", String(tokens)));
+    // Server switches first (purchases may be turned off), then the stores.
+    void refreshFeatures(socket.baseUrl)
+      .then(() => initTokenStore((tokens) => toast.success(t("shop.added").replace("{n}", String(tokens)))))
+      .then(() => initPremium(bonusToast));
   }, []);
   useEffect(() => {
     const onInvite = () => {
@@ -202,6 +247,8 @@ export default function GameApp({
     window.addEventListener(INVITE_EVENT, onInvite);
     return () => window.removeEventListener(INVITE_EVENT, onInvite);
   }, []);
+  /** Connect screen opened for "play with AI". */
+  const [soloMode, setSoloMode] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(
     "mixed"
   );
@@ -359,16 +406,20 @@ export default function GameApp({
       role: nextRole,
       mode,
       random,
+      solo,
     }: {
       code: string;
       role: string;
       mode?: GameMode;
       random?: boolean;
+      solo?: boolean;
     }) => {
       setIsRandom(Boolean(random));
+      setIsSolo(Boolean(solo));
       if (mode) setGameMode(mode);
       setRoomCode(code);
       setRole(nextRole);
+      if (solo) return; // solo vs AI: the round starts right away, no waiting room
       setHistory(["home", "connect"]);
       setScreen("waiting");
     };
@@ -382,7 +433,11 @@ export default function GameApp({
       stopPartnerWaitingNotifications();
     };
     const onGameStarted = () => {
-      setGuesses([]);
+      setReceivedHints([]);
+      setHintOptions([]);
+      setGuessOptions([]);
+      setPartnerGuess(null);
+      setWordEmoji("");
       setResult(null);
       setWord(null);
       roundStartedAtRef.current = Date.now();
@@ -403,7 +458,10 @@ export default function GameApp({
       seat: nextSeat,
       partnerName: nextPartner,
       partnerAvatar: nextPartnerAvatar,
+      hintOptions: nextHintOptions,
+      wordEmoji: nextEmoji,
     }: {
+      hintOptions?: HintOptionView[];
       wordEmoji?: string;
       role: string;
       word?: string | null;
@@ -429,12 +487,36 @@ export default function GameApp({
         return;
       }
       if (mode === "classic") setGameMode("classic");
+      if (Array.isArray(nextHintOptions)) setHintOptions(nextHintOptions);
+      setWordEmoji(nextEmoji || "");
       setRole(nextRole);
       setRoundNumber(round || 1);
       setWord(nextWord || null);
       setTimeLimit(nextLimit || 10);
       setPhaseEndsAt(localEndsAt);
-      setGamePhase(nextRole === "drawer" ? "drawing" : "watch_drawing");
+      setGamePhase(nextRole === "describer" ? "describing" : "watch_drawing");
+    };
+    const onStartDrawing = ({
+      word: nextWord,
+      timeLimit: nextLimit,
+      localEndsAt,
+      options,
+    }: {
+      word?: string;
+      timeLimit?: number;
+      localEndsAt?: number;
+      options?: string[];
+    }) => {
+      if (nextWord) setWord(nextWord);
+      if (Array.isArray(options)) setGuessOptions(options);
+      setTimeLimit(nextLimit || 10);
+      setPhaseEndsAt(localEndsAt);
+      setGamePhase("drawing");
+    };
+    const onWatchDrawing = (data?: { localEndsAt?: number; timeLimit?: number }) => {
+      if (data?.timeLimit) setTimeLimit(data.timeLimit);
+      setPhaseEndsAt(data?.localEndsAt);
+      setGamePhase("watch_drawing");
     };
     const onGenerating = () => setGamePhase("generating");
     const onShowResult = ({
@@ -450,14 +532,18 @@ export default function GameApp({
       aiGuess,
       playerGuess,
       guessCorrect,
-      drew,
+      dailyRank,
+      dailyTotal,
+      botDrew,
       strokes,
       strokeAspect,
+      solo,
       premiumRoom,
       bet,
       betMine,
       betPartner,
       betRounds,
+      aiVoice,
     }: GameResult) => {
       const numericScore = Number.isFinite(aiScore)
         ? Math.max(1, Math.min(100, Math.round(aiScore!)))
@@ -478,16 +564,21 @@ export default function GameApp({
         aiGuess,
         playerGuess,
         guessCorrect,
-        drew,
+        tokensEarned: (TOKEN_REWARD_ROUND + (guessCorrect ? TOKEN_REWARD_CORRECT : 0)) * tokenMultiplier(),
+        dailyRank,
+        dailyTotal,
+        botDrew,
         strokes: Array.isArray(strokes) ? strokes : undefined,
         strokeAspect,
+        solo,
         premiumRoom,
         bet: bet || "",
         betMine,
         betPartner,
         betRounds,
       };
-      if (guessCorrect && !drew) {
+      earnTokens(nextResult.tokensEarned);
+      if (guessCorrect && !botDrew) {
         try {
           localStorage.setItem("cc_correct_guesses", String((Number(localStorage.getItem("cc_correct_guesses")) || 0) + 1));
         } catch { /* ignore */ }
@@ -495,7 +586,7 @@ export default function GameApp({
       setResult(nextResult);
       track("game_finished", { score_bucket: scoreBucket(numericScore) });
       incrementGamesPlayed();
-      if (betRounds !== 1) recordFreeGame(Boolean(premiumRoom));
+      recordFreeGame(Boolean(premiumRoom));
       incrementStat("totalGames");
       if (outcome === "win") incrementStat("gamesWon");
       if (numericScore === 100) incrementStat("perfectGuesses");
@@ -513,6 +604,7 @@ export default function GameApp({
       );
       recordGamePlayed();
       if (selectedCategory) addCategoryPlayed(selectedCategory);
+      if (selectedCategory === "daily_challenge") completeDailyChallenge();
       void saveGameHistory(nextResult);
 
       const [badge] = checkNewAchievements();
@@ -524,7 +616,8 @@ export default function GameApp({
 
       setHistory(["home"]);
       setScreen("result");
-
+      playConfetti();
+      playJudgeVoice(judgeVoiceUrl(socket.baseUrl, aiVoice));
     };
     const onPartnerDisconnected = () => {
       resetGame();
@@ -549,28 +642,52 @@ export default function GameApp({
       toast.error(message || "Oyun işlemi tamamlanamadı.");
     };
 
-    const onGuess = (item: Guess) => setGuesses(current => [...current.slice(-79), item]);
-    socket.on("partner_guess", onGuess);
-    socket.on("guess_rejected", onProtocolError);
+    const onHint = (hint: { id: string; text: string; fromSelf?: boolean }) => {
+      setReceivedHints(previous =>
+        previous.some(item => item.id === hint.id)
+          ? previous
+          : [...previous, hint].slice(-50)
+      );
+    };
+    socket.on("hint_received", onHint);
     socket.on("room_created", onRoomCreated);
     socket.on("room_joined", onRoomJoined);
     socket.on("player_joined", onPlayerJoined);
     socket.on("game_started", onGameStarted);
     socket.on("your_role", onYourRole);
+    socket.on("start_drawing", onStartDrawing);
+    socket.on("watch_drawing", onWatchDrawing);
     socket.on("generating_result", onGenerating);
     socket.on("show_result", onShowResult);
+    const onHintOptions = (data: { options?: HintOptionView[] }) => {
+      if (Array.isArray(data?.options)) setHintOptions(data.options);
+    };
+    const onHintOptionUsed = (data: { options?: HintOptionView[]; id: string; text: string }) => {
+      if (Array.isArray(data?.options)) setHintOptions(data.options);
+      if (data?.id && data?.text) {
+        setReceivedHints(previous => previous.some(hint => hint.id === data.id) ? previous : [...previous, { id: data.id, text: data.text, fromSelf: true }]);
+      }
+    };
+    const onPartnerGuess = (data: { guess?: string }) => setPartnerGuess(data?.guess || null);
+    socket.on("hint_options", onHintOptions);
+    socket.on("hint_option_used", onHintOptionUsed);
+    socket.on("partner_guess", onPartnerGuess);
     socket.on("partner_disconnected", onPartnerDisconnected);
     socket.on("join_error", onJoinError);
     socket.on("protocol_error", onProtocolError);
 
     return () => {
-      socket.off("partner_guess", onGuess);
-      socket.off("guess_rejected", onProtocolError);
+      socket.off("hint_received", onHint);
       socket.off("room_created", onRoomCreated);
       socket.off("room_joined", onRoomJoined);
       socket.off("player_joined", onPlayerJoined);
       socket.off("game_started", onGameStarted);
       socket.off("your_role", onYourRole);
+      socket.off("start_drawing", onStartDrawing);
+      socket.off("hint_options", onHintOptions);
+      socket.off("hint_option_used", onHintOptionUsed);
+      socket.off("partner_guess", onPartnerGuess);
+      socket.off("watch_drawing", onWatchDrawing);
       socket.off("generating_result", onGenerating);
       socket.off("show_result", onShowResult);
       socket.off("partner_disconnected", onPartnerDisconnected);
@@ -626,6 +743,7 @@ export default function GameApp({
 
   function resetGame() {
     setIsRandom(false);
+    setIsSolo(false);
     setRoomCode(null);
     setRole(null);
     setWord(null);
@@ -639,12 +757,17 @@ export default function GameApp({
   }
 
   function playAgain() {
-    // A classic match consumes one free game, never split the two turns with a paywall.
-    if (result?.betRounds !== 1 && !result?.premiumRoom && !canPlayFree()) {
+    // A Premium player's room is free for both; otherwise each new round needs a free game.
+    if (!result?.premiumRoom && !canPlayFree()) {
       openPaywall("limit");
       return;
     }
-    socket.emit("play_again", { code: roomCode, round: roundNumber, premium: isPremiumUser() });
+
+    // Solo: if the room was dropped meanwhile, the server simply starts a new game.
+    const profile = getProfile();
+    socket.emit("play_again", isSolo
+      ? { code: roomCode, solo: true, category: selectedCategory || "mixed", username: profile.username || "Player", avatar: profile.avatar, locale: getLocale(), premium: isPremiumUser() }
+      : { code: roomCode, premium: isPremiumUser() });
   }
 
   // Request notification permission
@@ -685,18 +808,39 @@ export default function GameApp({
   }
 
   // Start game mode
+  function handlePlaySolo() {
+    setSoloMode(true);
+    setGameMode("classic");
+    if (selectedCategory === "daily_challenge") setSelectedCategory("mixed");
+    navigate("connect");
+  }
+
   function handlePlayCoDraw() {
+    setSoloMode(false);
     setGameMode("co-draw");
+    if (selectedCategory === "daily_challenge") setSelectedCategory("mixed");
     navigate("connect");
   }
 
   function handlePlayClassic() {
+    setSoloMode(false);
     setGameMode("classic");
+    if (selectedCategory === "daily_challenge") setSelectedCategory("mixed");
+    navigate("connect");
+  }
+
+  function handleDailyChallenge() {
+    setSoloMode(false);
+    setGameMode("classic");
+    setSelectedCategory("daily_challenge");
+    const daily = getDailyWord(getLocale());
+    setDailyChallenge(daily.word, daily.category);
     navigate("connect");
   }
 
   return (
     <div className="relative min-h-[100dvh] bg-cc-bg text-white font-body overflow-hidden">
+      <TokenShop />
       <Suspense
         fallback={<div className="h-[100dvh] bg-cc-bg" aria-busy="true" />}
       >
@@ -722,6 +866,9 @@ export default function GameApp({
           <HomeScreen
             onPlayClassic={handlePlayClassic}
             onPlayCoDraw={handlePlayCoDraw}
+            onDailyChallenge={handleDailyChallenge}
+            onPlaySolo={handlePlaySolo}
+            onLeaderboard={() => navigate("leaderboard")}
             onProfile={() => navigate("profile")}
             onPremium={() => openPaywall("upgrade")}
             onAchievements={() => navigate("achievements")}
@@ -738,6 +885,7 @@ export default function GameApp({
             onSelectCategory={setSelectedCategory}
             selectedCategory={selectedCategory}
             mode={gameMode}
+            solo={soloMode}
             onNeedPremium={() => openPaywall("limit")}
             onLockedPack={() => openPaywall("upgrade")}
             bet={selectedBet}
@@ -753,6 +901,9 @@ export default function GameApp({
               setScreen("home");
             }}
           />
+        )}
+        {screen === "leaderboard" && (
+          <LeaderboardScreen onBack={goBack} onPlayDaily={handleDailyChallenge} />
         )}
         {screen === "waiting" && (
           <WaitingScreen
@@ -788,9 +939,13 @@ export default function GameApp({
             timeLimit={timeLimit}
             endsAt={phaseEndsAt}
             roundNumber={roundNumber}
-            key={roundNumber}
-            guesses={guesses}
+            receivedHints={receivedHints}
             code={roomCode}
+            onProfile={() => navigate("profile")}
+            hintOptions={hintOptions}
+            guessOptions={guessOptions}
+            partnerGuess={partnerGuess}
+            wordEmoji={wordEmoji}
             partnerName={partnerName}
             onReport={isRandom ? reportPartner : undefined}
           />
@@ -803,6 +958,7 @@ export default function GameApp({
             onPlayAgain={playAgain}
             onReport={isRandom ? reportPartner : undefined}
             onPeakOffer={() => openPaywall("limit_peak")}
+            onLeaderboard={result.dailyRank ? () => navigate("leaderboard") : undefined}
             onHome={() => {
               leaveGame();
               setHistory([]);
@@ -842,13 +998,15 @@ export default function GameApp({
             }}
           />
         )}
+        {/* Payments are off in v1: the paywall can never be reached or shown. */}
         {screen === "premium" && (
           <PremiumScreen
             reason={paywallReason}
             onBack={goBack}
             onPurchased={() => {
               playSuccess();
-              toast.success(t("premium.welcome"));
+              const bonus = claimWeeklyBonus();
+              toast.success(t("premium.welcome") + (bonus ? " " + t("premium.bonusToast").replace("{n}", String(bonus)) : ""));
               goBack();
             }}
           />
