@@ -881,7 +881,9 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
     const jobs = room.players
       .filter((id) => !isBot(id))
       .map((id) => judgeVoice.speak(commentFor(id)).then((clip) => { if (clip) voiceIds.set(id, clip); }));
-    await Promise.race([Promise.all(jobs), new Promise((resolve) => setTimeout(resolve, JUDGE_VOICE_WAIT_MS))]);
+    let voiceTimer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([Promise.all(jobs), new Promise((resolve) => { voiceTimer = setTimeout(resolve, JUDGE_VOICE_WAIT_MS); })]);
+    clearTimeout(voiceTimer);
     if (room.state !== "judging" || room.round !== round) return;
   }
 

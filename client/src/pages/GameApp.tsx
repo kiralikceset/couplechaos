@@ -213,13 +213,13 @@ export default function GameApp({
   const [transport, setTransport] = useState(socket.transport);
   /** Room code from an invite link (shows the invite screen). */
   const [inviteCode, setInviteCode] = useState<string | null>(() => (initialScreen === "invite" ? takePendingInvite() : null));
-  // Paid-but-unfinished token purchases (crash, lost connection, Ask to Buy) are granted here,
-  // then the Premium subscription is refreshed and its weekly tokens handed out.
   // The spoken judge comment belongs to the result screen only.
   useEffect(() => {
     if (screen !== "result") stopJudgeVoice();
   }, [screen]);
 
+  // Paid-but-unfinished token purchases (crash, lost connection, Ask to Buy) are granted here,
+  // then the Premium subscription is refreshed and its weekly tokens handed out.
   useEffect(() => {
     const bonusToast = (tokens: number) => toast.success(t("premium.bonusToast").replace("{n}", String(tokens)));
     // Server switches first (purchases may be turned off), then the stores.
