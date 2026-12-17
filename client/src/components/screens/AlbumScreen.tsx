@@ -144,7 +144,7 @@ export default function AlbumScreen({ onBack, onPremium }: Props) {
     >
       {icon}
       {!premium && (
-        <span className="absolute -right-0.5 -top-0.5 flex size-[18px] items-center justify-center rounded-full border-2 border-cc-bg bg-cc-gold text-[#07060A]" aria-hidden>
+        <span className="absolute -right-0.5 -top-0.5 flex size-[18px] items-center justify-center rounded-full border-2 border-cc-bg bg-cc-gold text-[color:var(--ink)]" aria-hidden>
           <Lock className="size-2.5" strokeWidth={3} />
         </span>
       )}
@@ -198,7 +198,7 @@ export default function AlbumScreen({ onBack, onPremium }: Props) {
                 <button
                   onClick={() => { playTap(); setOpen(entry); }}
                   aria-label={`${t("album.drawing")}: ${entry.word}, ${t("album.score").replace("{n}", String(entry.score))}, ${dateOf(entry)}`}
-                  className="print cc-press relative block aspect-square w-full overflow-hidden rounded-[14px] border border-cc-hairline bg-[#0A0A0A]"
+                  className="print cc-press relative block aspect-square w-full overflow-hidden rounded-[14px] border border-cc-hairline bg-[var(--board)]"
                 >
                   {entry.imageData
                     ? <img src={entry.imageData} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
@@ -217,7 +217,7 @@ export default function AlbumScreen({ onBack, onPremium }: Props) {
       <Sheet open={open !== null} onClose={() => setOpen(null)} title={open ? `${open.emoji ? `${open.emoji} ` : ""}${open.word}` : ""} closeLabel={t("common.close")}>
         {open && (
           <div className="pb-4">
-            <div className="mx-auto aspect-square w-full max-w-[min(100%,48dvh)] overflow-hidden rounded-[18px] border border-cc-hairline bg-[#0A0A0A]">
+            <div className="mx-auto aspect-square w-full max-w-[min(100%,48dvh)] overflow-hidden rounded-[18px] border border-cc-hairline bg-[var(--board)]">
               {open.imageData
                 ? <img src={open.imageData} alt={`${t("album.drawing")}: ${open.word}`} className="size-full object-contain" />
                 : <span className="flex size-full items-center justify-center text-6xl" aria-hidden>{open.emoji || "🎨"}</span>}

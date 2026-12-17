@@ -1,16 +1,14 @@
-# Couple Chaos: design spec
+# Couple Chaos · Çilek ve Limon
 
-The menus use warm ivory paper and evergreen ink. Strawberry marks selection,
-sage identifies shared play, and honey marks rewards. Dark spruce surrounds
-the black canvas so artists keep their color choices and existing drawings.
-The cream bunny has a strawberry pin, mint scarf and four poses for drawing,
-waiting, judging and celebrating.
+One palette for all players. The Diva wears a strawberry clip and a pink bow.
+Use her pencil pose before play, glasses and notepad during judging, reluctant
+applause at 70 or above and a facepalm below 40.
 
 ## The one-screen rule
 
 Every main screen fits **one phone screen without vertical scrolling** at
 **390×844** (iPhone 14, insets 47/34) and **360×740** (small Android, insets 24/16),
-with safe areas respected. Long collections (badges, album, leaderboard, bet list,
+with safe areas respected. Long collections (badges, album, bet list,
 "our words") may scroll **inside a contained area**, but the screen always leads with
 a compact summary and keeps its primary action visible.
 
@@ -24,25 +22,20 @@ How screens achieve it:
 ## Tokens
 
 ### Colour
-| Token | Value | Use |
-|---|---|---|
-| `--cc-bg` | #FBF8F0 | App canvas |
-| `--cc-surface-1` | #FFFFFC | Cards, grouped lists |
-| `--cc-surface-2` | #F1EFE7 | Controls, secondary buttons, inputs |
-| `--cc-surface-3` | #E5E7DB | Pressed / selected controls |
-| `--cc-hairline` | #22493B1C | 1px borders, dividers |
-| `--cc-ink` | #193D37 | Primary text |
-| `--cc-ink-2` | #425D57 | Secondary text |
-| `--cc-ink-3` | #626F67 | Tertiary text, captions |
-| `--cc-pink` | #C84232 | Selection, strawberry details |
-| `--cc-gold` | #965706 | Tokens, rewards, Premium, the jury |
-| `--cc-violet` | #346E62 | Shared canvas mode, timers |
-| `--cc-green` | #216D52 | Correct guess |
-| `--cc-red` | #AE3627 | Errors and incorrect guesses on paper |
-| `--cc-paper` | #FFFBF0 | Signature paper (welcome, result, share) |
 
-Use `--accent` (#C34532) on ivory. The primary raised
-button pairs #1E594F with #FFFCF2. The active palette is defined in `mochi.css`.
+Define colours in `client/src/theme.ts`. Use the matching custom properties in
+components. Use literal pen colours from the theme on the shared canvas.
+
+| Token | Use |
+|---|---|
+| `--strawberry` | Home, judging, results, active accents |
+| `--ink` | Cards, secondary actions, all small text on strawberry and powder |
+| `--lemon` | One primary action, errors on ink, score ring 70–100 |
+| `--berry` | Hover, score ring below 40 |
+| `--white` | Text on ink, score ring 40–69, headings over 32px on strawberry |
+| `--blush` | Supporting text on ink |
+| `--powder` | Long lists, settings, profile, Premium |
+| `--success` | Correct guesses with white text |
 
 ### Type
 Outfit for display, numbers and text, Caveat for handwriting
@@ -89,7 +82,7 @@ Reserve soft radial light for the mascot, paper and the shared canvas.
 - **ScreenHeader**: 52px row. Leading 44px icon button (back/close), centred title
   (Headline, truncates) or none, trailing slot. Large titles live in the content.
 - **IconButton**: 44×44 circle on surface-2, 20px lucide icon, `aria-label` required.
-- **Button**: `primary` (pink, white, e2), `secondary` (surface-2, hairline),
+- **Button**: `primary` (lemon, ink, e2), `secondary` (surface-2, hairline),
   `ghost` (text only), `gold` (reward actions). Sizes `lg` 54px, `md` 46px.
   Min tap area 44px always. Disabled = 40% opacity.
 - **Card**: surface-1, radius 22, hairline. Used for grouped content, not decoration;
@@ -123,7 +116,7 @@ The preview is excluded from the production bundle.
 
 - Açılış · `?preview=launch&lang=tr`
 - Karşılama · `?preview=onboarding&lang=tr`
-- Anlatmayı öğren · `?preview=how&lang=tr`
+- Oyun kuralları · `?preview=how&lang=tr`
 - Çizmeyi öğren · `?preview=how&panel=step2&lang=tr`
 - Puanlamayı öğren · `?preview=how&panel=step3&lang=tr`
 - Giriş · `?preview=login&lang=tr`
@@ -132,21 +125,16 @@ The preview is excluded from the production bundle.
 - İlk profil · `?preview=profile&name=&lang=tr`
 - Ana ekran · `?preview=home&lang=tr`
 - Klasik oyun · `?preview=connect&lang=tr`
-- Tek kişilik oyun · `?preview=connect&variant=solo&lang=tr`
 - Ortak oyun kur · `?preview=connect&variant=codraw&lang=tr`
-- Günlük oyun · `?preview=connect&variant=daily&lang=tr`
 - İddia seç · `?preview=connect&panel=bet&lang=tr`
 - Kendi kelimelerin · `?preview=connect&cat=custom&panel=words&premiumUser=1&lang=tr`
 - Kodla katıl · `?preview=connect&panel=join&lang=tr`
-- Rastgele eşleş · `?preview=connect&panel=rules&lang=tr`
 - Davet kodu · `?preview=waiting&lang=tr`
 - Davet al · `?preview=invite&lang=tr`
 - Kapanmış oda · `?preview=invite&variant=closed&lang=tr`
 - Tur başlangıcı · `?preview=game&variant=start&lang=tr`
-- İpucu ver · `?preview=game&variant=describing&lang=tr`
-- İpuçlarını oku · `?preview=game&variant=describing&role=drawer&lang=tr`
-- Çiz ve tahmin et · `?preview=game&lang=tr`
-- Çizimi izle · `?preview=game&variant=watch_drawing&lang=tr`
+- Gizli kelimeyi çiz · `?preview=game&lang=tr`
+- Canlı çizimi izle ve tahminini yaz · `?preview=game&variant=watch_drawing&lang=tr`
 - Ortak tuval · `?preview=codraw&lang=tr`
 - Jüri · `?preview=judging&lang=tr`
 - Yüksek puan · `?preview=result&variant=high&lang=tr`
@@ -161,12 +149,8 @@ The preview is excluded from the production bundle.
 - Başarılar · `?preview=achievements&lang=tr`
 - Kazanılan rozet · `?preview=achievements&panel=earned&lang=tr`
 - Kilitli rozet · `?preview=achievements&panel=locked&lang=tr`
-- Günün sıralaması · `?preview=leaderboard&lang=tr`
-- İlk yarışmacı · `?preview=leaderboard&variant=empty&lang=tr`
-- Bağlantı hatası · `?preview=leaderboard&variant=offline&lang=tr`
 - Profil ve ayarlar · `?preview=profile&lang=tr`
 - Profili düzenle · `?preview=profile&panel=edit&lang=tr`
-- Jeton mağazası · `?preview=shop&lang=tr`
 - Premium · `?preview=premium&lang=tr`
 - Oyun limiti · `?preview=premium&variant=limit&lang=tr`
 - Üyelik · `?preview=premium&premiumUser=1&lang=tr`
@@ -178,6 +162,5 @@ The preview is excluded from the production bundle.
 - Sayfa bulunamadı · `?preview=missing&lang=tr`
 - Ortak geri sayım · `?preview=codraw&variant=count&lang=tr`
 - Ortak odaya katıl · `?preview=connect&variant=codraw&panel=join&lang=tr`
-- Günlük sonuç · `?preview=result&variant=daily&lang=tr`
 - İddia puanı · `?preview=result&variant=bet&lang=tr`
 - Puan animasyonu · `?preview=reveal&lang=tr`

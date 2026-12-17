@@ -35,9 +35,9 @@ export default function CountdownTimer({ duration, endsAt, size = "md", onComple
 
   // Color transitions based on time
   const getColor = () => {
-    if (progress > 0.5) return "#8B5CF6"; // purple - safe
-    if (progress > 0.25) return "#FBBF24"; // gold - warning
-    return "#FF1A6C"; // magenta - danger
+    if (progress > 0.5) return "var(--white)";
+    if (progress > 0.25) return "var(--lemon)";
+    return "var(--strawberry)";
   };
 
   useEffect(() => {
@@ -90,7 +90,7 @@ export default function CountdownTimer({ duration, endsAt, size = "md", onComple
           cy={outer / 2}
           r={radius}
           fill="none"
-          stroke={isUrgent ? "#FCA5A5" : getColor()}
+          stroke={isUrgent ? "var(--strawberry)" : getColor()}
           strokeWidth={stroke}
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}

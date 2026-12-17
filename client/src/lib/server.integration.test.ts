@@ -2,10 +2,8 @@
  * End-to-end: the real game server + two real GameSocket clients (the exact
  * transport code shipped in the app), talking over HTTP on localhost.
  */
-import { getDailyWord } from "./wordPool";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-process.env.DESCRIBE_SECONDS = "1";
 process.env.DRAW_SECONDS = "1";
 process.env.START_DELAY_MS = "40";
 process.env.LONG_POLL_MS = "1500";
@@ -17,8 +15,6 @@ process.env.RESULT_GRACE_MS = "1500";
 process.env.CO_DRAW_SECONDS = "2";
 process.env.CO_COUNTDOWN_SECONDS = "0";
 process.env.RANDOM_MATCH = "1";
-process.env.SOLO_DESCRIBE_SECONDS = "1";
-process.env.BOT_HINT_EVERY_MS = "600";
 process.env.DATA_DIR = `${process.env.TMPDIR || "/tmp"}/cc-test-${process.pid}`;
 delete process.env.ANTHROPIC_API_KEY;
 delete process.env.GROQ_API_KEY;
@@ -41,7 +37,7 @@ const EVENTS = [
   "watch_drawing", "live_stroke", "hint_received", "drawing_time_up", "generating_result", "show_result",
   "partner_disconnected", "join_error", "protocol_error",
   "co_draw_stroke", "co_draw_react", "co_draw_partner_ready", "co_draw_time_up",
-  "hint_rejected", "hint_options", "hint_option_used", "partner_guess",
+  "guess_rejected", "guess_closed", "partner_guess",
   "match_waiting", "match_cancelled", "report_received",
 ];
 
@@ -86,7 +82,7 @@ const TINY_JPEG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBg
 async function startedRoom(hostPremium = false) {
   const host = client();
   const guest = client();
-  host.socket.emit("create_room", { username: "Yusuf", avatar: "😎", mode: "classic", category: "funny", locale: "tr", premium: hostPremium });
+  host.socket.emit("create_room", { username: "Yusuf", avatar: "😎", mode: "classic", category: "funny", bet: hostPremium ? "breakfast" : "dishes", locale: "tr", premium: hostPremium });
   const created = await waitFor(host.log, "room_created");
   const code = created.data.code as string;
   guest.socket.emit("join_room", { code: code.toLowerCase(), username: "Elif", avatar: "🦄", locale: "tr" });
@@ -99,71 +95,69 @@ async function startedRoom(hostPremium = false) {
 describe("protocol 2 server with the real app transport", () => {
   it("marks rounds in a Premium player's room as free for both players", async () => {
     const { host, guest, code } = await startedRoom(true);
-    host.socket.emit("description_done", { code });
-    await waitFor(guest.log, "start_drawing");
+    host.socket.emit("submit_guess", { code, guess: (await waitFor(guest.log, "your_role")).data.word });
+    await waitFor(guest.log, "drawing_time_up");
     guest.socket.emit("submit_drawing", { code, imageData: TINY_JPEG, score: 50, comment: "ok" });
     expect((await waitFor(guest.log, "show_result")).data.premiumRoom).toBe(true);
     expect((await waitFor(host.log, "show_result")).data.premiumRoom).toBe(true);
   });
 
-  it("plays a full classic round: hints, drawing, shared result, then swaps roles", async () => {
-    const { host, guest, code } = await startedRoom();
-    expect(code).toMatch(/^[A-Z2-9]{6}$/);
-    expect((await waitFor(host.log, "player_joined")).data.partnerName).toBe("Elif");
-    expect((await waitFor(guest.log, "player_joined")).data.partnerName).toBe("Yusuf");
+  it("keeps the word private, relays live strokes and ends early once, then swaps roles", async () => {
+    const { host, guest, code } = await startedRoom(true);
+    const first = (await waitFor(guest.log, "your_role")).data;
+    expect(first.role).toBe("drawer");
+    expect(first.word).toBeTruthy();
+    expect((await waitFor(host.log, "your_role")).data).toMatchObject({ role: "guesser", word: null });
+    expect((await waitFor(host.log, "watch_drawing")).data).not.toHaveProperty("options");
+    expect((await waitFor(guest.log, "start_drawing")).data).not.toHaveProperty("options");
+    expect(host.log.every(({ data }) => !data?.wordEmoji && !data?.hintOptions)).toBe(true);
 
-    const hostRole = (await waitFor(host.log, "your_role")).data;
-    const guestRole = (await waitFor(guest.log, "your_role")).data;
-    expect(hostRole.role).toBe("describer");
-    expect(typeof hostRole.word).toBe("string");
-    expect(hostRole.word.length).toBeGreaterThan(0);
-    expect(guestRole.role).toBe("drawer");
-    expect(guestRole.word).toBeNull(); // the drawer must never receive the secret word
-    expect(hostRole.localEndsAt).toBeGreaterThan(Date.now() - 50);
+    host.socket.emit("live_stroke", { t: "x" });
+    guest.socket.emit("live_stroke", { t: "s", s: "a", w: 0.02, a: 0.7, p: [[0.5, 0.2]] });
+    expect((await waitFor(host.log, "live_stroke")).data.p).toEqual([[0.5, 0.2]]);
+    expect(guest.log.some(({event}) => event === "live_stroke")).toBe(false);
+    guest.socket.emit("submit_guess", { guess: first.word });
+    host.socket.emit("submit_guess", { guess: "my own typed answer", round: 1 });
+    expect((await waitFor(guest.log, "partner_guess")).data).toMatchObject({ correct: false, guess: "my own typed answer" });
+    expect(guest.log.some(({event}) => event === "drawing_time_up")).toBe(false);
 
-    host.socket.emit("send_hint", { code, text: "qqq zzz ipucu", id: "h1" });
-    const hint = await waitFor(guest.log, "hint_received");
-    expect(hint.data.text).toBe("qqq zzz ipucu");
-    expect(host.log.some((entry) => entry.event === "hint_received")).toBe(false);
-
-    host.socket.emit("description_done", { code });
-    const drawing = await waitFor(guest.log, "start_drawing");
-    expect(drawing.data.word).toBeUndefined();
-    expect(drawing.data.localEndsAt).toBeGreaterThan(Date.now());
-    expect((await waitFor(host.log, "watch_drawing")).data.timeLimit).toBe(1);
-
-    guest.socket.emit("submit_drawing", { code, imageData: TINY_JPEG, score: 64, comment: "Fena değil" });
-    const hostResult = (await waitFor(host.log, "show_result")).data;
-    const guestResult = (await waitFor(guest.log, "show_result")).data;
-    expect(hostResult.word).toBe(hostRole.word);
-    expect(typeof hostResult.wordEmoji).toBe("string");
-    expect(hostResult.wordEmoji.length).toBeGreaterThan(0);
-    expect(hostRole.wordEmoji).toBe(hostResult.wordEmoji); // describer sees the picture too
-    expect(guestRole.wordEmoji).toBeUndefined(); // the drawer must not
-    expect(guestResult.word).toBe(hostRole.word);
-    expect(hostResult.imageData).toBe(TINY_JPEG);
-    expect(hostResult.aiScore).toBe(64);
-    expect(hostResult.judgedBy).toBe("offline");
-    expect(host.log.filter((entry) => entry.event === "generating_result")).toHaveLength(1);
-    expect(guestResult.premiumRoom).toBe(false); // nobody has Premium: the round counts as a free game
-
-    guest.socket.emit("play_again", { code });
-    host.socket.emit("play_again", { code }); // both tapping must not skip a round
-    const hostRole2 = (await waitFor(host.log, "your_role", 2)).data;
-    const guestRole2 = (await waitFor(guest.log, "your_role", 2)).data;
-    expect(hostRole2.role).toBe("drawer");
-    expect(guestRole2.role).toBe("describer");
-    expect(guestRole2.round).toBe(2);
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    expect(host.log.filter((entry) => entry.event === "game_started")).toHaveLength(2);
-
+    host.socket.emit("submit_guess", { guess: "  " + first.word.toLocaleUpperCase("tr") + "  ", round: 1 });
+    host.socket.emit("submit_guess", { guess: "too late", round: 1 });
+    await waitFor(guest.log, "drawing_time_up");
+    expect(Date.now()).toBeLessThan(first.localEndsAt);
+    expect((await waitFor(host.log, "guess_closed")).data.round).toBe(1);
+    expect(guest.log.filter(({event}) => event === "partner_guess")).toHaveLength(2);
+    guest.socket.emit("submit_drawing", { code, round: 1, imageData: TINY_JPEG, score: 78, guess: "tampered" });
+    guest.socket.emit("submit_drawing", { code, round: 1, imageData: TINY_JPEG, score: 10 });
+    expect((await waitFor(host.log, "show_result")).data).toMatchObject({
+      guessCorrect: true, betPartner: 98, betMine: 0, bet: "breakfast", betRounds: 1, drew: false,
+    });
+    expect((await waitFor(guest.log, "show_result")).data).toMatchObject({ betMine: 98, betPartner: 0, drew: true });
+    host.socket.emit("play_again", { round: 1 });
+    expect((await waitFor(guest.log, "your_role", 2)).data).toMatchObject({ role: "guesser", word: null });
+    const second = (await waitFor(host.log, "your_role", 2)).data;
+    expect(second.role).toBe("drawer");
+    guest.socket.emit("submit_guess", { guess: second.word, round: 1 });
+    guest.socket.emit("submit_guess", { guess: "wrong again", round: 2 });
+    await waitFor(host.log, "drawing_time_up");
+    host.socket.emit("submit_drawing", { code, round: 2, score: 89, guess: second.word, imageData: TINY_JPEG });
+    expect((await waitFor(guest.log, "show_result", 2)).data).toMatchObject({
+      guessCorrect: false, betMine: 98, betPartner: 89, betRounds: 2, drew: false,
+    });
+    expect((await waitFor(host.log, "show_result", 2)).data).toMatchObject({ betMine: 89, betPartner: 98 });
+    guest.socket.emit("play_again", { round: 2 });
+    const next = (await waitFor(guest.log, "your_role", 3)).data;
+    host.socket.emit("submit_guess", { round: 3, guess: next.word });
+    await waitFor(guest.log, "drawing_time_up", 2);
+    guest.socket.emit("submit_drawing", { round: 3, score: 60, imageData: TINY_JPEG });
+    expect((await waitFor(guest.log, "show_result", 3)).data).toMatchObject({ betMine: 80, betPartner: 0, betRounds: 1 });
     host.socket.disconnect();
     guest.socket.disconnect();
-  }, 20_000);
+  }, 15000);
 
   it("finishes the round on the server even if nobody presses anything", async () => {
     const { host, guest } = await startedRoom();
-    // Nobody sends description_done or a drawing: server timers must carry the round to a result.
+    // Nobody sends a guess or drawing: server timers must carry the round to a result.
     await waitFor(guest.log, "start_drawing", 1, 5000);
     await waitFor(guest.log, "drawing_time_up", 1, 5000);
     const result = (await waitFor(host.log, "show_result", 1, 6000)).data;
@@ -217,79 +211,6 @@ describe("protocol 2 server with the real app transport", () => {
     const bad = await fetch(`${baseUrl}/api/events?after=0`, { headers: { ...headers, authorization: "Bearer wrong" } });
     expect(bad.status).toBe(401);
   }, 10_000);
-});
-
-describe("hints, tokens and guesses (classic)", () => {
-  it("blocks hints that contain the word, sells ready hints, and scores the drawer's guess", async () => {
-    const { host, guest, code } = await startedRoom();
-    const role = (await waitFor(host.log, "your_role")).data;
-    const word: string = role.word;
-    expect(role.hintOptions.map((option: { id: string }) => option.id)).toEqual(expect.arrayContaining(["letters", "first"]));
-    expect(JSON.stringify(role.hintOptions)).not.toContain(word); // only labels, never the answer
-
-    // 1) the word inside a hint is refused and never reaches the drawer
-    host.socket.emit("send_hint", { code, text: `bu bir ${word.toLowerCase()}`, id: "bad" });
-    const rejected = (await waitFor(host.log, "hint_rejected")).data;
-    expect(rejected.id).toBe("bad");
-    host.socket.emit("send_hint", { code, text: "qqq zzz", id: "ok" });
-    await waitFor(guest.log, "hint_received");
-    expect(guest.log.filter((entry) => entry.event === "hint_received").map((entry) => entry.data.id)).toEqual(["ok"]);
-
-    // 2) a ready hint goes to the drawer once
-    host.socket.emit("use_hint_option", { code, optionId: "first" });
-    host.socket.emit("use_hint_option", { code, optionId: "first" });
-    const used = (await waitFor(host.log, "hint_option_used")).data;
-    expect(used.options.find((option: { id: string }) => option.id === "first").used).toBe(true);
-    const firstLetter = (await waitFor(guest.log, "hint_received", 2)).data.text as string;
-    expect(firstLetter.endsWith(word.replace(/[^A-Za-z\u00C0-\u024F]/g, "")[0].toLocaleUpperCase("tr"))).toBe(true);
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(guest.log.filter((entry) => entry.event === "hint_received")).toHaveLength(2);
-
-    // 3) drawing starts with 4 options containing the word; the guess is live for the describer
-    host.socket.emit("description_done", { code });
-    const drawing = (await waitFor(guest.log, "start_drawing")).data;
-    expect(drawing.options).toHaveLength(4);
-    expect(drawing.options).toContain(word);
-    guest.socket.emit("submit_guess", { code, guess: "not-an-option" });
-    guest.socket.emit("submit_guess", { code, guess: word });
-    expect((await waitFor(host.log, "partner_guess")).data.guess).toBe(word);
-
-    // the drawing is relayed live to the describer (and only to the describer)
-    guest.socket.emit("live_stroke", { t: "s", s: "a1", c: "#FFFFFF", w: 0.01, a: 0.75, p: [[0.1, 0.1], [0.5, 0.5]] });
-    guest.socket.emit("live_stroke", { t: "u" });
-    host.socket.emit("live_stroke", { t: "x" }); // describer can't draw
-    const live = (await waitFor(host.log, "live_stroke")).data;
-    expect(live).toMatchObject({ t: "s", s: "a1", p: [[0.1, 0.1], [0.5, 0.5]] });
-    expect((await waitFor(host.log, "live_stroke", 2)).data).toEqual({ t: "u" });
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(host.log.filter((entry) => entry.event === "live_stroke")).toHaveLength(2);
-    expect(guest.log.filter((entry) => entry.event === "live_stroke")).toHaveLength(0);
-
-    // hints still flow while the partner draws
-    host.socket.emit("send_hint", { code, text: "qqq yine", id: "during" });
-    expect((await waitFor(guest.log, "hint_received", 3)).data.id).toBe("during");
-
-    guest.socket.emit("submit_drawing", { code, imageData: TINY_JPEG, score: 40, comment: "x" });
-    const result = (await waitFor(host.log, "show_result")).data;
-    expect(result.playerGuess).toBe(word);
-    expect(result.guessCorrect).toBe(true);
-    host.socket.disconnect();
-    guest.socket.disconnect();
-  }, 20_000);
-
-  it("marks a wrong guess as wrong", async () => {
-    const { host, guest, code } = await startedRoom();
-    const word = (await waitFor(host.log, "your_role")).data.word;
-    host.socket.emit("description_done", { code });
-    const drawing = (await waitFor(guest.log, "start_drawing")).data;
-    const wrong = drawing.options.find((option: string) => option !== word);
-    guest.socket.emit("submit_drawing", { code, imageData: TINY_JPEG, score: 40, comment: "x", guess: wrong });
-    const result = (await waitFor(guest.log, "show_result")).data;
-    expect(result.playerGuess).toBe(wrong);
-    expect(result.guessCorrect).toBe(false);
-    host.socket.disconnect();
-    guest.socket.disconnect();
-  }, 20_000);
 });
 
 describe("Ortak Tuval (co-draw) mode", () => {
@@ -380,12 +301,12 @@ describe("random match", () => {
     await waitFor(a.log, "your_role");
     expect(b.log.some((entry) => entry.event === "room_created" || entry.event === "room_joined")).toBe(false);
 
-    // strangers can't swap contacts through hints
-    const describer = (await waitFor(a.log, "your_role")).data.role === "describer" ? a : c;
-    describer.socket.emit("send_hint", { text: "insta: yusuf_123", id: "h1" });
-    describer.socket.emit("send_hint", { text: "0532 123 45 67", id: "h2" });
-    expect((await waitFor(describer.log, "hint_rejected")).data.message).toContain("sosyal medya");
-    await waitFor(describer.log, "hint_rejected", 2);
+    // Private contact details are also blocked in typed guesses.
+    const guesser = (await waitFor(a.log, "your_role")).data.role === "guesser" ? a : c;
+    guesser.socket.emit("submit_guess", { guess: "insta: yusuf_123" });
+    guesser.socket.emit("submit_guess", { guess: "0532 123 45 67" });
+    expect((await waitFor(guesser.log, "guess_rejected")).data.message).toContain("sosyal medya");
+    await waitFor(guesser.log, "guess_rejected", 2);
 
     // a random room can't be joined by code
     const d = client();
@@ -421,6 +342,7 @@ describe("invite links and replay strokes", () => {
     await waitFor(guest.log, "room_joined");
     expect(await (await fetch(`${baseUrl}/api/room/${code}`)).json()).toEqual({ open: false }); // full now
     const drawer = (await Promise.race([waitFor(host.log, "start_drawing", 1, 8000).then(() => host), waitFor(guest.log, "start_drawing", 1, 8000).then(() => guest)]));
+    await waitFor(drawer.log, "drawing_time_up");
     drawer.socket.emit("submit_drawing", {
       code, imageData: TINY_JPEG, score: 40, comment: "x", aspect: 0.6,
       strokes: [{ c: "#FF1A6C", w: 0.02, p: [[0.1, 0.2], [0.5, 0.55555], [9, -3]] }, { c: "javascript:", w: 99, p: [["a", 1]] }],
@@ -432,122 +354,23 @@ describe("invite links and replay strokes", () => {
   }, 15_000);
 });
 
-describe("solo vs AI", () => {
-  it("the AI gives hints, the player draws and guesses, rounds keep coming", async () => {
+describe("February release scope", () => {
+  it("does not offer solo or daily modes", async () => {
+    const response = await fetch(`${baseUrl}/api/health`);
+    expect((await response.json()).features).toMatchObject({ solo: false, leaderboard: false });
     const me = client();
-    me.socket.emit("start_solo", { username: "Yusuf", avatar: "😎", category: "animals", locale: "tr" });
-    expect((await waitFor(me.log, "room_joined")).data).toMatchObject({ role: "guest", solo: true });
-    expect((await waitFor(me.log, "player_joined")).data).toMatchObject({ partnerName: "Yapay Zekâ", partnerAvatar: "🤖" });
-    expect((await waitFor(me.log, "your_role")).data.role).toBe("drawer");
-    const firstHint = (await waitFor(me.log, "hint_received")).data;
-    // the player picked the theme, so the offline bot doesn't waste a hint repeating it
-    expect(firstHint.text).not.toContain("Evcil Hayvanlar");
-    const options = (await waitFor(me.log, "start_drawing")).data.options as string[];
-    expect(options).toHaveLength(4);
-    // Hints keep coming AFTER the canvas opens (they used to stop when drawing began)
-    const drawingAt = me.log.findIndex((entry) => entry.event === "start_drawing");
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    const later = me.log.slice(drawingAt).filter((entry) => entry.event === "hint_received").map((entry) => entry.data.text as string);
-    expect(later.length).toBeGreaterThanOrEqual(1);
-    const all = me.log.filter((entry) => entry.event === "hint_received").map((entry) => entry.data.text as string).join(" ");
-    expect(all).toMatch(/harf/); // letter count / first letter giveaways arrive
-    me.socket.emit("submit_drawing", { imageData: TINY_JPEG, score: 50, comment: "x", guess: options[0] });
-    const result = (await waitFor(me.log, "show_result")).data;
-    expect(result.solo).toBe(true);
-    expect(typeof result.guessCorrect).toBe("boolean");
-    // Round 2: roles swap — the player gives hints, the AI draws live and guesses.
-    me.socket.emit("play_again", {});
-    const role2 = (await waitFor(me.log, "your_role", 2)).data;
-    expect(role2.role).toBe("describer");
-    expect(role2.word).toBeTruthy();
-    me.socket.emit("send_hint", { text: "evde yaşar", id: "s1" });
-    me.socket.emit("description_done", {});
-    await waitFor(me.log, "watch_drawing");
-    const guess = (await waitFor(me.log, "partner_guess")).data.guess;
-    expect(typeof guess).toBe("string");
-    expect((await waitFor(me.log, "live_stroke")).data).toEqual({ t: "x" });
-    expect((await waitFor(me.log, "live_stroke", 2)).data).toMatchObject({ t: "s", a: 0.75 });
-    const result2 = (await waitFor(me.log, "show_result", 2)).data;
-    expect(result2.imageData).toMatch(/^data:image\/png;base64,iVBORw0KGgo/);
-    expect(result2.playerGuess).toBe(guess);
-    expect(result2.guessCorrect).toBe(guess === role2.word);
-
-    // Round 3: back to the AI giving hints
-    me.socket.emit("play_again", {});
-    expect((await waitFor(me.log, "your_role", 3)).data.role).toBe("drawer");
+    me.socket.emit("start_solo", {});
+    me.socket.emit("play_again", { solo: true });
+    await waitFor(me.log, "join_error");
+    expect(me.log.some(({event}) => event === "game_started")).toBe(false);
     me.socket.disconnect();
-  }, 20_000);
-});
-
-describe("solo play again after the room is gone", () => {
-  it("starts a fresh solo game instead of failing", async () => {
-    const me = client();
-    me.socket.emit("start_solo", { username: "Yusuf", avatar: "😎", category: "food", locale: "tr" });
-    await waitFor(me.log, "room_joined");
-    me.socket.emit("cancel_room", {}); // e.g. the room was dropped while the app was in the background
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    me.socket.emit("play_again", { solo: true, category: "food", username: "Yusuf", avatar: "😎", locale: "tr" });
-    expect((await waitFor(me.log, "room_joined", 2)).data).toMatchObject({ solo: true });
-    expect((await waitFor(me.log, "your_role")).data.role).toBe("drawer");
-    expect(me.log.some((entry) => entry.event === "join_error")).toBe(false);
-    me.socket.disconnect();
-  }, 10_000);
-
+  });
   it("a lost two-player room still says so", async () => {
     const me = client();
     me.socket.emit("play_again", { code: "ABCDEF" });
     expect((await waitFor(me.log, "join_error")).data.message).toContain("oda");
     me.socket.disconnect();
   });
-});
-
-describe("daily challenge leaderboard", () => {
-  it("ranks AI-judged daily results and never reveals the word", async () => {
-    // Fake AI provider for this test only
-    process.env.GROQ_API_KEY = "test";
-    process.env.AI_PROVIDER = "groq";
-    const realFetch = globalThis.fetch;
-    let nextScore = 77;
-    vi.stubGlobal("fetch", async (input: any, init?: any) => {
-      const url = String(input?.url || input);
-      if (!url.includes("groq.com")) return realFetch(input, init);
-      // Step 1 (with the image) is blind; step 2 (text) writes the joke.
-      const content = String(init?.body || "").includes("do NOT know")
-        ? JSON.stringify({ guesses: [{ label: getDailyWord("en").word, confidence: nextScore }, { label: "potato", confidence: 20 }], looks_like: "a melted tax inspector" })
-        : JSON.stringify({ recognisable: true, guess: "erimiş müfettiş", comment: "Jüri istifa etti 🎭" });
-      return new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200, headers: { "content-type": "application/json" } });
-    });
-    try {
-      const host = client(); const guest = client();
-      host.socket.emit("create_room", { username: "Ada", avatar: "🦊", mode: "classic", category: "daily_challenge", locale: "tr" });
-      const code = (await waitFor(host.log, "room_created")).data.code;
-      guest.socket.emit("join_room", { code, username: "Can", avatar: "🐺", locale: "tr" });
-      await waitFor(guest.log, "start_drawing", 1, 8000);
-      guest.socket.emit("submit_drawing", { code, imageData: TINY_JPEG, score: 5, comment: "x" });
-      const result = (await waitFor(guest.log, "show_result", 1, 8000)).data;
-      expect(result.aiScore).toBe(77);
-      expect(result.dailyRank).toBe(1);
-
-      nextScore = 90;
-      const solo = client();
-      solo.socket.emit("start_solo", { username: "Zeynep", avatar: "🌸", category: "daily_challenge", locale: "tr" });
-      await waitFor(solo.log, "start_drawing", 1, 8000);
-      solo.socket.emit("submit_drawing", { imageData: TINY_JPEG, score: 5, comment: "x" });
-      expect((await waitFor(solo.log, "show_result", 1, 8000)).data.dailyRank).toBe(1);
-
-      const board = await (await realFetch(`${baseUrl}/api/leaderboard`)).json();
-      expect(board.entries.slice(0, 2)).toMatchObject([
-        { rank: 1, names: "Zeynep", score: 90, solo: true },
-        { rank: 2, names: "Ada & Can", avatars: "🦊🐺", score: 77, solo: false },
-      ]);
-      expect(JSON.stringify(board)).not.toContain(result.word);
-      [host, guest, solo].forEach((item) => item.socket.disconnect());
-    } finally {
-      vi.stubGlobal("fetch", realFetch);
-      delete process.env.GROQ_API_KEY;
-      delete process.env.AI_PROVIDER;
-    }
-  }, 20_000);
 });
 
 describe("fair AI scoring (blind look)", () => {

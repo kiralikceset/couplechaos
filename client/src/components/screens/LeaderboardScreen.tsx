@@ -33,7 +33,7 @@ function avatarSize(avatars: string, first: boolean): string {
   return first ? "text-[30px]" : "text-[22px]";
 }
 
-const MEDAL_COLORS = ["#FBBF24", "#CBD5E1", "#F59E0B99"];
+const MEDAL_COLORS = ["var(--lemon)", "var(--blush)", "var(--strawberry)"];
 
 export default function LeaderboardScreen({ onBack, onPlayDaily }: Props) {
   const { t } = useLocale();

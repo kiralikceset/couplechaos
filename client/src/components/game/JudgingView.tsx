@@ -17,7 +17,7 @@ function Check() {
       <path
         d="M3.5 8.5 6.5 11.5 12.5 4.5"
         fill="none"
-        stroke="#07060A"
+        stroke="var(--ink)"
         strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -91,17 +91,17 @@ export default function JudgingView({ image }: { image: string | null }) {
               <span
                 className={`size-6 shrink-0 rounded-full flex items-center justify-center transition-colors duration-300 ${
                   state === "done"
-                    ? "bg-[#FBBF24]"
+                    ? "bg-[var(--lemon)]"
                     : state === "active"
-                      ? "border-2 border-[#8B5CF6]"
-                      : "border-2 border-[#2A2533]"
+                      ? "border-2 border-[var(--lemon)]"
+                      : "border-2 border-[var(--blush)]"
                 }`}
               >
                 {state === "done" ? (
                   <Check />
                 ) : state === "active" ? (
                   <motion.span
-                    className="size-2 rounded-full bg-[#8B5CF6]"
+                    className="size-2 rounded-full bg-[var(--lemon)]"
                     animate={
                       reduceMotion ? undefined : { opacity: [1, 0.3, 1] }
                     }
@@ -110,7 +110,7 @@ export default function JudgingView({ image }: { image: string | null }) {
                 ) : null}
               </span>
               <span
-                className={`text-[0.95rem] font-semibold transition-colors duration-300 ${state === "todo" ? "text-[#5E5869]" : "text-cc-ink"}`}
+                className={`text-[0.95rem] font-semibold transition-colors duration-300 ${state === "todo" ? "text-cc-ink-3" : "text-cc-ink"}`}
               >
                 {label}
               </span>

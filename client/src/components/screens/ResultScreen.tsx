@@ -8,14 +8,14 @@ import {haptic,time,useReducedMotion,springs} from "@/lib/motion";
  */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Check, ChevronRight, Clapperboard, Flag, Palette, RotateCcw, Share, Ticket, Timer, Trophy, X } from "lucide-react";
-import { Badge, Button, CoinIcon, IconButton, ProgressOverlay, Screen, StatGroup } from "@/components/ui/cc";
+import { Check, Clapperboard, Flag, Palette, RotateCcw, Share, Ticket, Timer, X } from "lucide-react";
+import { Badge, Button, IconButton, ProgressOverlay, Screen } from "@/components/ui/cc";
 import { m as motion } from "framer-motion";
 import type { GameResult } from "@/pages/GameApp";
 import { useLocale } from "@/contexts/LocaleContext";
 import { track } from "@/lib/analytics";
 import { playSuccess, playTap, playWordReveal, playError } from "@/lib/sounds";
-import { getRoast, getScoreLabel, getScoreColor } from "@/lib/aiRoast";
+import { getRoast, getScoreLabel } from "@/lib/aiRoast";
 import { shareOrDownloadFile, shareOrDownloadImage } from "@/lib/imageUtils";
 import { canMakeVideo, makeReplayVideo, makeResultCard } from "@/lib/replayVideo";
 import { maybeAskForReview } from "@/lib/review";
@@ -23,7 +23,6 @@ import { getProfile } from "@/lib/gameData";
 import { betLine, betOutcome } from "@/lib/bets";
 import { foldText } from "@/lib/hintFilter";
 import { recordScore } from "@/lib/scoreStats";
-import { getStreakData } from "@/lib/retention";
 import { getRemainingFreeGames, isPeakPaywallMoment, isPremiumUser, premiumOffered } from "@/lib/premium";
 import { toast } from "sonner";
 
@@ -34,23 +33,22 @@ interface Props {
   partnerName?: string | null;
   /** Only for random matches: report + block the stranger. */
   onReport?: () => void;
-  /** Daily challenge: open today's leaderboard. */
-  onLeaderboard?: () => void;
   /** Last free game finished: open the Premium offer (source limit_peak). */
   onPeakOffer?: () => void;
 }
 
-export default function ResultScreen({ result, onPlayAgain, onHome, onReport, onLeaderboard, onPeakOffer, partnerName }: Props) {
+export default function ResultScreen({ result, onPlayAgain, onHome, onReport, onPeakOffer, partnerName }: Props) {
   const { t, locale } = useLocale();
   const score = useRef(Number.isFinite(result.aiScore) ? Math.max(1, Math.min(100, Math.round(result.aiScore!))) : 3).current;
   const comment = useRef(result.aiComment || getRoast(score, result.word)).current;
   const quiet = useReducedMotion();
   const classic = result.mode !== "co-draw" && result.guessCorrect !== undefined;
   const correct = classic && !!result.guessCorrect;
-  const color = getScoreColor(score);
-  // Your progress: average of recent rounds, best ever, daily streak. Rounds the AI drew don't count.
-  const stats = useRef(result.botDrew ? null : recordScore(score, `${result.word}|${result.imageData?.length || 0}|${(result.imageData || "").slice(-24)}`)).current;
-  const streak = useRef(getStreakData().currentStreak).current;
+  // Record only the artist’s score once per result.
+  useEffect(() => {
+    if (result.drew !== false) recordScore(score, `${result.word}|${result.imageData?.length || 0}|${(result.imageData || "").slice(-24)}`);
+  }, [result, score]);
+
 
   useEffect(() => {
     if (correct) { playSuccess(); if(score<80 && score>=40) haptic("success"); }
@@ -67,23 +65,24 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
   }, [correct, score]);
 
   // The last free game of the day (rounds in a Premium player's room are free and never count).
-  const peak = useRef(!!onPeakOffer && !result.premiumRoom && isPeakPaywallMoment(getRemainingFreeGames(), isPremiumUser(), premiumOffered())).current;
+  const peak = useRef(result.betRounds !== 1 && !!onPeakOffer && !result.premiumRoom && isPeakPaywallMoment(getRemainingFreeGames(), isPremiumUser(), premiumOffered())).current;
   const [videoProgress, setVideoProgress] = useState<number | null>(null);
 
   // Pre-game bet: who owes what. Only classic rounds with a person have a loser.
   const bet = betOutcome(
     result.bet,
-    { classic: classic && !result.solo, mine: result.betMine ?? 0, partner: result.betPartner ?? 0, rounds: result.betRounds ?? 0 },
+    { classic, mine: result.betMine ?? 0, partner: result.betPartner ?? 0, rounds: result.betRounds ?? 0 },
     locale,
     (partnerName || "").trim() || t("bet.partnerFallback"),
   );
   const betText = betLine(bet, t);
+  const winner = bet.kind === "win" ? t("classic.win") : bet.kind === "lose"
+    ? t("classic.winner").replace("{name}", bet.name) : t("classic.drawn");
 
-  // "Yusuf 💞 Elif" (or "Yusuf 🤖 Yapay Zekâ" against the AI)
   const playerNames = () => {
     const me = getProfile().username.trim();
     const partner = (partnerName || "").trim();
-    if (me && partner) return `${me} ${result.solo ? "🤖" : "💞"} ${partner}`;
+    if (me && partner) return `${me} 💞 ${partner}`;
     return me || partner || undefined;
   };
 
@@ -150,12 +149,12 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
 
   const verdict = classic
     ? correct
-      ? { icon: <Check className="size-4" strokeWidth={3} />, title: result.botDrew ? t("result.aiRight") : t("result.guessCorrect").replace(/\s*🎯\s*$/, ""), box: "bg-cc-green text-[#07240F]", sub: "text-[#07240F]/75" }
+      ? { icon: <Check className="size-4" strokeWidth={3} />, title: t("result.guessCorrect").replace(/\s*🎯\s*$/, ""), box: "bg-cc-green text-white", sub: "text-white" }
       : result.playerGuess
-        ? { icon: <X className="size-4" strokeWidth={3} />, title: result.botDrew ? t("result.aiWrong") : t("result.guessWrong").replace(/\s*❌\s*$/, ""), box: "bg-cc-surface-2 text-cc-red", sub: "text-cc-ink-3" }
+        ? { icon: <X className="size-4" strokeWidth={3} />, title: t("result.guessWrong").replace(/\s*❌\s*$/, ""), box: "bg-cc-surface-2 text-cc-red", sub: "text-cc-red" }
         : { icon: <Timer className="size-4" />, title: t("result.guessNone").replace(/\s*🤷\s*$/, ""), box: "bg-cc-surface-2 text-cc-ink", sub: "text-cc-ink-3" }
     : null;
-  const drawingLabel = result.botDrew ? t("result.aiDrawing") : t("result.yourDrawing");
+  const drawingLabel = result.drew === false ? t("classic.theirArt") : t("result.yourDrawing");
   const longWord = result.word.length > 16;
 
   return (
@@ -170,16 +169,6 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
         </div>
         <div className="flex-1"/>
         <div className="flex min-w-11 items-center justify-end gap-2">
-          {result.dailyRank && (
-            <button
-              onClick={() => { playTap(); onLeaderboard?.(); }}
-              className="cc-press flex h-11 items-center gap-1.5 rounded-full bg-cc-gold/15 pl-3 pr-2.5 text-[13px] font-bold text-cc-gold"
-            >
-              <Trophy className="size-4" aria-hidden />
-              {t("board.rank").replace("{rank}", String(result.dailyRank)).replace("{total}", String(result.dailyTotal || result.dailyRank))}
-              <ChevronRight className="size-4" aria-hidden />
-            </button>
-          )}
           {onReport && (
             <IconButton label={t("report.link")} onClick={() => { playTap(); onReport(); }} className="text-cc-red">
               <Flag className="size-[18px]" aria-hidden />
@@ -191,12 +180,12 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
       <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-2.5 px-5 pb-1">
         {/* Word + verdict */}
         <div className="verdict-title cc-in -mt-1 shrink-0 text-center">
-          {!result.dailyRank && !onReport && <Muse className="judge-pin" mood={score>=80?"win":"judge"}/>}
+          {!onReport && <Muse className="judge-pin" mood={score >= 70 ? "win" : score < 40 ? "low" : "judge"}/>}
           <p className="truncate text-[12px] font-semibold uppercase tracking-[0.08em] text-cc-ink-3">
-            {result.mode === "co-draw" ? t("co.resultTitle") : t("result.wordWas")}
+            {result.betRounds === 2 ? t("classic.final") : result.betRounds === 1 ? t("classic.first") : result.mode === "co-draw" ? t("co.resultTitle") : t("result.wordWas")}
           </p>
           <h1 data-correct={classic?correct:undefined} className={`line-clamp-2 break-words font-display font-bold leading-[1.05] tracking-[-0.02em] ${longWord ? "text-[26px]" : "text-[34px]"}`}>
-            {result.word}
+            {result.betRounds === 2 ? winner : result.word}
           </h1>
           {verdict && (
             <motion.div
@@ -208,13 +197,9 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-black/15" aria-hidden>{verdict.icon}</span>
               <span className="min-w-0 truncate text-[14px] font-bold">
                 {verdict.title}
-                {result.playerGuess && <span className={`font-medium ${verdict.sub}`}> · {t("result.guessLabel")}: {result.playerGuess}</span>}
+                <span className={`font-medium ${verdict.sub}`}> · {result.betRounds === 2 && !correct && result.playerGuess ? result.playerGuess + " → " + result.word : result.playerGuess || result.word}</span>
               </span>
-              {!!result.tokensEarned && (
-                <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#07060A] py-0.5 pl-1 pr-2 text-[12px] font-bold text-cc-gold">
-                  <CoinIcon size={16} />+{result.tokensEarned}
-                </span>
-              )}
+              {correct && <strong className="bonus">+20</strong>}
             </motion.div>
           )}
         </div>
@@ -228,7 +213,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
             <span className="cc-tape -top-2.5 left-1/2 -ml-9 -rotate-3" aria-hidden />
             {/* The drawing stays square while there is room, and gives way (never the jury's line) when there isn't. */}
             <div className="print-art relative aspect-square min-h-0 w-full shrink">
-              <div className="relative size-full overflow-hidden rounded-[3px] bg-[#0A0A0A]">
+              <div className="relative size-full overflow-hidden rounded-[3px] bg-[var(--board)]">
                 {result.imageData
                   ? <img src={result.imageData} alt={drawingLabel} className="size-full object-contain" />
                   : <div className="flex size-full items-center justify-center text-cc-ink-3"><Palette className="size-10" aria-hidden /></div>}
@@ -237,33 +222,24 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
               <ScoreReveal value={score} label={t("result.drawingScore")+" "+score+"/100, "+getScoreLabel(score)} />
             </div>
             {/* The real thing */}
-            <div className="absolute -right-3 top-6 flex w-[27%] rotate-[5deg] flex-col items-center rounded-[14px] border border-white/10 bg-[#1C1824] px-1 pb-1.5 pt-2 shadow-[0_14px_24px_-12px_rgba(0,0,0,0.8)]">
+            <div className="absolute -right-3 top-6 flex w-[27%] rotate-[5deg] flex-col items-center rounded-[14px] border border-white/10 bg-[var(--ink)] px-1 pb-1.5 pt-2 shadow-[0_14px_24px_-12px_rgba(0,0,0,0.8)]">
               <span className="text-[clamp(26px,9cqw,44px)] leading-none" role="img" aria-label={result.word}>{result.wordEmoji || "❓"}</span>
               <span className="cc-hand mt-1 line-clamp-2 max-w-full px-0.5 text-center text-[14px] leading-[13px] text-white/65">{t("result.reality")}</span>
             </div>
             {/* The jury, handwritten */}
-            <figcaption className="cc-hand mt-3.5 shrink-0 pr-8 text-[20px] leading-[21px] text-[#07060A]"><VerdictLine text={comment}/></figcaption>
+            <figcaption className="cc-hand mt-3.5 shrink-0 pr-8 text-[20px] leading-[21px] text-white"><VerdictLine text={comment}/></figcaption>
           </figure>
         </div>
 
-        {/* Score label + your progress */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay:quiet?0:time.reveal }} className="shrink-0">
-          <div className="mb-1.5 flex items-center justify-center gap-2">
-            <span className="text-[13px] font-bold" style={{ color }}>{getScoreLabel(score)}</span>
-            {stats?.newBest && <Badge>{t("result.newBest")}</Badge>}
+        {classic && result.betRounds ? (
+          <div className="match-tally">
+            <div><span>{t("classic.you")}</span><b>{result.betMine || "–"}</b></div>
+            <p>{score}{correct ? " + 20" : " + 0"}<small>{t("classic.points")}</small></p>
+            <div><span>{partnerName || t("game.partner")}</span><b>{result.betPartner || "–"}</b></div>
           </div>
-          {stats && (
-            <dl>
-              <StatGroup
-                items={[
-                  { label: t("result.average"), value: String(stats.average) },
-                  { label: t("result.best"), value: String(stats.best) },
-                  { label: t("result.streak"), value: streak===1?"1 "+t("common.oneDay"):t("result.days").replace("{n}", String(streak)) },
-                ]}
-              />
-            </dl>
-          )}
-        </motion.div>
+        ) : (
+          <div className="text-center font-bold">{getScoreLabel(score)}</div>
+        )}
 
         {/* Bet ticket */}
         {betText && (
@@ -284,7 +260,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
       <footer className="relative z-10 shrink-0 px-5 pb-4 pt-3">
         {peak && <p className="mb-2 text-center text-[12px] font-medium text-cc-gold">{t("result.lastFreeNote")}</p>}
         <Button onClick={() => { playTap(); if (peak) onPeakOffer?.(); else onPlayAgain(); }} className="w-full" icon={<RotateCcw className="size-[18px] shrink-0" aria-hidden />}>
-          {peak ? t("result.oneMore") : t("result.playAgain")}
+          {result.betRounds === 1 ? t("classic.swap") : peak ? t("result.oneMore") : t("result.playAgain")}
         </Button>
         <div className={`mt-2 grid gap-2 ${peak ? "grid-cols-3" : "grid-cols-2"}`}>
           {peak && (
@@ -292,7 +268,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
               {t("result.tomorrow")}
             </Button>
           )}
-          <Button variant="secondary" size="md" onClick={() => void handleVideo()} disabled={videoProgress !== null} className="text-cc-gold" icon={<Clapperboard className="size-4 shrink-0" aria-hidden />}>
+          <Button variant="secondary" size="md" onClick={() => void handleVideo()} disabled={videoProgress !== null} icon={<Clapperboard className="size-4 shrink-0" aria-hidden />}>
             {t("result.video")}
           </Button>
           <Button variant="secondary" size="md" onClick={() => void handleSave()} disabled={!result.imageData || cardBusy} icon={<Share className="size-4 shrink-0 text-cc-ink-2" aria-hidden />}>

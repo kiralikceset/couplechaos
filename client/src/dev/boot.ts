@@ -38,7 +38,6 @@ export async function boot(root: Root) {
   localStorage.setItem("cc_game_server_url", "https://preview.invalid");
   localStorage.setItem("cc_onboarded", "true");
   localStorage.setItem("cc_feature_purchases", "1");
-  localStorage.setItem("cc_tokens", "47");
   localStorage.setItem(
     "couple_chaos_profile",
     JSON.stringify({

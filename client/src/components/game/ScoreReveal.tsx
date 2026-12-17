@@ -6,6 +6,7 @@ import {
   scoreReveal,
   ringColor,
 } from "@/lib/motion";
+import { palette } from "@/theme";
 import { playConfetti } from "@/lib/sounds";
 
 /** Keep per-frame writes local. Rendering the result again can also rerun stat lookups. */
@@ -101,7 +102,7 @@ function Sparkles() {
           220 + Math.sin(angle) * d + p * p * 145
         );
         ctx.rotate(angle + spin * p);
-        ctx.fillStyle = ["#FF1A6C", "#FBBF24", "#FFF9F2", "#FE799D"][i % 4];
+        ctx.fillStyle = [palette.strawberry, palette.lemon, palette.white, palette.blush][i % 4];
         ctx.fillRect(-2, -h / 2, 4, h);
         ctx.restore();
       });

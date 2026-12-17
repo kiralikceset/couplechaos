@@ -87,7 +87,7 @@ export default function LoginScreen({ onSignedIn }: Props) {
               whileTap={{ scale: 0.98 }}
               onClick={() => void handleProviderLogin("apple")}
               disabled={busy !== null}
-              className="w-full h-[54px] flex items-center justify-center gap-3 bg-[#F7F3FF] text-black font-semibold text-base rounded-2xl disabled:opacity-60"
+              className="w-full h-[54px] flex items-center justify-center gap-3 bg-cc-surface-2 text-white font-semibold text-base rounded-2xl disabled:opacity-60"
             >
               <svg width="18" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true">
                 <path d="M13.545 10.239c-.022-2.234 1.823-3.306 1.906-3.358-.037-.054-1.494-2.159-3.816-2.159-1.624 0-2.94.968-3.726.968-.81 0-2.04-.943-3.36-.918C2.612 4.797.877 6.093.877 8.874c0 1.661.645 3.42 1.44 4.56.79 1.14 1.657 2.293 2.84 2.25 1.14-.044 1.57-.737 2.95-.737 1.36 0 1.75.737 2.95.713 1.23-.02 1.98-1.16 2.76-2.3.87-1.32 1.23-2.6 1.25-2.67-.027-.01-2.4-.92-2.42-3.65l-.1-.8z"/>
@@ -106,13 +106,13 @@ export default function LoginScreen({ onSignedIn }: Props) {
               whileTap={{ scale: 0.97 }}
               onClick={() => void handleProviderLogin("google")}
               disabled={busy !== null}
-              className="w-full h-[54px] flex items-center justify-center gap-3 bg-[#131314] text-[#E3E3E3] font-semibold text-base rounded-2xl border border-[#8E918F] disabled:opacity-60"
+              className="w-full h-[54px] flex items-center justify-center gap-3 bg-cc-surface-2 text-white font-semibold text-base rounded-2xl border border-[var(--blush)] disabled:opacity-60"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="var(--google-blue)"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="var(--google-green)"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="var(--google-yellow)"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="var(--google-red)"/>
               </svg>
               {busy === "google" ? t("login.signingIn") : t("login.google")}
             </motion.button>
@@ -125,7 +125,7 @@ export default function LoginScreen({ onSignedIn }: Props) {
             className={`w-full h-[54px] flex items-center justify-center gap-3 font-semibold text-base rounded-2xl disabled:opacity-60 ${
               providers.length || useWebGoogle
                 ? "bg-cc-surface-2 text-cc-ink border border-cc-hairline"
-                : "bg-cc-pink text-white"
+                : "cc-e2"
             }`}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

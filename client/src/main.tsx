@@ -2,10 +2,13 @@ import { createRoot } from "react-dom/client";
 import App, { prepareStartup } from "./App";
 import { init as initAnalytics, track } from "./lib/analytics";
 import "./index.css";
+import { applyPalette } from "./theme";
 import "./studio.css";
 import "./mochi.css";
+import "./surfaces.css";
 import {bindFeedback} from "@/lib/motion";
 
+applyPalette(document.documentElement);
 const unbind = bindFeedback();
 if(import.meta.hot) import.meta.hot.dispose(unbind);
 const root = createRoot(document.getElementById("root")!);

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="cc_launch">#FF3D7F</color>
 
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
@@ -13,9 +14,9 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
-        <item name="android:windowBackground">#FBF8F0</item>
-        <item name="android:statusBarColor">#FBF8F0</item>
-        <item name="android:navigationBarColor">#FBF8F0</item>
+        <item name="android:windowBackground">@color/cc_launch</item>
+        <item name="android:statusBarColor">@color/cc_launch</item>
+        <item name="android:navigationBarColor">@color/cc_launch</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
@@ -24,7 +25,7 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <item name="windowSplashScreenBackground">#FBF8F0</item>
+        <item name="windowSplashScreenBackground">@color/cc_launch</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <!-- The icon is only the pencils; give it the violet disc of the launcher icon. -->
         <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_icon_background</item>

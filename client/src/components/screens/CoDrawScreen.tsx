@@ -1,3 +1,4 @@
+import { palette, sharedPens } from "@/theme";
 /**
  * "Ortak Tuval" — both partners draw on ONE canvas at the same time.
  *
@@ -41,12 +42,12 @@ interface FloatingEmoji {
   x: number;
 }
 
-const COLORS = ["#FF1A6C", "#60A5FA", "#FFFFFF", "#FBBF24", "#4ADE80", "#8B5CF6", "#F87171"];
-const SEAT_COLORS = ["#FF1A6C", "#60A5FA"];
+const COLORS = sharedPens;
+const SEAT_COLORS = [palette.strawberry, palette.lemon];
 const WIDTHS = [0.008, 0.016, 0.03];
 const REACTIONS = ["😂", "🔥", "😱", "😍", "🤡", "👏"];
 const FLUSH_MS = 50;
-const BG = "#0a0a0a";
+const BG = palette.board;
 
 export default function CoDrawScreen({
   word,
@@ -351,7 +352,7 @@ export default function CoDrawScreen({
           )}
         </div>
         <div className="min-w-0 flex-1 text-center">
-          <span className="block truncate text-[11px] font-bold uppercase tracking-[0.08em] text-[#A8DCCA]">
+          <span className="block truncate text-[11px] font-bold uppercase tracking-[0.08em] text-cc-ink-2">
             {t("game.round")} {roundNumber} · {t("co.title")}
           </span>
           <h2 className={`line-clamp-2 font-display font-bold leading-tight tracking-[-0.01em] ${(word || "").length > 16 ? "text-[18px]" : "text-[24px]"}`}>{word || "???"}</h2>
@@ -478,7 +479,7 @@ export default function CoDrawScreen({
             onClick={() => setColor(c)}
             className="cc-press flex size-11 shrink-0 items-center justify-center rounded-full"
           >
-            <span className={`size-7 rounded-full transition-shadow ${color === c ? "shadow-[0_0_0_2px_#07060A,0_0_0_4px_#F7F3FF]" : ""}`} style={{ backgroundColor: c }} />
+            <span className={`size-7 rounded-full transition-shadow ${color === c ? "cc-selected-brush" : ""}`} style={{ backgroundColor: c }} />
           </button>
         ))}
       </div>

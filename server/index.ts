@@ -16,15 +16,15 @@
 import express, { type NextFunction, type Request, type Response } from "express";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:http";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CATEGORIES, dailyKey, getDailyWord, getDistractors, normalizeCategory, pickWord, themeIdOf } from "../client/src/lib/wordPool";
+import { CATEGORIES, normalizeCategory, pickWord } from "../client/src/lib/wordPool";
 import { CUSTOM_WORD_EMOJI, sanitizeCustomWords } from "../client/src/lib/customWords";
 import { validBetId } from "../client/src/lib/bets";
-import { foldText, hintRevealsWord } from "../client/src/lib/hintFilter";
-import { botDraw, generateHints, isAiJudgeEnabled, judgeDrawing, type BotDrawing, type Locale } from "./aiJudge";
-import { sketchToPng } from "./sketch";
+import { foldText } from "../client/src/lib/hintFilter";
+import { isAiJudgeEnabled, judgeDrawing, type Locale } from "./aiJudge";
+
 import { AuthError, isProviderConfigured, verifyIdToken } from "./auth";
 import { createEmailAuth } from "./emailAuth";
 import { createWaitlist } from "./waitlist";
@@ -34,9 +34,7 @@ const num = (name: string, fallback: number) => {
   const value = Number(process.env[name]);
   return Number.isFinite(value) && value >= 0 ? value : fallback;
 };
-// Hints come first (the describer can skip ahead with "start drawing"); 0 = canvas opens at once.
-const DESCRIBE_SECONDS = num("DESCRIBE_SECONDS", 7); // hints keep coming while the partner draws
-const DRAW_SECONDS = num("DRAW_SECONDS", 20); // draw + pick the guess on a phone
+const DRAW_SECONDS = num("DRAW_SECONDS", 20);
 const CO_DRAW_SECONDS = num("CO_DRAW_SECONDS", 15);
 const CO_COUNTDOWN_SECONDS = num("CO_COUNTDOWN_SECONDS", 3);
 const CO_STROKE_LATE_MS = 500; // strokes still in flight when the timer ends
@@ -44,7 +42,6 @@ const LONG_POLL_MS = num("LONG_POLL_MS", 8000);
 const PLAY_GRACE_MS = num("PLAY_GRACE_MS", 25_000); // partner silent this long during a game → gone
 const WAITING_GRACE_MS = num("WAITING_GRACE_MS", 10 * 60_000); // host may go to WhatsApp to share the code
 const RESULT_GRACE_MS = num("RESULT_GRACE_MS", 5 * 60_000); // result screen: people leave the app to share the video
-const SOLO_GRACE_MS = num("SOLO_GRACE_MS", 15 * 60_000); // solo: nobody is waiting on you
 const SESSION_TTL_MS = num("SESSION_TTL_MS", 30 * 60_000);
 const START_DELAY_MS = num("START_DELAY_MS", 650);
 const PHASE_GRACE_MS = num("PHASE_GRACE_MS", 1500); // latency allowance after a client-side timer
@@ -54,16 +51,12 @@ const MAX_SESSIONS = num("MAX_SESSIONS", 20_000);
 const MAX_ROOMS = num("MAX_ROOMS", 10_000);
 /** Random match with strangers: off until there are enough players (RANDOM_MATCH=1 turns it on). */
 const RANDOM_MATCH = process.env.RANDOM_MATCH === "1";
-/** PURCHASES=off: the app hides the token shop and Premium and lifts the free daily limit. */
+/** PURCHASES=off: the app hides Premium and lifts the free daily limit. */
 const PURCHASES = process.env.PURCHASES !== "off";
-/** Solo vs AI: the AI hint-giver gets a short head start before the canvas opens. */
-const SOLO_DESCRIBE_SECONDS = num("SOLO_DESCRIBE_SECONDS", 6);
-const BOT_PREFIX = "bot:";
-const isBot = (id: string) => id.startsWith(BOT_PREFIX);
 const MAX_EVENTS_PER_SESSION = 400;
 const MAX_IMAGE_CHARS = 4_000_000;
 
-type RoomState = "waiting" | "describing" | "drawing" | "co_drawing" | "co_collecting" | "judging" | "result" | "closed";
+type RoomState = "waiting" | "collecting" | "drawing" | "co_drawing" | "co_collecting" | "judging" | "result" | "closed";
 type GameMode = "classic" | "co-draw";
 
 interface ServerEvent {
@@ -98,15 +91,6 @@ interface Session {
   seenActionOrder: string[];
 }
 
-interface HintOption {
-  id: string;
-  label: string;
-  text: string;
-  cost: number;
-  kind: "letters" | "first" | "last" | "emoji" | "ai";
-  used: boolean;
-}
-
 interface Room {
   code: string;
   mode: GameMode;
@@ -124,25 +108,17 @@ interface Room {
   round: number;
   word: string;
   wordEmoji: string;
-  describerId: string;
+  guesserId: string;
   drawerId: string;
   phaseEndsAt: number;
   timers: NodeJS.Timeout[];
-  hintsThisRound: number;
-  hintOptions: HintOption[];
-  guessOptions: string[];
+  guesses: number;
   guess: string;
   /** Strangers matched by "random match": stricter hint rules, report button. */
   random: boolean;
-  /** Solo vs AI: the second player is a bot; roles alternate every round. */
-  solo: boolean;
-  /** Hints given this round (the AI drawer reads them). */
-  hintLog: string[];
   /** This round's drawing as strokes, for the replay video. */
   strokes: ReplayStroke[];
   strokeAspect: number;
-  /** AI drawer: its current doodle and pending timers. */
-  bot: { version: number; strokes: number[][][]; think?: ReturnType<typeof setTimeout>; submit?: ReturnType<typeof setTimeout>; hints?: ReturnType<typeof setInterval> };
   createdAt: number;
 }
 
@@ -276,19 +252,13 @@ function createRoomCode(): string {
 }
 
 function chooseWord(room: Room): string {
-  // Daily challenge: today's word (same for everyone) in round 1, then normal mixed words.
-  if (room.category === "daily_challenge" && room.round <= 1) {
-    const daily = getDailyWord(room.locale);
-    room.wordEmoji = daily.emoji;
-    return daily.word;
-  }
   if (room.category === "custom" && room.customWords.length) {
     // Avoid the same word twice in a row when there is a choice.
     const pool = room.customWords.length > 1 ? room.customWords.filter((word) => word !== room.word) : room.customWords;
     room.wordEmoji = CUSTOM_WORD_EMOJI;
     return pool[Math.floor(Math.random() * pool.length)];
   }
-  const picked = pickWord(room.category === "daily_challenge" ? "mixed" : normalizeCategory(room.category), room.locale);
+  const picked = pickWord(normalizeCategory(room.category), room.locale);
   room.wordEmoji = picked.emoji;
   return picked.word;
 }
@@ -339,7 +309,6 @@ function closeRoom(room: Room, leavingId: string | null): void {
   if (room.state === "closed") return;
   room.state = "closed";
   clearRoomTimers(room);
-  stopBotHints(room);
   const leaver = leavingId ? sessions.get(leavingId) : undefined;
   room.players.forEach((id) => {
     const session = sessions.get(id);
@@ -356,387 +325,51 @@ function leaveCurrentRoom(session: Session): void {
   if (room) closeRoom(room, session.id);
 }
 
-const HINT_LABELS: Record<Locale, { letters: (n: number, w: number) => string; first: string; last: string; emoji: string; ai: string }> = {
-  tr: { letters: (n, w) => (w > 1 ? `${w} kelime · ${n} harf` : `${n} harfli`), first: "İlk harf", last: "Son harf", emoji: "Emoji ipucu", ai: "Akıllı ipucu" },
-  en: { letters: (n, w) => (w > 1 ? `${w} words · ${n} letters` : `${n} letters`), first: "First letter", last: "Last letter", emoji: "Emoji hint", ai: "Smart hint" },
-  de: { letters: (n, w) => (w > 1 ? `${w} Wörter · ${n} Buchstaben` : `${n} Buchstaben`), first: "Erster Buchstabe", last: "Letzter Buchstabe", emoji: "Emoji-Tipp", ai: "Schlauer Tipp" },
-  es: { letters: (n, w) => (w > 1 ? `${w} palabras · ${n} letras` : `${n} letras`), first: "Primera letra", last: "Última letra", emoji: "Pista emoji", ai: "Pista inteligente" },
-};
-
-/** Ready-made hints the describer can "buy" with tokens. Always available, no AI needed. */
-function buildHintOptions(room: Room): HintOption[] {
-  const labels = HINT_LABELS[room.locale] || HINT_LABELS.tr;
-  const word = room.word.trim();
-  const letters = word.replace(/[^A-Za-z\u00C0-\u024F]/g, "");
-  const words = word.split(/\s+/).filter(Boolean).length;
-  const first = (letters[0] || "?").toLocaleUpperCase(room.locale);
-  const options: HintOption[] = [
-    { id: "letters", label: labels.letters(letters.length, words), text: `🔤 ${labels.letters(letters.length, words)}`, cost: 1, kind: "letters", used: false },
-    { id: "first", label: labels.first, text: `🅰️ ${labels.first}: ${first}`, cost: 2, kind: "first", used: false },
-  ];
-  if (room.wordEmoji && room.category !== "custom") options.push({ id: "emoji", label: labels.emoji, text: `${labels.emoji}: ${room.wordEmoji}`, cost: 4, kind: "emoji", used: false });
-  return options;
-}
-
-function publicHintOptions(room: Room) {
-  return room.hintOptions.map(({ id, label, cost, kind, used, text }) => ({ id, label: kind === "ai" ? text : label, cost, kind, used }));
-}
-
-/** Adds up to 3 AI-written hints a moment after the round starts (never blocks the game). */
-function addAiHints(room: Room, round: number): void {
-  if (!isAiJudgeEnabled()) return;
-  void generateHints(room.word, room.locale).then((hints) => {
-    if (room.round !== round || room.state === "closed" || room.mode !== "classic") return;
-    const labels = HINT_LABELS[room.locale] || HINT_LABELS.tr;
-    hints
-      .filter((hint) => !hintRevealsWord(hint, room.word))
-      .slice(0, 2)
-      .forEach((hint, index) => room.hintOptions.push({ id: `ai${index}`, label: labels.ai, text: hint, cost: 1, kind: "ai", used: false }));
-    if (room.hintOptions.some((option) => option.kind === "ai")) push(room.describerId, "hint_options", { options: publicHintOptions(room) });
-  });
-}
-
-// ── The AI as the drawer (solo, even rounds) ───────────────────────────────
-const BOT_COLORS = ["#FFFFFF", "#FBBF24", "#FF1A6C", "#60A5FA"];
-/** How long the AI keeps its pen still before handing in (new hints restart it). */
-const BOT_HAND_IN_MS = num("BOT_HAND_IN_MS", 6000);
-
-function startBotDrawer(room: Room): void {
-  const round = room.round;
-  void thinkAndDraw(room, round);
-  // Hard stop: always hand in before the round's timer runs out.
-  later(room, Math.max(300, DRAW_SECONDS * 1000 - 400), () => botHandIn(room, round));
-}
-
-/** A new hint arrived while the AI draws: let it rethink shortly (debounced). */
-function wakeBotDrawer(room: Room): void {
-  if (room.state !== "drawing") return;
-  const round = room.round;
-  if (room.bot.think) clearTimeout(room.bot.think);
-  room.bot.think = setTimeout(() => void thinkAndDraw(room, round), 1200);
-  room.timers.push(room.bot.think);
-}
-
-/** Offline fallback: read the clues we can (letter count, first letter), otherwise guess. */
-function offlineBotDrawing(room: Room): BotDrawing {
-  const clues = room.hintLog.join(" ").toLocaleLowerCase(room.locale);
-  let options = room.guessOptions.slice();
-  const count = /(\d+)\s*(harf|letter|buchstab|letra)/.exec(clues);
-  const narrow = (keep: (option: string) => boolean) => {
-    const left = options.filter(keep);
-    if (left.length) options = left;
-  };
-  if (count) narrow((option) => option.replace(/\s/g, "").length === Number(count[1]));
-  const first = /(ilk harf|first letter|erster buchstabe|primera letra)\s*:?\s*(\S)/.exec(clues);
-  if (first) narrow((option) => option.toLocaleLowerCase(room.locale).startsWith(first[2]));
-  const guess = options[Math.floor(Math.random() * options.length)];
-  // A wobbly, confident-looking blob: the AI clearly has no idea.
-  const wobble = (cx: number, cy: number, r: number) =>
-    Array.from({ length: 16 }, (_, i) => {
-      const angle = (i / 15) * Math.PI * 2;
-      const jitter = r * (0.85 + Math.random() * 0.3);
-      return [Math.round((cx + Math.cos(angle) * jitter) * 1000) / 1000, Math.round((cy + Math.sin(angle) * jitter * 0.75) * 1000) / 1000];
-    });
-  return { guess, strokes: [wobble(0.5, 0.5, 0.28), [[0.38, 0.45], [0.4, 0.47]], [[0.6, 0.45], [0.62, 0.47]], [[0.4, 0.62], [0.5, 0.67], [0.6, 0.62]]] };
-}
-
-async function thinkAndDraw(room: Room, round: number): Promise<void> {
-  const version = ++room.bot.version;
-  const drawing = (isAiJudgeEnabled() ? await botDraw(room.hintLog, room.guessOptions, room.locale).catch(() => null) : null) || offlineBotDrawing(room);
-  if (room.round !== round || room.state !== "drawing" || version !== room.bot.version) return;
-  room.guess = drawing.guess;
-  push(room.describerId, "partner_guess", { guess: drawing.guess });
-
-  // Redraw from scratch, stroke by stroke, so the player watches it happen.
-  room.bot.strokes = drawing.strokes;
-  push(room.describerId, "live_stroke", { t: "x" });
-  const drawMs = Math.min(3000, DRAW_SECONDS * 500);
-  const step = drawMs / Math.max(1, drawing.strokes.length);
-  drawing.strokes.forEach((points, index) => {
-    later(room, Math.round(index * step), () => {
-      if (room.round !== round || room.state !== "drawing" || version !== room.bot.version) return;
-      push(room.describerId, "live_stroke", { t: "s", s: `bot${version}-${index}`, c: BOT_COLORS[index % BOT_COLORS.length], w: 0.018, a: 0.75, p: points });
-    });
-  });
-  if (room.bot.submit) clearTimeout(room.bot.submit);
-  room.bot.submit = setTimeout(() => botHandIn(room, round), drawMs + BOT_HAND_IN_MS);
-  room.timers.push(room.bot.submit);
-}
-
-function botHandIn(room: Room, round: number): void {
-  if (room.round !== round || room.state !== "drawing") return;
-  const strokes = room.bot.strokes.length ? room.bot.strokes : offlineBotDrawing(room).strokes;
-  const imageData = sketchToPng(strokes.map((points, index) => ({ color: BOT_COLORS[index % BOT_COLORS.length], points })));
-  room.strokes = strokes.map((points, index) => ({ c: BOT_COLORS[index % BOT_COLORS.length], w: 0.02, p: points }));
-  room.strokeAspect = 0.75;
-  void finishRound(room, { imageData, score: 25, comment: "" });
-}
-
-/** Gap between the AI hint-giver's hints. */
-/** Wrong answers shown next to the right one (6 buttons in all), all from the same theme. */
-// 4 options: enough to make the guess a real choice, few enough to pick one while drawing.
-const GUESS_DISTRACTORS = 3;
-const BOT_HINT_EVERY_MS = num("BOT_HINT_EVERY_MS", 3000);
-/** How long the AI hint-giver holds back the ready-made hints for its own (slower) ones. */
-const BOT_AI_WAIT_MS = num("BOT_AI_WAIT_MS", 4500);
-
-function stopBotHints(room: Room): void {
-  if (room.bot?.hints) clearInterval(room.bot.hints);
-  if (room.bot) room.bot.hints = undefined;
-}
-
-/**
- * The AI partner in solo mode gives hints from vague to obvious, one every few seconds,
- * through the describe phase AND while you draw (its own timer survives the phase change).
- * Order: theme (Mixed only) → AI-written hints (whenever they arrive) → letter count → first letter → emoji.
- */
-function runBotDescriber(room: Room, round: number): void {
-  const option = (kind: HintOption["kind"]) => room.hintOptions.find((item) => item.kind === kind)?.text;
-  // The theme only helps when the player didn't pick one (Mixed, daily word); otherwise it says nothing new.
-  const theme = room.category === "mixed" || room.category === "daily_challenge" ? themeIdOf(room.word) : null;
-  const opener = theme ? [`🗂️ ${msg("categoryHint", room.locale)}: ${categoryName(theme, room.locale)}`] : [];
-  const smart: string[] = [];
-  const giveaways = [option("letters"), option("first"), option("emoji")].filter((text): text is string => Boolean(text));
-  let sent = 0;
-  let given = 0;
-  let aiPending = isAiJudgeEnabled();
-  const startedAt = Date.now();
-
-  // Never leave the screen empty: the first hint comes at once, and the AI-written hints are
-  // only waited for a few seconds (they can take up to AI_HINT_TIMEOUT_MS) before the
-  // ready-made ones (letter count, first letter, emoji) carry on.
-  const waitForAi = () => aiPending && given >= 1 && Date.now() - startedAt < BOT_AI_WAIT_MS;
-  const next = (): string | undefined => {
-    const text = opener.shift() || smart.shift();
-    if (text) return text;
-    if (waitForAi()) return undefined;
-    const giveaway = giveaways.shift();
-    if (giveaway) given += 1;
-    return giveaway;
-  };
-  const tick = () => {
-    if (room.round !== round || room.state === "closed" || room.state === "judging" || room.state === "result") {
-      stopBotHints(room);
-      return;
-    }
-    const text = next();
-    if (!text) {
-      if (!aiPending && !opener.length && !smart.length && !giveaways.length) stopBotHints(room);
-      return;
-    }
-    sent += 1;
-    room.hintLog.push(text);
-    push(room.drawerId, "hint_received", { text, id: `bot-${round}-${sent}`, kind: "bot" });
-  };
-
-  stopBotHints(room);
-  const first = setTimeout(tick, 500);
-  room.timers.push(first); // only the first one may be cleared with the describe phase…
-  room.bot.hints = setInterval(tick, BOT_HINT_EVERY_MS); // …the rest keeps going while you draw
-
-  if (aiPending) {
-    void generateHints(room.word, room.locale)
-      .then((hints) => {
-        if (room.round !== round) return;
-        hints.filter((hint) => !hintRevealsWord(hint, room.word)).slice(0, 3).forEach((hint) => smart.push(`✨ ${hint}`));
-      })
-      .catch(() => undefined)
-      .finally(() => { aiPending = false; });
-  }
-}
-
-const CATEGORY_NAMES: Record<string, Record<Locale, string>> = {
-  mixed: { tr: "Karışık", en: "Mixed", de: "Gemischt", es: "Mezcla" },
-  home: { tr: "Evde", en: "At Home", de: "Zuhause", es: "En casa" },
-  date: { tr: "Randevu", en: "Date Night", de: "Date-Abend", es: "Citas" },
-  travel: { tr: "Tatil", en: "Travel", de: "Reisen", es: "Viajes" },
-  food: { tr: "Mutfak", en: "Kitchen", de: "Küche", es: "Cocina" },
-  pets: { tr: "Evcil Hayvanlar", en: "Pets", de: "Haustiere", es: "Mascotas" },
-  everyday: { tr: "Gündelik Hayat", en: "Everyday", de: "Alltag", es: "Día a día" },
-  love: { tr: "Aşk", en: "Love", de: "Liebe", es: "Amor" },
-  special: { tr: "Özel Günler", en: "Special Days", de: "Besondere Tage", es: "Días especiales" },
-};
-
-function categoryName(category: string, locale: Locale): string {
-  return CATEGORY_NAMES[normalizeCategory(category)]?.[locale] || CATEGORY_NAMES.mixed[locale];
-}
-
-// ── Daily challenge leaderboard ────────────────────────────────────────────
-// Kept in memory and mirrored to a small JSON file, reset every day.
-interface BoardEntry {
-  id: string;
-  names: string;
-  avatars: string;
-  score: number;
-  correct: boolean;
-  solo: boolean;
-  at: number;
-}
-
-const BOARD_FILE = path.join(process.env.DATA_DIR || path.join(process.cwd(), ".data"), "leaderboard.json");
-let board: { day: string; entries: BoardEntry[] } = { day: "", entries: [] };
-
-/** Same calendar as getDailyWord (UTC date). */
-function dayKey(date = new Date()): string {
-  return dailyKey(date);
-}
-
-function currentBoard(): typeof board {
-  const today = dayKey();
-  if (board.day !== today) board = { day: today, entries: [] };
-  return board;
-}
-
-function loadBoard(): void {
-  try {
-    const stored = JSON.parse(readFileSync(BOARD_FILE, "utf8")) as typeof board;
-    if (stored?.day === dayKey() && Array.isArray(stored.entries)) board = { day: stored.day, entries: stored.entries.slice(0, 200) };
-  } catch {
-    // first start or unreadable file: start empty
-  }
-}
-
-let boardSaveTimer: ReturnType<typeof setTimeout> | null = null;
-function saveBoardSoon(): void {
-  if (boardSaveTimer) return;
-  boardSaveTimer = setTimeout(() => {
-    boardSaveTimer = null;
-    try {
-      mkdirSync(path.dirname(BOARD_FILE), { recursive: true });
-      writeFileSync(BOARD_FILE, JSON.stringify(board));
-    } catch (error) {
-      console.warn("[leaderboard] save failed", error);
-    }
-  }, 2000);
-  boardSaveTimer.unref();
-}
-
-/** Adds this room's daily result (best per room) and returns its rank. */
-function recordDaily(room: Room, score: number, correct: boolean): { rank: number; total: number } {
-  const today = currentBoard();
-  const humans = room.players.filter((id) => !isBot(id)).map((id) => sessions.get(id)).filter((s): s is Session => Boolean(s));
-  const id = `${today.day}:${room.code}`;
-  const entry: BoardEntry = {
-    id,
-    names: humans.map((s) => s.username).join(" & ") || "Player",
-    avatars: humans.map((s) => s.avatar).join(""),
-    score,
-    correct,
-    solo: room.solo,
-    at: Date.now(),
-  };
-  const existing = today.entries.findIndex((item) => item.id === id);
-  if (existing >= 0) {
-    if (today.entries[existing].score >= score) entry.score = today.entries[existing].score;
-    today.entries.splice(existing, 1);
-  }
-  today.entries.push(entry);
-  today.entries.sort((a, b) => b.score - a.score || Number(b.correct) - Number(a.correct) || a.at - b.at);
-  if (today.entries.length > 200) today.entries.length = 200;
-  saveBoardSoon();
-  const rank = today.entries.findIndex((item) => item.id === id) + 1;
-  return { rank: rank || today.entries.length + 1, total: today.entries.length };
+// One private word, one live canvas. The guessing phone gets no word, emoji or options.
+function matchesWord(answer: string, word: string): boolean {
+  const key = foldText(word);
+  return key ? foldText(answer) === key : answer.normalize("NFC") === word.normalize("NFC");
 }
 
 function startRound(room: Room): void {
-  if (room.players.length < 2 || room.state === "closed") return;
-  stopBotHints(room);
-  if (room.mode === "co-draw") {
-    startCoDraw(room);
-    return;
-  }
+  if (room.players.length !== 2 || room.state !== "result") return;
+  if (room.mode === "co-draw") return startCoDraw(room);
   clearRoomTimers(room);
-  room.round += 1;
-  room.word = chooseWord(room);
-  room.state = "describing";
-  room.hintsThisRound = 0;
-  room.hintLog = [];
-  room.strokes = [];
-  room.bot = { version: room.bot?.version || 0, strokes: [] };
-  room.guess = "";
-  room.guessOptions = [];
-  // Solo: the bot (index 1) gives hints on odd rounds, the player on even rounds.
-  const describerIndex = room.solo ? (room.round % 2 === 1 ? 1 : 0) : (room.round - 1) % 2;
-  room.describerId = room.players[describerIndex];
-  room.drawerId = room.players[1 - describerIndex];
-  const describeSeconds = room.solo && isBot(room.describerId) ? SOLO_DESCRIBE_SECONDS : DESCRIBE_SECONDS;
-  room.phaseEndsAt = Date.now() + describeSeconds * 1000;
-  room.hintOptions = buildHintOptions(room);
-
-  pushRoom(room, "game_started", { mode: "classic", round: room.round });
-  push(room.describerId, "your_role", {
-    mode: "classic",
-    role: "describer",
-    word: room.word,
-    wordEmoji: room.wordEmoji,
-    timeLimit: DESCRIBE_SECONDS,
-    endsAt: room.phaseEndsAt,
-    round: room.round,
-    hintOptions: publicHintOptions(room),
-  });
-  push(room.drawerId, "your_role", {
-    mode: "classic",
-    role: "drawer",
-    word: null,
-    timeLimit: describeSeconds,
-    endsAt: room.phaseEndsAt,
-    round: room.round,
-  });
-  const round = room.round;
-  if (room.solo && isBot(room.describerId)) {
-    runBotDescriber(room, round);
-    later(room, describeSeconds * 1000, () => {
-      if (room.round === round && room.state === "describing") beginDrawing(room);
-    });
-    return;
-  }
-  addAiHints(room, round);
-  if (DESCRIBE_SECONDS <= 0) {
-    beginDrawing(room);
-    return;
-  }
-  // If the describer's phone never reports "done", move on anyway.
-  later(room, DESCRIBE_SECONDS * 1000 + PHASE_GRACE_MS, () => {
-    if (room.round === round && room.state === "describing") beginDrawing(room);
-  });
-}
-
-/** Wrong answers for the guesser. "Our words" use the couple's other words first, then fill up from Mixed. */
-function guessDistractors(room: Room): string[] {
-  if (room.category !== "custom") return getDistractors(room.word, room.category === "daily_challenge" ? "mixed" : room.category, room.locale, GUESS_DISTRACTORS);
-  const own = room.customWords.filter((word) => word !== room.word).sort(() => Math.random() - 0.5).slice(0, GUESS_DISTRACTORS);
-  if (own.length >= GUESS_DISTRACTORS) return own;
-  const filler = getDistractors("", "mixed", room.locale, GUESS_DISTRACTORS - own.length);
-  return [...own, ...filler];
-}
-
-function beginDrawing(room: Room): void {
-  if (room.state !== "describing") return;
-  clearRoomTimers(room);
+  const round = ++room.round;
   room.state = "drawing";
+  room.guesserId = room.players[(round - 1) % BET_ROUNDS];
+  room.drawerId = room.players[round % BET_ROUNDS];
+  room.word = chooseWord(room);
+  room.guess = "";
+  room.guesses = 0;
+  room.strokes = [];
   room.phaseEndsAt = Date.now() + DRAW_SECONDS * 1000;
-  const options = [room.word, ...guessDistractors(room)];
-  for (let i = options.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [options[i], options[j]] = [options[j], options[i]];
-  }
-  room.guessOptions = options;
-  push(room.drawerId, "start_drawing", { mode: "classic", timeLimit: DRAW_SECONDS, endsAt: room.phaseEndsAt, options });
-  if (room.solo && isBot(room.drawerId)) startBotDrawer(room);
-  push(room.describerId, "watch_drawing", { mode: "classic", timeLimit: DRAW_SECONDS, endsAt: room.phaseEndsAt });
-  const round = room.round;
-  later(room, DRAW_SECONDS * 1000 + PHASE_GRACE_MS, () => {
-    if (room.round === round && room.state === "drawing") push(room.drawerId, "drawing_time_up", {});
+  const clock = { mode: "classic", round, timeLimit: DRAW_SECONDS, endsAt: room.phaseEndsAt };
+  pushRoom(room, "game_started", { mode: "classic", round });
+  push(room.drawerId, "your_role", { ...clock, role: "drawer", word: room.word, wordEmoji: room.wordEmoji });
+  push(room.guesserId, "your_role", { ...clock, role: "guesser", word: null });
+  push(room.drawerId, "start_drawing", clock);
+  push(room.guesserId, "watch_drawing", clock);
+  later(room, DRAW_SECONDS * 1000, () => {
+    if (room.round === round) collectDrawing(room);
   });
-  // Drawer's phone vanished or never uploaded: finish with an empty canvas so the partner isn't stuck.
-  later(room, DRAW_SECONDS * 1000 + PHASE_GRACE_MS + SUBMIT_GRACE_MS, () => {
-    if (room.round === round && room.state === "drawing") {
+}
+
+// Lock inputs first. A second answer or late stroke cannot change a settled round.
+function collectDrawing(room: Room): void {
+  if (room.state !== "drawing") return;
+  clearRoomTimers(room);
+  room.state = "collecting";
+  const round = room.round;
+  push(room.drawerId, "drawing_time_up", { round });
+  push(room.guesserId, "guess_closed", { round });
+  later(room, PHASE_GRACE_MS + SUBMIT_GRACE_MS, () => {
+    if (room.round === round && room.state === "collecting") {
       void finishRound(room, { imageData: "", score: 1, comment: msg("emptyDrawing", room.locale) });
     }
   });
 }
 
-// ── Co-draw ("Ortak Tuval"): both draw on one shared canvas at the same time ──
 function startCoDraw(room: Room): void {
   clearRoomTimers(room);
   room.round += 1;
@@ -838,9 +471,8 @@ function cleanStroke(data: Record<string, unknown>): Record<string, unknown> | n
 }
 
 async function finishRound(room: Room, submission: { imageData: string; score: number; comment: string }): Promise<void> {
-  if (room.state !== "drawing" && room.state !== "co_collecting") return;
+  if (room.state !== "collecting" && room.state !== "co_collecting") return;
   clearRoomTimers(room);
-  stopBotHints(room);
   room.state = "judging";
   const round = room.round;
   const startedAt = Date.now();
@@ -870,10 +502,8 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
   later(room, wait, () => {
     if (room.state !== "judging" || room.round !== round) return;
     room.state = "result";
-    const correct = room.mode === "classic" && Boolean(room.guess) && foldText(room.guess) === foldText(room.word);
-    // Bet: decided over two classic rounds (each player draws once, roles alternate).
-    // A drawer's points = AI score + 20 when the partner guessed right, so good hints help both.
-    const betActive = Boolean(room.bet) && room.mode === "classic" && !room.solo && room.players.length === 2;
+    const correct = room.mode === "classic" && Boolean(room.guess) && matchesWord(room.guess, room.word);
+    const betActive = room.mode === "classic" && room.players.length === 2;
     let betTotals: Record<string, number> = {};
     let betRounds = 0;
     if (betActive) {
@@ -884,10 +514,6 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
       betTotals = { ...tally.points };
       if (tally.rounds >= BET_ROUNDS) room.betTally = { points: {}, rounds: 0 }; // resolved: the next bet round starts fresh
     }
-    // Daily challenge leaderboard: today's word (round 1), scored by the AI only (phones can't fake it).
-    const daily = room.category === "daily_challenge" && round === 1 && judgedBy === "ai" && submission.imageData
-      ? recordDaily(room, score, correct)
-      : null;
     room.players.forEach((id) => {
       // Each player reads the comment in their own app language. If there is none in
       // that language, the phone writes its own (offline) comment in that language.
@@ -910,10 +536,7 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
       mode: room.mode,
       playerGuess: room.mode === "classic" ? room.guess || null : undefined,
       guessCorrect: room.mode === "classic" ? correct : undefined,
-      dailyRank: daily?.rank,
-      dailyTotal: daily?.total,
-      solo: room.solo,
-      botDrew: room.solo && isBot(room.drawerId),
+      drew: room.mode === "classic" ? room.drawerId === id : undefined,
       strokes: room.mode === "classic" ? room.strokes : undefined,
       strokeAspect: room.strokeAspect,
       });
@@ -930,7 +553,7 @@ function rememberPlayer(session: Session, data: Record<string, unknown>): void {
 }
 
 function openRoom(host: Session, mode: GameMode, category: unknown, random: boolean, extras: Record<string, unknown> = {}): Room {
-  let chosen = category === "daily_challenge" && !random ? "daily_challenge" : normalizeCategory(category);
+  let chosen = normalizeCategory(category);
   // Premium packs and "Our words" need a Premium host; bets only in private rooms with a partner.
   if (CATEGORIES.some((item) => item.id === chosen && item.premium) && host.premium !== true) chosen = "mixed";
   const customWords = chosen === "custom" && !random ? sanitizeCustomWords(extras.customWords) : [];
@@ -940,7 +563,7 @@ function openRoom(host: Session, mode: GameMode, category: unknown, random: bool
     mode,
     coReady: new Set(),
     category: chosen,
-    bet: random ? "" : validBetId(extras.bet, host.premium === true),
+    bet: mode === "classic" && !random ? (validBetId(extras.bet, host.premium === true) || "coffee") : "",
     betTally: { points: {}, rounds: 0 },
     customWords,
     locale: host.locale,
@@ -949,20 +572,15 @@ function openRoom(host: Session, mode: GameMode, category: unknown, random: bool
     round: 0,
     word: "",
     wordEmoji: "",
-    describerId: "",
+    guesserId: "",
     drawerId: "",
     phaseEndsAt: 0,
     timers: [],
-    hintsThisRound: 0,
-    hintOptions: [],
-    guessOptions: [],
+    guesses: 0,
     guess: "",
     random,
-    solo: false,
-    hintLog: [],
     strokes: [],
     strokeAspect: 0.75,
-    bot: { version: 0, strokes: [] },
     createdAt: Date.now(),
   };
   rooms.set(room.code, room);
@@ -1112,26 +730,7 @@ function handleAction(session: Session, event: string, data: Record<string, unkn
     return;
   }
 
-  // Solo vs AI: a room with a bot partner that always gives the hints.
-  if (event === "start_solo") {
-    if (rooms.size >= MAX_ROOMS) {
-      push(session.id, "join_error", { message: msg("busy", getLocale(data.locale)) });
-      return;
-    }
-    leaveCurrentRoom(session);
-    removeFromQueue(session.id);
-    rememberPlayer(session, data);
-    const room = openRoom(session, "classic", data.category, false, data);
-    room.solo = true;
-    room.players.push(`${BOT_PREFIX}${room.code}`);
-    push(session.id, "room_joined", { code: room.code, role: "guest", mode: "classic", solo: true });
-    push(session.id, "player_joined", { partnerName: msg("botName", session.locale), partnerAvatar: "🤖", playerCount: 2, requiredPlayers: 2, solo: true });
-    room.state = "result";
-    later(room, START_DELAY_MS, () => {
-      if (room.round === 0) startRound(room);
-    });
-    return;
-  }
+  if (event === "start_solo") return;
 
   if (event === "cancel_match") {
     removeFromQueue(session.id);
@@ -1143,11 +742,6 @@ function handleAction(session: Session, event: string, data: Record<string, unkn
   if (event === "round_word") return;
 
   const room = session.roomCode ? rooms.get(session.roomCode) : undefined;
-  if (!room && event === "play_again" && data.solo === true) {
-    // The solo room is gone (app was in the background for long, or the server restarted): start a new one.
-    handleAction(session, "start_solo", data);
-    return;
-  }
   if (!room) {
     if (event !== "cancel_room") push(session.id, "join_error", { message: msg("noRoom", getLocale(data.locale)) });
     return;
@@ -1155,28 +749,6 @@ function handleAction(session: Session, event: string, data: Record<string, unkn
 
   if (event === "cancel_room") {
     leaveCurrentRoom(session);
-    return;
-  }
-
-  if (event === "send_hint") {
-    if (room.state !== "describing" && room.state !== "drawing") return;
-    if (room.hintsThisRound >= 60) return;
-    if (room.mode === "classic" && session.id !== room.describerId) return;
-    const text = cleanText(data.text, "", 80);
-    if (!text) return;
-    const id = cleanText(data.id, randomUUID(), 64);
-    if (hintRevealsWord(text, room.word)) {
-      push(session.id, "hint_rejected", { id, text, message: msg("hintBlocked", session.locale) });
-      return;
-    }
-    if (room.random && sharesContact(text)) {
-      push(session.id, "hint_rejected", { id, text, message: msg("contactBlocked", session.locale) });
-      return;
-    }
-    room.hintsThisRound += 1;
-    room.hintLog.push(text);
-    pushRoom(room, "hint_received", { text, id }, session.id);
-    if (room.solo && isBot(room.drawerId)) wakeBotDrawer(room);
     return;
   }
 
@@ -1193,38 +765,27 @@ function handleAction(session: Session, event: string, data: Record<string, unkn
     return;
   }
 
-  if (event === "use_hint_option") {
-    if (room.mode !== "classic" || session.id !== room.describerId) return;
-    if (room.state !== "describing" && room.state !== "drawing") return;
-    const option = room.hintOptions.find((item) => item.id === String(data.optionId || ""));
-    if (!option || option.used) return;
-    option.used = true;
-    const id = `opt-${room.round}-${option.id}`;
-    push(room.drawerId, "hint_received", { text: option.text, id, kind: option.kind });
-    room.hintLog.push(option.text);
-    if (room.solo && isBot(room.drawerId)) wakeBotDrawer(room);
-    push(room.describerId, "hint_option_used", { optionId: option.id, id, text: option.text, cost: option.cost, options: publicHintOptions(room) });
-    return;
-  }
-
   if (event === "submit_guess") {
-    if (room.mode !== "classic" || session.id !== room.drawerId || room.state !== "drawing") return;
-    const guess = cleanText(data.guess, "", 60);
-    if (!room.guessOptions.includes(guess)) return;
+    if (room.state !== "drawing" || session.id !== room.guesserId ||
+        (data.round !== undefined && data.round !== room.round) || Date.now() >= room.phaseEndsAt) return;
+    const guess = cleanText(data.guess, "", 80);
+    if (!guess || room.guesses >= 80) return;
+    if (room.random && sharesContact(guess)) {
+      push(session.id, "guess_rejected", { message: msg("contactBlocked", session.locale) });
+      return;
+    }
     room.guess = guess;
-    push(room.describerId, "partner_guess", { guess });
-    return;
-  }
-
-  if (event === "description_done") {
-    if (session.id === room.describerId && room.state === "describing") beginDrawing(room);
+    const correct = matchesWord(guess, room.word);
+    pushRoom(room, "partner_guess", { guess, correct, round: room.round, index: ++room.guesses });
+    if (correct) collectDrawing(room);
     return;
   }
 
   if (event === "submit_drawing") {
-    if (session.id !== room.drawerId || room.state !== "drawing") return;
-    const guess = cleanText(data.guess, "", 60);
-    if (guess && room.guessOptions.includes(guess)) room.guess = guess;
+    if (session.id !== room.drawerId || room.mode !== "classic" ||
+        (data.round !== undefined && data.round !== room.round)) return;
+    if (room.state === "drawing" && Date.now() >= room.phaseEndsAt) collectDrawing(room);
+    if (room.state !== "collecting") return;
     room.strokes = cleanReplay(data.strokes);
     const aspect = Number(data.aspect);
     room.strokeAspect = Number.isFinite(aspect) ? Math.max(0.3, Math.min(3, aspect)) : 0.75;
@@ -1237,10 +798,10 @@ function handleAction(session: Session, event: string, data: Record<string, unkn
   }
 
   if (event === "live_stroke") {
-    // Classic mode: the drawer's strokes are relayed to the describer as they happen.
+    // Classic mode: the drawer's strokes are relayed to the guessing phone as they happen.
     if (room.mode !== "classic" || room.state !== "drawing" || session.id !== room.drawerId) return;
     const op = cleanLiveOp(data);
-    if (op) push(room.describerId, "live_stroke", op);
+    if (op && (data.round === undefined || data.round === room.round)) push(room.guesserId, "live_stroke", op);
     return;
   }
 
@@ -1279,7 +840,8 @@ function handleAction(session: Session, event: string, data: Record<string, unkn
 
   if (event === "play_again") {
     if (typeof data.premium === "boolean") session.premium = data.premium;
-    if (room.players.length === 2 && room.state === "result" && room.round > 0) startRound(room);
+    if (room.players.length === 2 && room.state === "result" && room.round > 0 &&
+        (data.round === undefined || data.round === room.round)) startRound(room);
   }
 }
 
@@ -1311,12 +873,10 @@ function allowSessionCreate(ip: string): boolean {
 function sweep(): void {
   const now = Date.now();
   rooms.forEach((room) => {
-    const grace = room.solo ? SOLO_GRACE_MS
-      : room.state === "waiting" ? WAITING_GRACE_MS
+    const grace = room.state === "waiting" ? WAITING_GRACE_MS
       : room.state === "result" ? RESULT_GRACE_MS
       : PLAY_GRACE_MS;
     for (const id of room.players) {
-      if (isBot(id)) continue;
       const session = sessions.get(id);
       const silent = !session || (session.waiters.size === 0 && now - session.lastSeen > grace);
       if (silent) {
@@ -1369,7 +929,6 @@ function createGameServer() {
   app.use(createWaitlist()); // own small body limit, so it must come before the 6mb parser
   app.use("/api", express.json({ limit: "6mb" }));
 
-  loadBoard();
   app.get("/api/health", (_request, response) => {
     response.json({
       status: "ok",
@@ -1378,7 +937,7 @@ function createGameServer() {
       rooms: rooms.size,
       sessions: sessions.size,
       ai: isAiJudgeEnabled(),
-      features: { randomMatch: RANDOM_MATCH, solo: true, leaderboard: true, purchases: PURCHASES },
+      features: { randomMatch: RANDOM_MATCH, solo: false, leaderboard: false, purchases: PURCHASES },
       auth: { apple: isProviderConfigured("apple"), google: isProviderConfigured("google") },
     });
   });
@@ -1387,7 +946,7 @@ function createGameServer() {
   app.get("/api/room/:code", (request, response) => {
     const room = rooms.get(String(request.params.code || "").toUpperCase().slice(0, 6));
     const host = room ? sessions.get(room.players[0]) : undefined;
-    const open = Boolean(room && !room.random && !room.solo && room.state === "waiting" && room.players.length < 2);
+    const open = Boolean(room && !room.random && room.state === "waiting" && room.players.length < 2);
     response.setHeader("Cache-Control", "no-store");
     response.json(open && room ? { open, mode: room.mode, hostName: host?.username || "", hostAvatar: host?.avatar || "😎" } : { open: false });
   });
@@ -1415,24 +974,6 @@ function createGameServer() {
       applinks: {
         details: [{ appIDs: [`${team}.com.couplechaos.app`], components: [{ "/": "/join/*" }] }],
       },
-    });
-  });
-
-  // Today's daily-challenge leaderboard (top 50). The word itself is not revealed.
-  app.get("/api/leaderboard", (_request, response) => {
-    const today = currentBoard();
-    response.setHeader("Cache-Control", "no-store");
-    response.json({
-      day: today.day,
-      total: today.entries.length,
-      entries: today.entries.slice(0, 50).map((entry, index) => ({
-        rank: index + 1,
-        names: entry.names,
-        avatars: entry.avatars,
-        score: entry.score,
-        correct: entry.correct,
-        solo: entry.solo,
-      })),
     });
   });
 
@@ -1628,9 +1169,9 @@ function createGameServer() {
     const base = siteUrl(request);
     response.type("text/plain").send(`# Couple Chaos
 
-> A two-player drawing and guessing game for couples. One partner sees a secret word and gives hints without saying it; the other draws and picks a guess from four options; an AI judge then scores the drawing out of 100 and adds a funny comment.
+> A two-player drawing and guessing game for couples. One partner draws the secret word while the other watches live and types guesses. A correct guess ends the round and earns the artist 20 points on top of the AI score. Players swap roles and settle their wager after two rounds.
 
-- Modes: Classic (one hints, one draws), Shared Canvas (draw together), Play with AI (solo), Today's Word (same word for everyone, daily leaderboard)
+- Modes: Classic (two rounds, switching roles) and Shared Canvas.
 - Rounds take about two minutes. Partners join with one invite link; the second player can play in a browser.
 - Languages: English, Turkish, German, Spanish
 - Price: free with 5 games a day, no ads; Premium subscription unlocks unlimited games and all themes
@@ -1671,7 +1212,7 @@ function createGameServer() {
   app.get("/join/:code", (request, response, next) => {
     const room = rooms.get(String(request.params.code || "").toUpperCase().slice(0, 6));
     const host = room ? sessions.get(room.players[0]) : undefined;
-    const open = Boolean(room && !room.random && !room.solo && room.state === "waiting" && room.players.length < 2);
+    const open = Boolean(room && !room.random && room.state === "waiting" && room.players.length < 2);
     const name = (host?.username || "").trim().slice(0, 24);
     if (!open || !name || name === "Player") return next();
     try {

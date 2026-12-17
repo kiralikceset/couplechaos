@@ -115,7 +115,7 @@ export default function EmailSignInSheet({ open, onClose, onSignedIn }: Props) {
                     id="cc-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                     value={email} onChange={(event) => { setEmail(event.target.value); setError(""); }}
                     placeholder={t("email.placeholder")} autoFocus
-                    className="w-full h-14 rounded-2xl bg-cc-surface-2 border border-cc-hairline px-4 text-base text-cc-ink placeholder:text-cc-ink-3 outline-none focus:border-[#FF1A6C]"
+                    className="w-full h-14 rounded-2xl bg-cc-surface-2 border border-cc-hairline px-4 text-base text-cc-ink placeholder:text-cc-ink-3 outline-none focus:border-[var(--strawberry)]"
                   />
                   {error && <p className="mt-3 text-sm text-cc-red" role="alert">{error}</p>}
                   <button type="submit" disabled={busy} className="cc-press mt-4 w-full h-14 rounded-2xl studio-send font-bold text-base disabled:opacity-60">
@@ -133,7 +133,7 @@ export default function EmailSignInSheet({ open, onClose, onSignedIn }: Props) {
                       setCode(value); setError("");
                       if (value.length === 6) void checkCode(value);
                     }}
-                    className="w-full h-16 rounded-2xl bg-cc-surface-2 border border-cc-hairline text-center font-display text-[2rem] font-bold tracking-[0.5em] pl-[0.5em] text-cc-ink outline-none focus:border-[#FF1A6C]"
+                    className="w-full h-16 rounded-2xl bg-cc-surface-2 border border-cc-hairline text-center font-display text-[2rem] font-bold tracking-[0.5em] pl-[0.5em] text-cc-ink outline-none focus:border-[var(--strawberry)]"
                   />
                   {error && <p className="mt-3 text-sm text-cc-red" role="alert">{error}</p>}
                   <p className="mt-4 text-sm text-cc-ink-3">{t("email.spam")}</p>

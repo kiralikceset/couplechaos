@@ -120,10 +120,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       className={cn(
         "cc-press relative inline-flex min-w-0 items-center justify-center gap-2 rounded-2xl font-semibold disabled:opacity-40",
         size === "lg" ? "h-[54px] px-4 text-[16px]" : "h-[46px] gap-1.5 px-3 text-[14.5px]",
-        variant === "primary" && "bg-cc-pink text-white font-bold cc-e2",
+        variant === "primary" && "font-bold cc-e2",
         variant === "secondary" && "bg-cc-surface-2 text-cc-ink border border-cc-hairline cc-e1",
         variant === "ghost" && "min-h-11 bg-transparent text-cc-ink-2",
-        variant === "gold" && "bg-cc-gold text-[#07060A] font-bold",
+        variant === "gold" && "bg-cc-gold text-[color:var(--ink)] font-bold cc-e2",
         variant === "light" && "bg-cc-ink text-cc-bg font-bold",
         className,
       )}
@@ -157,7 +157,7 @@ export function IconTile({ children, tone = "neutral", className }: { children: 
         tone === "neutral" && "bg-cc-surface-3 text-cc-ink-2",
         tone === "pink" && "bg-cc-pink/15 text-cc-pink",
         tone === "gold" && "bg-cc-gold/15 text-cc-gold",
-        tone === "violet" && "bg-cc-violet/18 text-[#B8A2FF]",
+        tone === "violet" && "bg-cc-violet/18 text-cc-ink-2",
         tone === "green" && "bg-cc-green/15 text-cc-green",
         className,
       )}
@@ -223,10 +223,10 @@ export function Badge({ tone = "gold", className, children }: { tone?: "gold" | 
     <span
       className={cn(
         "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[10.5px] font-bold uppercase tracking-[0.06em]",
-        tone === "gold" && "bg-cc-gold text-[#07060A]",
+        tone === "gold" && "bg-cc-gold text-[color:var(--ink)]",
         tone === "pink" && "bg-cc-pink text-white",
         tone === "neutral" && "bg-cc-surface-3 text-cc-ink-2",
-        tone === "green" && "bg-cc-green text-[#07240F]",
+        tone === "green" && "bg-cc-green text-white",
         className,
       )}
     >
@@ -257,11 +257,11 @@ export function StatGroup({ items, className }: { items: Array<{ label: ReactNod
 export function CoinIcon({ size = 22 }: { size?: number }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-cc-gold shadow-[inset_0_-2px_0_rgba(91,58,0,0.35)]"
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--lemon)] shadow-[inset_0_-2px_0_rgba(91,58,0,0.35)]"
       style={{ width: size, height: size }}
       aria-hidden
     >
-      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 24 24" fill="none" stroke="#5B3A00" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 5.5l1.9 4 4.4.5-3.3 3 .9 4.3L12 15.2l-3.9 2.1.9-4.3-3.3-3 4.4-.5z" />
       </svg>
     </span>
@@ -319,7 +319,7 @@ export function Sheet({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="studio-veil fixed inset-0 flex items-end justify-center bg-[rgba(4,3,6,0.72)]"
+          className="studio-veil fixed inset-0 flex items-end justify-center bg-[var(--veil)]"
           style={{ zIndex }}
           onClick={onClose}
         >

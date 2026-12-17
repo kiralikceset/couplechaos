@@ -16,7 +16,6 @@ import {
   FREE_DAILY_LIMIT,
   PREMIUM_EVENT,
   TERMS_URL,
-  WEEKLY_BONUS_TOKENS,
   buyPremium,
   canBuyPremium,
   getPremiumStatus,
@@ -41,7 +40,7 @@ const PERK_ICONS: Record<string, ReactNode> = {
   partner: <path d="M9 19s-6-3.6-6-8.2C3 8.6 4.6 7 6.6 7 7.8 7 9 7.8 9 9c0-1.2 1.2-2 2.4-2 2 0 3.6 1.6 3.6 3.8M15 21s-4.5-2.7-4.5-6.1c0-1.6 1.2-2.9 2.7-2.9.9 0 1.8.6 1.8 1.5 0-.9.9-1.5 1.8-1.5 1.5 0 2.7 1.3 2.7 2.9 0 3.4-4.5 6.1-4.5 6.1z" />,
   packs: <path d="M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4" />,
   album: <><rect x="4" y="5" width="16" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M4 16l5-4 4 3 3-2 4 3" /></>,
-  weekly: <><circle cx="12" cy="12" r="8" /><path d="M12 7.5l1.4 2.9 3.2.4-2.4 2.2.6 3.1L12 14.6l-2.8 1.5.6-3.1-2.4-2.2 3.2-.4z" /></>,
+  bets: <><circle cx="12" cy="12" r="8" /><path d="M12 7.5l1.4 2.9 3.2.4-2.4 2.2.6 3.1L12 14.6l-2.8 1.5.6-3.1-2.4-2.2 3.2-.4z" /></>,
   double: <path d="M5 8l5 8M10 8l-5 8M14.5 9.5c0-1.4 1.1-2.5 2.6-2.5s2.6 1 2.6 2.4c0 2.6-5.2 3.9-5.2 6.6h5.4" />,
 };
 
@@ -49,7 +48,7 @@ function Perk({ kind, color, title, text, delay }: { kind: string; color: string
   return (
     <li className="cc-rise flex items-center gap-3" style={{ animationDelay: `${delay}ms` }}>
       <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: color }} aria-hidden>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#07060A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">{PERK_ICONS[kind]}</svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">{PERK_ICONS[kind]}</svg>
       </span>
       <span className="min-w-0">
         <span className="block text-[14.5px] font-semibold leading-[18px] text-cc-ink">{title}</span>
@@ -116,7 +115,7 @@ export default function PremiumScreen({ sample, reason, onBack, onPurchased }: P
     playTap();
     setBusy("buy");
     track("purchase_started", { plan });
-    const result = await buyPremium(plan);
+    const result = await buyPremium(selected);
     setBusy(null);
     if (result === "subscribed") track("purchase_success", { plan });
     else if (result === "failed") track("purchase_failed", { plan });
@@ -185,7 +184,6 @@ export default function PremiumScreen({ sample, reason, onBack, onPurchased }: P
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col px-6">
         <div className="relative flex min-h-0 flex-1 justify-center py-1 [max-height:150px]">
-          <div className="absolute inset-x-[-24px] inset-y-0 bg-[radial-gradient(50%_70%_at_50%_55%,rgba(247,172,81,0.21),transparent_70%)]" aria-hidden />
           <Muse mood="win" className="premium-muse"/>
         </div>
         <h1 className="mt-2 text-balance text-center font-display text-[24px] font-bold leading-[28px] tracking-[-0.02em]">{title}</h1>
@@ -197,25 +195,12 @@ export default function PremiumScreen({ sample, reason, onBack, onPurchased }: P
         )}
 
         <ul className="mx-auto mt-4 flex w-full max-w-[360px] flex-col gap-2.5">
-          <Perk kind="partner" color="#F6B79A" delay={80} title={t("premium.perk.couple")} text={t("premium.perk.coupleText")} />
-          <Perk kind="unlimited" color="#AFDAC9" delay={130} title={t("premium.perk.unlimited")} text={t("premium.perk.unlimitedText").replace("{n}", String(FREE_DAILY_LIMIT))} />
-          <Perk kind="packs" color="#FFD28B" delay={180} title={t("premium.perk.packs")} text={t("premium.perk.packsText")} />
-          <Perk kind="album" color="#F6D3BD" delay={230} title={t("premium.perk.album")} text={t("premium.perk.albumText")} />
-          <Perk kind="weekly" color="#A8D6C4" delay={280} title={t("premium.perk.weekly").replace("{n}", String(WEEKLY_BONUS_TOKENS))} text={t("premium.perk.weeklyText")} />
+          <Perk kind="partner" color="var(--blush)" delay={80} title={t("premium.perk.couple")} text={t("premium.perk.coupleText")} />
+          <Perk kind="unlimited" color="var(--powder)" delay={130} title={t("premium.perk.unlimited")} text={t("premium.perk.unlimitedText").replace("{n}", String(FREE_DAILY_LIMIT))} />
+          <Perk kind="packs" color="var(--lemon)" delay={180} title={t("premium.perk.packs")} text={t("premium.perk.packsText")} />
+          <Perk kind="bets" color="var(--blush)" delay={215} title={t("premium.perk.bets")} text={t("premium.perk.betsText")} />
+          <Perk kind="album" color="var(--strawberry)" delay={230} title={t("premium.perk.album")} text={t("premium.perk.albumText")} />
         </ul>
-
-        {selected?.trialDays ? (
-          <ol className="mx-auto mt-3 flex w-full max-w-[360px] items-start gap-2 text-[12px] leading-4">
-            <li className="flex min-w-0 flex-1 items-start gap-2">
-              <span className="mt-px flex size-4 shrink-0 items-center justify-center rounded-full bg-cc-pink" aria-hidden><Check className="size-2.5 text-white" strokeWidth={4} /></span>
-              <span><b className="font-semibold">{t("premium.timelineToday")}</b> <span className="text-cc-ink-3">{t("premium.timelineTodayText")}</span></span>
-            </li>
-            <li className="flex min-w-0 flex-1 items-start gap-2">
-              <span className="mt-px flex size-4 shrink-0 items-center justify-center rounded-full bg-cc-surface-3 text-[9px] font-bold tabular-nums" aria-hidden>{selected.trialDays}</span>
-              <span><b className="font-semibold">{t("premium.timelineDay").replace("{n}", String(selected.trialDays))}</b> <span className="text-cc-ink-3">{t("premium.timelineDayText").replace("{price}", afterTrial)}</span></span>
-            </li>
-          </ol>
-        ) : null}
 
         {!native && !status.isPremium && (
           <p className="mt-4 rounded-[18px] border border-cc-hairline bg-cc-surface-1 px-4 py-3 text-center text-[14px] text-cc-ink-2">{t("premium.appOnly")}</p>
@@ -246,7 +231,7 @@ export default function PremiumScreen({ sample, reason, onBack, onPurchased }: P
                     {id === "yearly" && (
                       <span className="absolute -top-2.5 left-3"><Badge>{savings > 0 ? t("premium.save").replace("{n}", String(savings)) : t("premium.bestValue")}</Badge></span>
                     )}
-                    <span className={`absolute right-2.5 top-2.5 flex size-5 items-center justify-center rounded-full border-2 ${active ? "border-cc-pink bg-cc-pink" : "border-[#4A4453]"}`} aria-hidden>
+                    <span className={`absolute right-2.5 top-2.5 flex size-5 items-center justify-center rounded-full border-2 ${active ? "border-cc-pink bg-cc-pink" : "border-[var(--blush)]"}`} aria-hidden>
                       {active && <Check className="size-3 text-white" strokeWidth={4} />}
                     </span>
                     <span className="block pr-6 text-[13px] font-semibold text-cc-ink-2">{t(id === "yearly" ? "premium.yearly" : "premium.monthly")}</span>

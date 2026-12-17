@@ -132,7 +132,7 @@ export default function LiveCanvas({ roundNumber, placeholder, onSnapshot }: { r
 
   return (
     <div ref={wrapRef} className="relative flex-1 min-h-0 flex items-center justify-center">
-      <canvas ref={canvasRef} className="rounded-2xl border border-white/[0.08] bg-[#0a0a0a]" />
+      <canvas ref={canvasRef} className="rounded-2xl border border-white/[0.08] bg-[var(--board)]" />
       {!hasInk && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 pointer-events-none">
           <span className="live-pen" aria-hidden><Pencil/><i/></span>

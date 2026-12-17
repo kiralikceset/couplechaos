@@ -12,7 +12,7 @@ function CoinStack({ count }: { count: number }) {
       {Array.from({ length: count }, (_, i) => (
         <span
           key={i}
-          className="cc-coin absolute size-[30px] rounded-full bg-[#FBBF24] border-[3px] border-[#07060A] text-[#5B3A00] font-black text-sm flex items-center justify-center"
+          className="cc-coin absolute size-[30px] rounded-full bg-[var(--lemon)] border-[3px] border-[var(--ink)] text-[color:var(--ink)] font-black text-sm flex items-center justify-center"
           style={{ left: i * 12, bottom: i % 2 ? 6 : 0 }}
         >
           J
@@ -127,13 +127,13 @@ export default function TokenShop({sample}: {sample?: StoreProduct[]} = {}) {
                         {t("shop.tokens").replace("{n}", String(pack.tokens))}
                       </span>
                       {pack.badge && (
-                        <span className={`block text-xs font-semibold ${pack.badge === "popular" ? "text-[#54203a]" : "text-cc-gold"}`}>
+                        <span className={`block text-xs font-semibold ${pack.badge === "popular" ? "text-[color:var(--lemon)]" : "text-cc-gold"}`}>
                           {t(pack.badge === "popular" ? "shop.popular" : "shop.best")}
                         </span>
                       )}
                     </span>
                     {(
-                      <span className="min-w-[88px] h-10 px-3 rounded-full bg-[#F7F3FF] text-[#07060A] text-sm font-bold flex items-center justify-center tabular-nums">
+                      <span className="min-w-[88px] h-10 px-3 rounded-full bg-[var(--powder)] text-[color:var(--ink)] text-sm font-bold flex items-center justify-center tabular-nums">
                         {busy === pack.id ? "…" : price ?? (failed ? "—" : "…")}
                       </span>
                     )}

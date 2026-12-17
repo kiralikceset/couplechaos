@@ -1,3 +1,4 @@
+import { palette, pens } from "@/theme";
 /**
  * DEV ONLY screen preview for screenshots (see boot.ts). Renders one screen with sample props.
  */
@@ -19,8 +20,6 @@ import {
 import type { GameResult } from "@/pages/GameApp";
 
 import LaunchIntro from "@/components/LaunchIntro";
-import TokenShop from "@/components/TokenShop";
-import { TOKEN_SHOP_EVENT, TOKEN_PACKS } from "@/lib/tokenStore";
 import { RetryScreen } from "@/components/ErrorBoundary";
 import NotFound from "@/pages/NotFound";
 import PrivacySheet, { type LegalPage } from "@/components/PrivacySheet";
@@ -40,66 +39,79 @@ const S = {
   profile: lazy(() => import("@/components/screens/ProfileScreen")),
   achievements: lazy(() => import("@/components/screens/AchievementsScreen")),
   album: lazy(() => import("@/components/screens/AlbumScreen")),
-  leaderboard: lazy(() => import("@/components/screens/LeaderboardScreen")),
 };
 
 const noop = () => {};
 
-// Hand-drawn fixtures keep the demo album legible at thumbnail size.
-function doodle(seed: number, size = 320) {
+// Deliberately wonky one-finger sketches. Fixed jitter keeps both phones in sync.
+const sketches = [
+  ["M17 74L11 96 17 93 18 84 96 86 102 99 106 67 101 65 96 74 83 69 72 61 50 63 41 65 M15 78 L13 43 18 45 18 70 M20 61 Q21 39 39 46 Q55 53 43 65 Q32 76 20 61 M24 53l4 1 M38 51l3 1 M36 59q-3-4-5 0q4 7 5 0 M20 65q-9 4 0 9l28-2-4-9",
+   "M44 65L50 56 75 53 88 57 92 72 51 71 46 63 M59 57 L68 68 M76 56L82 67 M30 39q-6-14-10-2",
+   "M49 47l7-5-6 11 10-2 M58 33l15-4-10 12 10-1 M83 21l17 2-19 10 18 2"],
+  ["M25 40L19 12 45 34 Q66 24 79 32 L95 20 89 54 C102 88 60 92 41 82 Q12 76 25 39 M36 52l5 4 1-6-5-1-2 4 M72 49q13-6 9 9q-14 6-9-9 M56 67l-5 5-6-4 M56 67q10 10 12 1 M24 62l-15-2M31 66L11 74 M80 67l27-11M80 70l22 5 M47 86l-8 14M71 89l8 11",
+   "M50 61l12-3-6 8-4-6 M31 59l-2 6M34 60l-2 5 M86 57L82 62 M69 90q40 9 39-12"],
+  ["M19 43Q41 5 98 33 L60 105 24 43 M18 43Q39 55 36 43Q38 35 46 50Q53 61 52 41L75 45 91 38",
+   "M22 38Q46 16 90 30M27 31Q46 10 96 34 M31 50L46 77 53 88 61 94 71 76 93 38 M42 29L39 38",
+   "M45 53q9-12 15 0q4 8-8 11Q42 62 45 53 M68 60q5-8 10 0l-5 8-8-4 3-7 M58 76q8-7 6 7l-8-1 4-8 M68 31l5 6 M98 45l10 8M102 34l7 1"],
+  ["M15 89L13 36L21 39 23 60 94 62 99 46 105 47 103 84 M16 77L101 74 M24 61Q20 48 36 44Q53 48 49 61","M51 56l5-16 35 6-2 11 M22 70l69-2 M13 89l8 1 M102 86l-6 3"],
+  ["M45 47Q21 39 27 70Q5 81 27 101Q51 119 64 82Q87 74 63 55L99 19 91 11 49 51 45 47 M45 63Q59 50 60 68Q55 86 43 68L46 63","M30 79L43 89 M31 81L99 10M41 86L105 15M95 8l12 10 M26 43L22 20 43 15 46 30 M17 43l10-3M40 34l9-5"],
+  ["M21 103L17 26Q23 5 58 21L63 32 M40 51Q56 14 90 46L41 53","M47 60l-8 15 M61 54L50 89 M77 62l-6 12 M83 51l15 20 M88 79l3 21M39 87l-1 11 M61 88l-6 14"],
+  ["M30 17L74 23 62 68 Q107 70 97 88Q92 111 68 93L20 80 32 21 M26 39L71 46","M31 25l40 7 M30 32l34 8 M25 61Q46 61 40 83 M75 96Q75 76 96 76"],
+  ["M45 81L50 41 69 45 72 92 49 90 47 79 M52 43Q67 80 65 46 M25 99l60 3","M54 31Q34 23 60 7Q57 14 69 24Q69 34 54 31 M62 40l-5-15M42 14l-7-6M78 33l19-5"]
+];
+function doodle(seed: number, size = 460) {
   const c = document.createElement("canvas");
   c.width = c.height = size;
   const ctx = c.getContext("2d")!;
   ctx.scale(size / 120, size / 120);
-  ctx.fillStyle = "#100e14";
+  ctx.fillStyle = palette.board;
   ctx.fillRect(0, 0, 120, 120);
   ctx.lineJoin = ctx.lineCap = "round";
-  ctx.lineWidth = 3;
-  const drawings = [
-    [
-      "M28 71L83 68L83 78Q57 84 28 78ZM43 77L37 92L84 92L74 78M58 70L58 42L65 42L65 68",
-      "M60 38Q42 32 65 11Q62 28 71 30Q70 40 60 38 M42 22L31 15M77 18L88 10",
-    ],
-    [
-      "M15 80L15 42Q18 21 35 33L86 86Q96 90 105 79M22 91Q48 67 63 88Q77 100 101 92",
-      "M30 51L73 32M41 63L82 42M50 73L91 53",
-    ],
-    [
-      "M23 34Q58 4 101 35L57 106ZM24 33Q32 44 47 30Q57 21 70 29Q82 40 99 33",
-      "M47 54a7 7 0 1 1 .1 0M75 47a6 6 0 1 1 .1 0M58 79a7 7 0 1 1 .1 0M47 65L48 65M67 59L69 60",
-    ],
-    [
-      "M14 87V26Q23 21 23 35V64H99V49Q107 44 107 56V90M15 79H104M25 63Q21 47 38 48Q51 49 52 63",
-      "M54 64V44H98V65M59 15H70L59 31H71M79 6H95L79 22H95",
-    ],
-    [
-      "M63 49Q50 25 42 48Q45 61 27 60C-12 78 45 127 58 95Q61 77 74 76Q99 67 70 56L102 18L90 11Z M55 64a9 9 0 1 1 -.1 0",
-      "M32 76L45 87M58 60L98 16M31 35V14L15 21V40M12 42L17 39M28 37L32 34",
-    ],
-    [
-      "M18 104V30Q21 8 53 12Q67 12 67 30M42 49Q41 30 66 30Q90 29 92 49ZM45 40L90 40",
-      "M47 61L40 71M61 62L56 76M77 61L77 74M90 59L98 73M49 86L43 98M70 84L66 96M92 86L99 99",
-    ],
-    [
-      "M34 19L72 15L73 59L99 74C117 88 93 113 80 101L38 84Z M38 38L71 32",
-      "M41 26L68 23M41 66Q55 66 58 91M84 100Q78 82 98 74",
-    ],
-  ];
-  drawings[seed % drawings.length].forEach((d, k) => {
-    ctx.strokeStyle = k
-      ? [
-          "#ffa6bb",
-          "#75bbff",
-          "#ff6894",
-          "#b69aff",
-          "#ffca63",
-          "#76dbff",
-          "#91eed4",
-        ][seed % 7]
-      : "#fff4df";
-    ctx.stroke(new Path2D(d));
+  let state = seed + 37;
+  const wobble = () => ((state = (state * 16807) % 2147483647) / 2147483647 - 0.5);
+  const colours = [palette.white, [pens[4], palette.strawberry, palette.lemon, pens[3], palette.lemon, pens[4], pens[5], palette.lemon][seed], seed === 2 ? palette.strawberry : palette.lemon];
+  sketches[seed].forEach((path, i) => {
+    ctx.strokeStyle = colours[i];
+    for (const part of path.split("M").slice(1)) {
+      const stroke = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      stroke.setAttribute("d", "M" + part);
+      const length = stroke.getTotalLength();
+      ctx.beginPath();
+      ctx.lineWidth = 2.45 + wobble() * 1.1;
+      for (let d = 0; d < length + 2; d += 2) {
+        const point = stroke.getPointAtLength(Math.min(d, length));
+        ctx.lineTo(point.x + wobble() * 1.65, point.y + wobble() * 1.55);
+      }
+      ctx.stroke();
+    }
   });
   return c.toDataURL();
+}
+
+/** Paint only preview canvases. The live game has no fixture or drawing override. */
+function SketchSample({ index }: { index: number }) {
+  useEffect(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("[data-preview] canvas");
+    if (!canvas) return;
+    const image = new Image();
+    image.src = doodle(index, 720);
+    const draw = () => {
+      if (!image.complete || !image.naturalWidth) return;
+      const size = Math.min(canvas.width, canvas.height);
+      const ctx = canvas.getContext("2d")!;
+      ctx.save();
+      ctx.resetTransform();
+      ctx.drawImage(image, (canvas.width-size)/2, (canvas.height-size)/2, size, size);
+      ctx.restore();
+      const hint = canvas.parentElement?.querySelector<HTMLElement>(".cc-sketch-hint, .live-pen");
+      if (hint) (hint.classList.contains("live-pen") ? hint.parentElement! : hint).style.display = "none";
+    };
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    image.onload = draw;
+    return () => { observer.disconnect(); image.onload = null; };
+  }, [index]);
+  return null;
 }
 
 async function seedProgress(params: URLSearchParams) {
@@ -129,69 +141,28 @@ async function seedProgress(params: URLSearchParams) {
       partner: "Deniz",
       word,
       emoji,
-      score: ((i * 37) % 97) + 3,
+      score: [84, 26, 72, 38, 63, 19, 45, 91][i % 8],
       guessCorrect: i % 3 !== 0,
       category: "home",
-      imageData: i % 8 < 2 ? cat() : doodle(i % 8 === 7 ? 0 : i % 8),
+      imageData: doodle(i % 8),
     });
   }
 }
 
-function cat() {
-  const c = document.createElement("canvas");
-  c.width = 480;
-  c.height = 480;
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#100e14";
-  ctx.fillRect(0, 0, 480, 480);
-  ctx.lineCap = ctx.lineJoin = "round";
-  ctx.lineWidth = 9;
-  const line = (color: string, path: string) => {
-    ctx.strokeStyle = color;
-    ctx.stroke(new Path2D(path));
-  };
-  line(
-    "#fff9f2",
-    "M91 207 L100 80 L175 149 Q234 126 304 146 L378 78 L386 210 C452 390 46 412 87 223 Z M133 223 Q155 250 174 222 M283 220 Q310 248 330 220 M215 238 L249 238 L231 252 Z M231 250 Q227 285 195 264 M231 250 Q238 283 268 264 M45 236 L113 253 M47 285 L116 279 M350 249 L427 227 M351 277 L425 285"
-  );
-  line(
-    "#ff5988",
-    "M126 151 L127 126 L147 151 M328 151 L354 126 L355 153 M147 266 l-9 11 M163 266 l-8 12 M308 267 l-7 12 M321 266 l-6 12"
-  );
-  line(
-    "#ffcd57",
-    "M185 118 L210 118 L185 94 L207 94 M224 79 L254 79 L223 50 L254 50 M330 345 Q308 319 289 337 Q276 357 328 384 Q388 348 365 331 Q344 321 330 345"
-  );
-  return c.toDataURL();
-}
 function sampleResult(variant: string): GameResult {
-  const base: GameResult = {
-    word: variant === "long" ? "Tuvalet kağıdı" : "Horlama",
-    wordEmoji: variant === "long" ? "🧻" : "😴",
-    imageData: cat(),
-    aiComment: "O bıyıklara bayıldım. Çerçeveyi ben seçerim.",
-    aiScore: variant === "high" ? 94 : variant === "low" ? 28 : 62,
-    mode: "classic",
-    guessCorrect: variant !== "wrong",
-    playerGuess: variant === "wrong" ? "Ampul" : "Horlama",
-    tokensEarned: 5,
+  const final = ["low", "full", "wrong", "bet"].includes(variant);
+  if (variant === "codraw") return {
+    mode: "co-draw", word: "Pizza", wordEmoji: "🍕", aiScore: 72, imageData: doodle(2),
+    aiComment: "Bunu dilimlemek için iki kişi gerekmiş.",
   };
-  if (variant === "bet" || variant === "full")
-    Object.assign(base, {
-      bet: "coffee",
-      betMine: 62,
-      betPartner: 48,
-      betRounds: 2,
-    });
-  if (variant === "daily" || variant === "full")
-    Object.assign(base, { dailyRank: 4, dailyTotal: 9 });
-  if (variant === "codraw")
-    Object.assign(base, {
-      mode: "co-draw",
-      guessCorrect: undefined,
-      playerGuess: undefined,
-    });
-  return base;
+  const aiScore = final ? 26 : variant === "high" ? 84 : 62;
+  return {
+    mode: "classic", word: final ? "Kedi" : "Horlama", wordEmoji: final ? "🐱" : "😴",
+    imageData: doodle(final ? 1 : 0),
+    aiComment: final ? "Kedi mi? Ben de bıyıklı patates sanmıştım." : "Sesini bile duydum. Maalesef.",
+    aiScore, drew: !final, guessCorrect: !final, playerGuess: final ? "Tilki" : "Horlama",
+    bet: "breakfast", betMine: final ? 104 : aiScore + 20, betPartner: final ? 26 : 0, betRounds: final ? 2 : 1,
+  };
 }
 
 const PreviewJudge = lazy(() => import("@/components/game/JudgingView"));
@@ -216,10 +187,9 @@ function PreviewReveal() {
             partnerName="Deniz"
             onHome={noop}
             onPlayAgain={noop}
-            onLeaderboard={noop}
           />
         ) : (
-          <PreviewJudge image={cat()} />
+          <PreviewJudge image={doodle(0)} />
         )}
       </m.div>
     </div>
@@ -250,19 +220,6 @@ function DocumentDemo({ page }: { page: LegalPage }) {
     });
   }, [page]);
   return <PrivacySheet open sampleDocument={doc} page={page} onClose={noop} />;
-}
-function StoreDemo() {
-  useEffect(() => {
-    window.dispatchEvent(new Event(TOKEN_SHOP_EVENT));
-  }, []);
-  return (
-    <TokenShop
-      sample={TOKEN_PACKS.map(({ id }, i) => ({
-        id,
-        price: ["₺29,99", "₺89,99", "₺179,99"][i] ?? "—",
-      }))}
-    />
-  );
 }
 function EmailDemo({ code }: { code: boolean }) {
   useEffect(() => {
@@ -296,8 +253,7 @@ function OpenExample({ panel }: { panel: string }) {
       earned: "li[data-earned=true] button",
       locked: "li[data-earned=false] button",
       join: ".cc-connect footer .grid button",
-      rules: ".cc-connect footer .grid button:nth-child(2)",
-      bet: ".cc-connect main button:has(.bg-cc-gold\\/15)",
+      bet: ".cc-connect [data-wager]",
       words: ".cc-connect main button.inline-flex",
     };
     const selector = targets[panel];
@@ -320,13 +276,6 @@ function pick(name: string, params: URLSearchParams): ReactNode {
         <>
           <LaunchIntro />
           {pick("onboarding", params)}
-        </>
-      );
-    case "shop":
-      return (
-        <>
-          {pick("home", params)}
-          <StoreDemo />
         </>
       );
     case "legal":
@@ -354,7 +303,7 @@ function pick(name: string, params: URLSearchParams): ReactNode {
     case "login":
       return <S.login onSignedIn={noop} />;
     case "judging":
-      return <PreviewJudge image={cat()} />;
+      return <PreviewJudge image={doodle(0)} />;
     case "reveal":
       return <PreviewReveal />;
     case "home":
@@ -362,9 +311,6 @@ function pick(name: string, params: URLSearchParams): ReactNode {
         <S.home
           onPlayClassic={noop}
           onPlayCoDraw={noop}
-          onDailyChallenge={noop}
-          onPlaySolo={noop}
-          onLeaderboard={noop}
           onProfile={noop}
           onPremium={noop}
           onAchievements={noop}
@@ -379,11 +325,10 @@ function pick(name: string, params: URLSearchParams): ReactNode {
           onProfile={noop}
           onSelectCategory={noop}
           selectedCategory={
-            v === "daily" ? "daily_challenge" : params.get("cat") || "home"
+            params.get("cat") || "home"
           }
           mode={v === "codraw" ? "co-draw" : "classic"}
-          solo={v === "solo"}
-          bet={params.get("bet") ?? "coffee"}
+          bet={params.get("bet") ?? "breakfast"}
           onSelectBet={noop}
         />
       );
@@ -392,61 +337,26 @@ function pick(name: string, params: URLSearchParams): ReactNode {
     case "waiting":
       return <S.waiting code="K7Q2MX" onBack={noop} onProfile={noop} />;
     case "game": {
-      const phase = (v || "drawing") as
-        | "describing"
-        | "drawing"
-        | "watch_drawing"
-        | "generating";
-      const role =
-        params.get("role") || (phase === "drawing" ? "drawer" : "describer");
-      return (
+      const watcher = v === "watch_drawing";
+      const round = Number(params.get("round") || 1);
+      return <>
         <S.game
-          phase={v === "start" ? null : phase}
-          role={role}
-          word="Horlama"
-          wordEmoji="😴"
-          timeLimit={60}
-          endsAt={Date.now() + 42_000}
-          roundNumber={1}
+          phase={v === "start" ? null : watcher ? "watch_drawing" : "drawing"}
+          role={watcher ? "guesser" : "drawer"}
+          word={watcher ? null : "Horlama"}
+          timeLimit={20}
+          endsAt={Date.now() + 14_000}
+          roundNumber={round}
           code="K7Q2MX"
-          onProfile={noop}
-          partnerName="Deniz"
-          partnerGuess={phase === "watch_drawing" ? "Horlama" : null}
-          receivedHints={[
-            { id: "1", text: "Gece çok ses" },
-            { id: "2", text: "Yatakta olur" },
-            { id: "3", text: "Burnundan" },
-          ]}
-          hintOptions={[
-            {
-              id: "a",
-              label: "İlk harf",
-              cost: 2,
-              kind: "letter",
-              used: false,
-            },
-            {
-              id: "b",
-              label: "Harf sayısı",
-              cost: 1,
-              kind: "count",
-              used: false,
-            },
-            {
-              id: "c",
-              label: "Yapay zekâ ipucu",
-              cost: 4,
-              kind: "ai",
-              used: false,
-            },
-          ]}
-          guessOptions={["Ampul", "Horlama", "Çorap", "Duş"]}
+          partnerName={watcher ? "Mira" : "Deniz"}
+          guesses={["Yatak", "Uyku", "Uyurgezer"].map((guess, index) => ({ guess, index, round, correct: false }))}
         />
-      );
+        {v !== "start" && <SketchSample index={0} />}
+      </>;
     }
     case "codraw":
       return (
-        <S.codraw
+        <><SketchSample index={2} /><S.codraw
           word="Pizza"
           timeLimit={20}
           endsAt={Date.now() + (v === "count" ? 23_000 : 15_000)}
@@ -456,7 +366,7 @@ function pick(name: string, params: URLSearchParams): ReactNode {
           myAvatar="🦊"
           partnerName="Deniz"
           partnerAvatar="🐼"
-        />
+        /></>
       );
     case "result":
       return (
@@ -465,7 +375,6 @@ function pick(name: string, params: URLSearchParams): ReactNode {
           partnerName="Deniz"
           onPlayAgain={noop}
           onHome={noop}
-          onLeaderboard={noop}
           onReport={params.has("report") ? noop : undefined}
           onPeakOffer={v === "peak" ? noop : undefined}
         />
@@ -479,7 +388,7 @@ function pick(name: string, params: URLSearchParams): ReactNode {
               price: "₺599,99",
               amount: 599.99,
               currency: "TRY",
-              trialDays: 0,
+              trialDays: 7,
             },
             {
               plan: "monthly",
@@ -511,8 +420,6 @@ function pick(name: string, params: URLSearchParams): ReactNode {
       return <S.achievements onBack={noop} />;
     case "album":
       return <S.album onBack={noop} onPremium={noop} />;
-    case "leaderboard":
-      return <S.leaderboard onBack={noop} onPlayDaily={noop} />;
     default:
       return (
         <p style={{ color: "white", padding: 40 }}>Unknown preview: {name}</p>
@@ -600,7 +507,7 @@ export async function renderPreview(root: Root, params: URLSearchParams) {
               <OpenExample panel={params.get("panel") || ""} />
             </Suspense>
           </div>
-          <DeviceChrome />
+          {params.get("sat") !== "0" && <DeviceChrome />}
         </MotionConfig>
       </LazyMotion>
     </LocaleProvider>

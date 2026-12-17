@@ -19,11 +19,11 @@ describe("motion", () => {
       );
   });
   it("respects the two score thresholds", () =>
-    expect([39, 40, 79, 80].map(ringColor)).toEqual([
-      "#FCA5A5",
-      "#FBBF24",
-      "#FBBF24",
-      "#4ADE80",
+    expect([39, 40, 69, 70].map(ringColor)).toEqual([
+      "var(--berry)",
+      "var(--white)",
+      "var(--white)",
+      "var(--lemon)",
     ]));
   it("mirrors forward and reverse", () => {
     expect(screenExit(1).x).toBeLessThan(0);

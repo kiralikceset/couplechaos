@@ -62,7 +62,7 @@ export const breathe = {
 export const scoreReveal = (p: number) =>
   p >= 1 ? 1 : p <= 0 ? 0 : 1 - (1 + 8 * p) * Math.exp(-8 * p);
 export const ringColor = (value: number) =>
-  value < 40 ? "#FCA5A5" : value < 80 ? "#FBBF24" : "#4ADE80";
+  value < 40 ? "var(--berry)" : value < 70 ? "var(--white)" : "var(--lemon)";
 export const routeMotion = (quiet: boolean) =>
   quiet
     ? fade

@@ -1,0 +1,275 @@
+/* Çilek ve Limon. Every canvas has a foreground pair. Child cards establish
+   their own pair, including cards inside a powder-coloured bottom sheet. */
+.cc-surface, .cc-judging, .cc-welcome, .cci, .studio-status, .studio-panel {
+  background: var(--cc-bg);
+  color: var(--ink);
+}
+.cc-home, .cc-result, .cc-judging, .cc-welcome, .cci, .cc-waiting, .cc-login {
+  --cc-bg: var(--strawberry);
+}
+.studio-panel {
+  --cc-bg: var(--powder);
+  --cc-ink: var(--ink);
+  --cc-ink-2: var(--ink);
+  --cc-ink-3: var(--ink);
+  --accent: var(--ink);
+}
+:is(.cc-e1, .bg-cc-surface-1, .bg-cc-surface-2, .bg-cc-surface-3,
+  .duet, .daily-ticket, .side-games button, .demo-sheet, .studio-bestseller,
+  .theme-pick, .cc-judging ol, .cc-paper, .cc-meter, .cc-medals button,
+  .cc-premium main > ul, .cc-premium [role="radio"], .cc-game, .cc-codraw,
+  .invite-actions > button:first-child, .studio-describe, .cc-roll .print) {
+  --cc-ink: var(--white);
+  --cc-ink-2: var(--blush);
+  --cc-ink-3: var(--blush);
+  --accent: var(--strawberry);
+  --cc-hairline: var(--line);
+  background-color: var(--ink);
+  color: var(--white);
+}
+.cc-surface :is(.cc-e1, .bg-cc-surface-2) { border-color: var(--cc-hairline) }
+.cc-surface :is(input, textarea), .studio-panel input:not([type="checkbox"]) {
+  background: var(--ink);
+  color: var(--white);
+  caret-color: var(--lemon);
+}
+:is(.cc-surface, .studio-panel) :is(input, textarea)::placeholder {
+  color: var(--blush);
+  opacity: 1;
+}
+.cc-surface .bg-cc-green { background: var(--success); color: var(--white) }
+.cc-surface .text-cc-red, .studio-panel .text-cc-red {
+  color: var(--lemon);
+  background-color: var(--ink);
+  border-radius: 12px;
+}
+.cc-surface .bg-cc-gold, .studio-panel .bg-cc-gold {
+  background: var(--lemon);
+  color: var(--ink);
+}
+.cc-surface .cc-e2, .cc-welcome .cc-e2, .play-band,
+.studio-send, .studio-status .studio-send, .studio-panel .studio-send,
+.cc-login main + div > button:last-of-type {
+  color: var(--ink);
+  background: var(--lemon);
+  border-color: transparent;
+  font-weight: 800;
+  box-shadow: 0 3px var(--shadow), inset 0 -2px var(--shadow);
+}
+@media (hover: hover) {
+  :is(.cc-surface, .cc-welcome, .studio-panel) button.cc-e2:enabled:hover,
+  .duet:hover .play-band, .studio-send:hover {
+    color: var(--white);
+    background: var(--berry);
+  }
+}
+:is(.cc-surface,.cc-welcome,.studio-panel) :focus-visible {
+  outline: 2px solid var(--ink);
+  box-shadow: 0 0 0 5px var(--white);
+}
+.cc-surface .cc-e1:disabled { opacity: 1; color: var(--blush) }
+.studio-veil { background: var(--veil) }
+.studio-panel { box-shadow: 0 -16px 50px var(--shadow) }
+.studio-panel [role=tablist] { background: var(--blush) }
+.studio-panel [role=tab][aria-selected=true] { background: var(--ink); color: var(--white) }
+.studio-panel .stamp, .studio-panel .studio-bestseller {
+  background: var(--ink);
+  color: var(--white);
+  box-shadow: 0 0 0 3px var(--strawberry);
+}
+.studio-bestseller span.tabular-nums:last-child { background: var(--lemon); color: var(--ink) }
+.studio-panel .cc-coin { background: var(--lemon); border: 2px solid var(--ink); box-shadow: inset 0 -3px var(--shadow) }
+.studio-panel .text-cc-gold, .cc-surface .text-cc-gold, .studio-daily { color: var(--cc-ink) }
+:is(.cc-surface,.studio-panel) :is(.cc-e1, .bg-cc-surface-1, .bg-cc-surface-2, .bg-cc-green, .print) .text-cc-gold {
+  color: var(--lemon);
+}
+.cc-surface .bg-cc-surface-2.text-cc-gold { color: var(--lemon) }
+
+/* Ink backing behind the plush, including the tiniest result stamp. */
+.mochi { color: var(--lemon) }
+.mochi i { background: var(--lemon) }
+.mochi i:last-child { background: var(--white) }
+.mochi:not(.cover-star)::before {
+  content: "";
+  position: absolute;
+  inset: 5% 4% 3%;
+  width: auto;
+  height: auto;
+  z-index: -1;
+  border-radius: 50%;
+  filter: none;
+  background: var(--ink);
+}
+.mochi .orbit-path { stroke: var(--lemon) }
+.opening h1, .opening h1 em, .open-tag, .hello, .quota { color: var(--ink) }
+.opening h1 em { color: var(--white) }
+.secure-art > span:not(.mochi) {
+  background: var(--ink);
+  border: 1px solid var(--line);
+  color: var(--lemon);
+  box-shadow: 0 6px 12px var(--shadow);
+}
+.cc-home header > div > button:not(:last-child) { background: var(--ink); color: var(--white) }
+.cc-home header .lucide-flame, .cc-home header .lucide-crown { color: var(--lemon) }
+.cc-home .duet { background: var(--ink); box-shadow: 0 5px var(--shadow) }
+.duet-count { color: var(--blush); border: 1px solid var(--line) }
+.duet-copy > span:last-child, .daily-ticket > span:nth-child(2) { color: var(--blush) }
+.side-games button { background: var(--ink) }
+.side-games svg:first-child, .daily-ticket > svg { color: var(--lemon) }
+.side-games svg + svg { color: var(--blush) }
+.letters i:not(.gap) { background: var(--blush); border-bottom: 3px solid var(--strawberry) }
+.lobby nav button, .lobby nav svg { color: var(--ink) }
+.lobby nav button + button:before { background: var(--shadow) }
+.cc-connect .theme-pick { color: var(--white); background: var(--ink) }
+.cc-connect .theme-pick[aria-checked="true"], .cc-premium [role=radio][aria-checked=true] {
+  background: var(--ink);
+  border-color: var(--strawberry);
+  box-shadow: inset 0 0 0 2px var(--strawberry);
+}
+.theme-pick[aria-checked=true] span:last-child { color: var(--lemon) }
+.cc-connect .theme-pick [aria-hidden=true]:has(.lucide-check) { background: var(--lemon); color: var(--ink) }
+.cc-invite .invite-pair > span { background: var(--ink); box-shadow: 0 4px var(--shadow) }
+.cc-waiting main .invite-actions button:first-child { background: var(--ink); color: var(--white); border-color: var(--line) }
+.cc-waiting .cc-digit { color: var(--lemon) }
+.cc-waiting footer .bg-cc-pink { background: var(--ink) }
+
+/* Keep user drawings on their original board. The only primary action is Finish. */
+.cc-surface:is(.cc-game,.cc-codraw) { background: var(--ink); color: var(--white) }
+:is(.cc-game, .cc-codraw) [role="timer"] { background: var(--ink) }
+:is(.cc-game, .cc-codraw) [role="toolbar"], .cc-game .cc-options button,
+.cc-game .clues span:not(:first-child), .cc-game form, .studio-describe {
+  background: var(--ink);
+  border: 1px solid var(--line);
+}
+.cc-game .clues span:first-child, .cc-game .cc-options button[aria-checked=true] {
+  color: var(--ink);
+  background: var(--strawberry);
+  font-weight: 700;
+}
+.cc-selected-brush { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--white) }
+.live-pen svg { color: var(--blush) }
+.live-pen i { background: var(--lemon) }
+.cc-surface .cc-sketch-hint { color: var(--blush) }
+.cc-judging .cc-easel { border-color: var(--ink); box-shadow: 0 12px 18px var(--shadow) }
+.cc-judging ol li[aria-current] > span:first-child { border-color: var(--lemon) }
+.cc-judging ol li:has(svg) > span:first-child { background: var(--lemon) }
+.cc-judging .cc-dots i { background: var(--ink) }
+.cc-result .result-print { background: var(--ink); box-shadow: 0 9px 20px var(--shadow) }
+.cc-result .print-art .cc-hand { background: var(--ink); color: var(--blush); padding: 2px 6px; border-radius: 8px }
+.cc-result .cc-meter { background: var(--ink); box-shadow: 0 3px 10px var(--shadow) }
+.cc-meter > span { color: var(--white) }
+.cc-meter::before { border-color: var(--line) }
+.cc-result .cc-hand { color: var(--white) }
+.cc-result .cc-tape { background: var(--lemon) }
+.cc-result .verdict-title .bg-cc-green { background-color: var(--success); color: var(--white) }
+.cc-result .verdict-title .text-cc-red { border-radius: 999px }
+.cc-result :is(.verdict-title,footer) > p, .cc-result h1 { color: var(--ink) }
+
+/* Collections share the powder canvas and use strawberry for selection. */
+.cc-roll .print { background: var(--board); border-color: var(--ink); box-shadow: 0 4px 12px var(--shadow) }
+.cc-album .print .print-title { color: var(--white) }
+.cc-profile .identity > button:first-child { background: var(--blush) }
+.cc-profile .identity [role=progressbar] { background: var(--line) }
+.cc-profile .identity .xp-fill { background: var(--strawberry) }
+.cc-medals li button > span:first-child { background: var(--cc-surface-3) }
+.cc-medals li[data-earned=true] button { box-shadow: inset 0 0 0 2px var(--strawberry) }
+.cc-podium [data-rank="1"] > span:first-child::before { background: var(--strawberry) }
+.cc-leaderboard .cc-podium [data-rank="1"] > div:last-child { border-top: 4px solid var(--strawberry) }
+.cc-leaderboard .cc-podium [data-rank] > div:last-child .text-cc-gold { color: var(--lemon) }
+.cc-premium .cc-e1 button { background: var(--ink); color: var(--white) }
+.cc-premium main > ul { border-color: var(--ink) }
+.cc-premium footer .text-cc-gold { color: var(--ink) }
+
+/* Classic and co-draw share a dark drawing surface. Safe areas follow the route. */
+#root:has(:is(.cc-home, .cc-result, .cc-judging, .cc-welcome, .cc-waiting, .cc-login, .cci)) {
+  background-color: var(--strawberry);
+}
+#root:has(.cc-game, .cc-codraw) { background-color: var(--ink); --cc-ink: var(--white) }
+#root:has(.cc-judging) { --cc-ink: var(--ink) }
+.cc-home .lobby { grid-template-rows: auto minmax(195px, 1fr) auto; padding-bottom: 22px }
+.cc-home .duet-copy strong { font-size: clamp(30px,8.9vw,42px); }
+.cc-home .duet-copy > span:last-child { font-size:15px; line-height:1.28; max-width:94% }
+.cc-home .side-games button { padding:16px; min-height:clamp(95px,15dvh,134px); font-size:19px; }
+.cc-home .duet .cover-star { right:-1%; width:58%; top:0; height:83% }
+.cc-home .duet { overflow:hidden; }
+.cc-home .duet-copy { width:48% }
+.cc-home .duet .cover-star img { width:94%; height:94%; inset:3% }
+.cc-home .duet::before { opacity:0.48 }
+.cc-home .play-band { height:58px }
+.cc-home .side-games svg:first-child { width:31px; height:31px }
+.cc-home .lobby .duet-count { color:var(--blush) }
+.cc-home .lobby .duet-copy strong { color:var(--white) }
+.classic-bar {display:flex;align-items:center;gap:12px;padding:15px 17px;flex:none}
+.classic-bar > div:nth-child(2) { flex:1 }
+.classic-bar p, .classic-chat > p {font-size:12px;line-height:1.3;font-weight:700;color:var(--blush)}
+.classic-bar h2 {font-size:23px;line-height:1.2;overflow-wrap:anywhere}
+.classic-bar > span {display:flex;align-items:center;gap:6px;border-radius:20px;background:var(--strawberry);color:var(--ink);font-weight:800;font-size:13px;padding:7px 12px}
+.classic .classic-chat {padding:13px 17px 18px;flex:none}
+.classic .bubbles {display:flex;flex-flow:row wrap;gap:6px;align-content:flex-start;margin-top:7px;height:81px}
+.classic .bubbles > div {padding:8px 14px 9px;line-height:20px;border-radius:17px 17px 17px 3px;background:var(--powder);color:var(--ink);font-weight:600;overflow-wrap:anywhere;font-size:15px;max-width:100%}
+.classic .bubbles:has([data-mine=true]) {justify-content:flex-end}
+.classic .bubbles [data-mine=true] {border-radius:17px 17px 3px 17px;background:var(--blush)}
+.classic .bubbles [data-correct=true] {background:var(--success);color:var(--white);display:flex;align-items:center;gap:6px}
+.classic .bubbles > span { font-size:14px; color:var(--blush) }
+.classic .classic-chat form {margin-top:9px;display:flex;align-items:center;gap:8px;border-radius:19px;padding:5px 5px 5px 14px;border:1px solid var(--blush)}
+.classic-chat form input {font-size:16px;min-width:0;flex:auto;height:44px}
+.classic-chat form button.cc-e2 {display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:15px;opacity:1}
+.classic-chat form:focus-within {border-color:var(--strawberry)}
+.classic-chat form input:focus-visible {outline:none;box-shadow:none}
+.cc-result .match-tally {display:grid;grid-template-columns:1fr auto 1fr;background:var(--ink);color:var(--white);padding:12px;border-radius:22px;align-items:center;text-align:center;gap:8px}
+.match-tally div {display:flex;flex-flow:column;min-width:0}
+.match-tally span,.match-tally small {color:var(--blush);font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.match-tally b,.match-tally p {font-size:22px;font-weight:800;line-height:1.15}
+.match-tally p {color:var(--lemon);padding:0 14px;border-inline:1px solid var(--line);font-size:19px}
+.match-tally small {display:block;margin-top:3px;font-weight:500}
+.bonus {color:var(--lemon);background:var(--ink);padding:3px 9px;border-radius:99px;font-size:14px}
+.cc-result .judge-pin {width:84px;top:-30px;right:0}
+.cc-result .judge-pin::before {background:var(--ink)}
+@media (max-height:700px) {
+  .classic .bubbles {height:40px}
+  .classic .classic-chat {padding:6px 16px 9px}
+  .classic-bar {padding:7px 16px}
+  .cc-home .side-games button {min-height:88px;padding:12px}
+  .cc-home .duet-copy > span:last-child {font-size:13px}
+}
+
+/* Use the whole Classic card for the character, keeping its title clear. */
+.cc-home .duet { justify-content:flex-end; align-items:center; padding-top:14px; gap:12px; }
+.cc-home .duet .cover-star {
+  order:-1; position:relative; flex:1 1 0%; min-height:0; width:100%;
+  max-width:330px; top:auto; right:auto; height:auto; aspect-ratio:auto
+}
+.cc-home .duet .cover-star img { inset:2%; height:96%; width:96% }
+.cc-home .duet .duet-copy {
+  position:static; width:100%; margin:0; padding:0 0 4px; align-items:center; text-align:center; gap:8px;
+}
+.cc-home .duet .duet-count { position:absolute; top:16px; left:16px }
+.cc-home .duet .duet-copy > span:last-child { max-width:100%; text-wrap:balance }
+.cc-home .duet .play-band { flex-shrink:0 }
+.cc-home .duet .cover-star i { top:32%; right:9% }
+.cc-home .duet .cover-star i:last-child { top:73%; left:7% }
+.cc-home .duet .duet-copy strong { max-width:100%; font-size:clamp(29px,9.4vw,39px) }
+.cc-connect [role="tab"][aria-selected="true"] { background:var(--blush); color:var(--ink) }
+.cc-connect [role="tab"][aria-selected="true"] svg { color:var(--ink) }
+.cc-result main .verdict-title:has(.judge-pin) > :is(p,h1) {
+  margin-left:0; width:calc(100% - 85px); max-width:none; text-align:center;
+}
+.cc-result main .verdict-title:has(.judge-pin) > h1 { font-size:clamp(24px,8vw,32px) }
+.cc-result .judge-pin { top:-29px; right:-3px; width:86px }
+.cc-result .judge-pin img { inset:2%; width:96%; height:96% }
+.cc-result .verdict-title .bg-cc-surface-2.text-cc-red { color:var(--lemon) }
+.cc-premium [role=radio] > span:first-child.absolute.left-3 { top:-16px }
+.cc-premium [role=radio] .lucide-check { color:var(--ink) }
+.cc-profile button.cc-e1 { border-color:var(--blush) }
+@media (min-height: 795px) {
+  .cc-connect .theme-pick { height:clamp(67px,9.5dvh,86px) }
+  .cc-connect .topic-grid { gap:10px }
+  .cc-connect [data-wager] { min-height:68px }
+}
+@media (max-height: 735px) {
+  .cc-home .duet { gap:6px; padding:12px }
+  .cc-home .duet .play-band {height:46px}
+  .cc-home .duet .duet-copy {gap:4px}
+  .cc-home .side-games button {min-height:86px}
+  .cc-result main .verdict-title:has(.judge-pin) > h1 { font-size:24px }
+}

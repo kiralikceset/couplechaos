@@ -37,15 +37,15 @@ async function createStartedRoom() {
 }
 
 describe("single-device game transport", () => {
-  it("completes a classic describe and draw round", async () => {
+  it("completes a classic drawing round", async () => {
     const { socket, events } = await createStartedRoom();
     const room = events.find((entry) => entry.event === "room_created")?.data;
     const role = events.find((entry) => entry.event === "your_role")?.data;
     expect(room.code).toMatch(/^[A-Z0-9]{6}$/);
-    expect(role.role).toBe("describer");
+    expect(role.role).toBe("drawer");
     expect(role.word).toBeTruthy();
 
-    socket.emit("description_done", { code: room.code });
+
     expect(events.some((entry) => entry.event === "start_drawing")).toBe(true);
     socket.emit("submit_drawing", { code: room.code, imageData: "data:image/png;base64,AA==", score: 71, comment: "Test" });
     await vi.advanceTimersByTimeAsync(700);

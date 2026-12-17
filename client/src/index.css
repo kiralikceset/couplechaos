@@ -73,50 +73,52 @@
 }
 
 :root {
-  /* Already dark: browsers' forced/auto dark mode must leave our colours alone. */
+  /* Base colours are published by theme.ts, on both app and preview startup. */
   color-scheme: only light;
-  --cc-bg: #07060A;
-  --cc-surface-1: #121016;
-  --cc-surface-2: #1A1720;
-  --cc-surface-3: #24202C;
-  --cc-hairline: rgba(255, 255, 255, 0.07);
-  --cc-ink: #F7F3FF;
-  --cc-ink-2: #B9B3C7;
-  --cc-ink-3: #8C8798;
-  --cc-pink: #FF1A6C;
-  --cc-gold: #FBBF24;
-  --cc-violet: #8B5CF6;
-  --cc-green: #22C55E;
-  --cc-red: #FCA5A5;
-  --cc-paper: #FFF9F2;
-  /* Safe areas as variables, so the dev preview can simulate a notch. */
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
-  --primary: oklch(0.65 0.29 350);
-  --primary-foreground: oklch(1 0 0);
+  --cc-bg: var(--powder);
+  --cc-ink: var(--ink);
+  --cc-ink-2: var(--ink);
+  --cc-ink-3: var(--ink);
+  --cc-surface-1: var(--ink);
+  --cc-surface-2: var(--ink);
+  --cc-surface-3: color-mix(in srgb, var(--ink) 85%, var(--blush));
+  --line: color-mix(in srgb, var(--blush) 25%, transparent);
+  --shadow: color-mix(in srgb, var(--ink) 15%, transparent);
+  --veil: color-mix(in srgb, var(--ink) 74%, transparent);
+  --cc-hairline: var(--shadow);
+  --cc-pink: var(--strawberry);
+  --cc-gold: var(--lemon);
+  --cc-violet: var(--strawberry);
+  --cc-green: var(--success);
+  --cc-red: var(--lemon);
+  --cc-paper: var(--ink);
+  --accent: var(--ink);
   --radius: 1rem;
-  --background: oklch(0.08 0.01 285);
-  --foreground: oklch(0.95 0.005 0);
-  --card: oklch(0.12 0.015 285);
-  --card-foreground: oklch(0.95 0.005 0);
-  --popover: oklch(0.12 0.015 285);
-  --popover-foreground: oklch(0.95 0.005 0);
-  --secondary: oklch(0.55 0.22 300);
-  --secondary-foreground: oklch(1 0 0);
-  --muted: oklch(0.2 0.01 285);
-  --muted-foreground: oklch(0.6 0.01 285);
-  --accent: oklch(0.8 0.18 85);
-  --accent-foreground: oklch(0.15 0.02 85);
-  --destructive: oklch(0.6 0.24 27);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 10%);
-  --ring: oklch(0.65 0.29 350);
-  --chart-1: oklch(0.65 0.29 350);
-  --chart-2: oklch(0.55 0.22 300);
-  --chart-3: oklch(0.8 0.18 85);
-  --chart-4: oklch(0.7 0.2 170);
-  --chart-5: oklch(0.6 0.25 30);
+  --background: var(--powder);
+  --foreground: var(--ink);
+  --card: var(--ink);
+  --card-foreground: var(--white);
+  --popover: var(--ink);
+  --popover-foreground: var(--white);
+  --primary: var(--lemon);
+  --primary-foreground: var(--ink);
+  --secondary: var(--ink);
+  --secondary-foreground: var(--white);
+  --muted: var(--cc-surface-3);
+  --muted-foreground: var(--blush);
+  --accent-foreground: var(--white);
+  --destructive: var(--ink);
+  --destructive-foreground: var(--lemon);
+  --input: var(--ink);
+  --border: var(--line);
+  --ring: var(--berry);
+  --chart-1: var(--strawberry);
+  --chart-2: var(--lemon);
+  --chart-3: var(--ink);
+  --chart-4: var(--blush);
+  --chart-5: var(--success);
 }
 
 @layer base {
@@ -196,23 +198,23 @@
 
   /* Glow effects */
   .glow-primary {
-    box-shadow: 0 0 20px oklch(0.65 0.29 350 / 40%), 0 0 60px oklch(0.65 0.29 350 / 20%);
+    box-shadow: 0 0 20px color-mix(in srgb,var(--strawberry) 40%,transparent), 0 0 60px color-mix(in srgb,var(--strawberry) 20%,transparent);
   }
 
   .glow-secondary {
-    box-shadow: 0 0 20px oklch(0.55 0.22 300 / 40%), 0 0 60px oklch(0.55 0.22 300 / 20%);
+    box-shadow: 0 0 20px color-mix(in srgb,var(--ink) 40%,transparent), 0 0 60px color-mix(in srgb,var(--ink) 20%,transparent);
   }
 
   .glow-gold {
-    box-shadow: 0 0 20px oklch(0.8 0.18 85 / 40%), 0 0 60px oklch(0.8 0.18 85 / 20%);
+    box-shadow: 0 0 20px color-mix(in srgb,var(--lemon) 40%,transparent), 0 0 60px color-mix(in srgb,var(--lemon) 20%,transparent);
   }
 
   .text-glow-primary {
-    text-shadow: 0 0 20px oklch(0.65 0.29 350 / 60%), 0 0 40px oklch(0.65 0.29 350 / 30%);
+    text-shadow: 0 0 20px color-mix(in srgb,var(--strawberry) 60%,transparent), 0 0 40px color-mix(in srgb,var(--strawberry) 30%,transparent);
   }
 
   .text-glow-secondary {
-    text-shadow: 0 0 20px oklch(0.55 0.22 300 / 60%), 0 0 40px oklch(0.55 0.22 300 / 30%);
+    text-shadow: 0 0 20px color-mix(in srgb,var(--ink) 60%,transparent), 0 0 40px color-mix(in srgb,var(--ink) 30%,transparent);
   }
 
   /* Noise texture overlay */
@@ -255,7 +257,7 @@
 
   /* Gradient text */
   .gradient-text {
-    background: linear-gradient(135deg, #FF1A6C, #8B5CF6, #FBBF24);
+    background: linear-gradient(135deg, var(--strawberry), var(--ink), var(--lemon));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -370,7 +372,7 @@
 /* Some browsers (Samsung Internet) only skip their forced dark mode for sites that
    declare dark support through this media query. */
 @media (prefers-color-scheme: dark) {
-  html { background-color: #fbf8f0; }
+  html { background-color: var(--strawberry); }
 }
 
 /* The main card's doodle draws itself once, like a pen. */
@@ -444,13 +446,13 @@
 
 /* Keyboard focus everywhere (switch control, hardware keyboards, web) */
 :where(button, a, [role="button"], [role="switch"], [role="radio"], summary):focus-visible {
-  outline: 2px solid #F7F3FF;
+  outline: 2px solid var(--white);
   outline-offset: 3px;
 }
 
 /* ---------- Welcome (first onboarding screen) ---------- */
-.cc-welcome-glow { position: absolute; inset: -20% -30% auto; height: 75%; background: radial-gradient(closest-side at 40% 55%, rgba(255,26,108,.2), transparent 70%); pointer-events: none; }
-.cc-w-tape { position: absolute; left: 50%; top: -12px; width: 74px; height: 24px; margin-left: -37px; background: rgba(251,191,36,.75); transform: rotate(-4deg); border-radius: 3px; }
+.cc-welcome-glow { position: absolute; inset: -20% -30% auto; height: 75%; background: radial-gradient(closest-side at 40% 55%, var(--shadow), transparent 70%); pointer-events: none; }
+.cc-w-tape { position: absolute; left: 50%; top: -12px; width: 74px; height: 24px; margin-left: -37px; background: var(--lemon); transform: rotate(-4deg); border-radius: 3px; }
 .cc-w-paper { opacity: 0; transform: translateY(30px) rotate(-14deg) scale(.9); animation: cc-w-paper .6s cubic-bezier(.3,1.35,.5,1) .05s forwards; }
 @keyframes cc-w-paper { to { opacity: 1; transform: rotate(-6deg); } }
 .cc-w-real { opacity: 0; transform: translateX(30px) rotate(16deg); animation: cc-w-real .55s cubic-bezier(.3,1.35,.5,1) .3s forwards; }
@@ -474,13 +476,13 @@
 /* ── Couple Chaos UI primitives (components/ui/cc.tsx) ───────────────── */
 .cc-hand { font-family: var(--font-hand); font-weight: 700; letter-spacing: 0; }
 .cc-e1 { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
-.cc-e2 { box-shadow: 0 12px 28px -12px rgba(255, 26, 108, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+.cc-e2 { box-shadow: 0 12px 28px -12px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
 
 /* A list that scrolls inside its box, softly fading at the edges. */
 .cc-scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .cc-scroll-x { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-.cc-fade-b { mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); }
-.cc-fade-r { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+.cc-fade-b { mask-image: linear-gradient(to bottom, black calc(100% - 24px), transparent); }
+.cc-fade-r { mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); }
 
 /* Signature paper (welcome hero, result card) */
 .cc-paper {
@@ -491,10 +493,10 @@
   position: absolute;
   width: 72px;
   height: 22px;
-  background: rgba(251, 191, 36, 0.78);
+  background: var(--lemon);
   border-radius: 2px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  mask-image: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 2px), transparent calc(100% - 2px));
+  mask-image: linear-gradient(90deg, transparent 0 2px, black 2px calc(100% - 2px), transparent calc(100% - 2px));
 }
 
 /* Enter animation used by most screens: one gentle rise, staggered via --d. */

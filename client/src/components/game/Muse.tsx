@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-type Mood = "play" | "wait" | "judge" | "win" | "draw";
+type Mood = "play" | "wait" | "judge" | "low" | "win" | "draw";
 
 /** The orbit, pen stroke and glints move independently from the plush artwork. */
 export default function Muse({
@@ -10,7 +10,7 @@ export default function Muse({
   mood?: Mood;
   className?: string;
 }) {
-  const pose = mood === "draw" ? "play" : mood;
+  const pose = mood === "draw" || mood === "wait" ? "play" : mood;
   const uid = useId().replace(/:/g, "");
   return (
     <span aria-hidden className={`mochi mo-${pose} ${className}`}>
@@ -26,7 +26,7 @@ export default function Muse({
           strokeLinecap="round"
           d="M70 190C-33 203 -7 144 90 96S253 49 221 81Q208 94 197 90Q189 85 204 75"
         />
-        <use href={"#" + uid} x="28" y="69" fill="#eb9551" />
+        <use href={"#" + uid} x="28" y="69" fill="var(--strawberry)" />
         <use href={"#" + uid} x="208" y="167" fill="currentColor" />
       </svg>
       <img src={`/muse/${pose}.webp`} alt="" draggable={false} />

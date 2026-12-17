@@ -18,10 +18,10 @@ interface Props {
 type Achievement = (typeof ACHIEVEMENTS)[number];
 
 const RARITY_RING: Record<string, string> = {
-  common: "#8C8798",
-  rare: "#60A5FA",
-  epic: "#A78BFA",
-  legendary: "#FBBF24",
+  common: "var(--blush)",
+  rare: "var(--powder)",
+  epic: "var(--strawberry)",
+  legendary: "var(--lemon)",
 };
 
 export default function AchievementsScreen({ onBack }: Props) {
@@ -48,7 +48,7 @@ export default function AchievementsScreen({ onBack }: Props) {
       <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 px-5 pt-2">
         {/* Streak */}
         <Card className="streak-banner cc-in flex shrink-0 items-center gap-3 p-4">
-          <span className={`flex size-14 shrink-0 items-center justify-center rounded-[18px] ${streak.currentStreak > 0 ? "bg-[#FF8A3D]/15 text-[#FF8A3D]" : "bg-cc-surface-3 text-cc-ink-3"}`} aria-hidden>
+          <span className={`flex size-14 shrink-0 items-center justify-center rounded-[18px] ${streak.currentStreak > 0 ? "bg-cc-pink/15 text-[color:var(--lemon)]" : "bg-cc-surface-3 text-cc-ink-3"}`} aria-hidden>
             <Flame className="size-7" />
           </span>
           <div className="min-w-0 flex-1">
@@ -89,7 +89,7 @@ export default function AchievementsScreen({ onBack }: Props) {
                 >
                   <span
                     className={`relative flex size-[52px] items-center justify-center rounded-full text-[24px] ${unlocked ? "bg-cc-surface-2" : "bg-cc-surface-1"}`}
-                    style={unlocked ? { boxShadow: `inset 0 0 0 2px ${RARITY_RING[ach.rarity] || RARITY_RING.common}` } : { boxShadow: "inset 0 0 0 1px rgba(255,255,255,.07)" }}
+                    style={unlocked ? { boxShadow: `inset 0 0 0 2px ${RARITY_RING[ach.rarity] || RARITY_RING.common}` } : { boxShadow: "inset 0 0 0 1px var(--line)" }}
                     aria-hidden
                   >
                     <span className={unlocked ? "" : "opacity-30 grayscale"}>{ach.emoji}</span>
@@ -110,7 +110,7 @@ export default function AchievementsScreen({ onBack }: Props) {
           <div className="flex flex-col items-center pb-4 pt-2 text-center">
             <span
               className="flex size-24 items-center justify-center rounded-full bg-cc-surface-2 text-[48px]"
-              style={{ boxShadow: `inset 0 0 0 3px ${openUnlocked ? RARITY_RING[open.rarity] || RARITY_RING.common : "rgba(255,255,255,.07)"}` }}
+              style={{ boxShadow: `inset 0 0 0 3px ${openUnlocked ? RARITY_RING[open.rarity] || RARITY_RING.common : "var(--line)"}` }}
               aria-hidden
             >
               <span className={openUnlocked ? "" : "opacity-30 grayscale"}>{open.emoji}</span>
