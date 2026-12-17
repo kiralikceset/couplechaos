@@ -74,7 +74,7 @@
 
 :root {
   /* Already dark: browsers' forced/auto dark mode must leave our colours alone. */
-  color-scheme: dark only;
+  color-scheme: only light;
   --cc-bg: #07060A;
   --cc-surface-1: #121016;
   --cc-surface-2: #1A1720;
@@ -370,7 +370,7 @@
 /* Some browsers (Samsung Internet) only skip their forced dark mode for sites that
    declare dark support through this media query. */
 @media (prefers-color-scheme: dark) {
-  html { background-color: #050505; }
+  html { background-color: #fbf8f0; }
 }
 
 /* The main card's doodle draws itself once, like a pen. */

@@ -537,7 +537,7 @@ function DeviceChrome() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "0 28px",
-          color: "#fff",
+          color: "var(--cc-ink)",
           font: "600 15px system-ui",
         }}
       >
@@ -553,7 +553,7 @@ function DeviceChrome() {
           height: 5,
           marginLeft: -67,
           borderRadius: 3,
-          background: "rgba(255,255,255,.55)",
+          background: "var(--cc-ink)",
           zIndex: 9999,
           pointerEvents: "none",
         }}
@@ -592,7 +592,7 @@ export async function renderPreview(root: Root, params: URLSearchParams) {
         <MotionConfig reducedMotion="user" transition={{ duration: 0.16 }}>
           <Toaster position="top-center" />
           <div
-            className="min-h-[100dvh] bg-[#07060A] text-white font-body overflow-hidden"
+            className="min-h-[100dvh] bg-cc-bg text-cc-ink font-body overflow-hidden"
             data-preview={name}
           >
             <Suspense fallback={null}>

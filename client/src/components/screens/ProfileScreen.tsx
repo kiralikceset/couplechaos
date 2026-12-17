@@ -224,7 +224,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
                       aria-pressed={locale === l.code}
                       className="cc-press flex size-11 items-center justify-center"
                     >
-                      <span className={`flex size-9 items-center justify-center rounded-[10px] text-[20px] transition-colors ${locale === l.code ? "bg-cc-surface-3 ring-1 ring-white/40" : "opacity-45"}`}>{l.flag}</span>
+                      <span className={`flex size-9 items-center justify-center rounded-[10px] text-[20px] transition-colors ${locale === l.code ? "bg-cc-surface-3 ring-1 ring-white/40" : "opacity-70"}`}>{l.flag}</span>
                     </button>
                   ))}
                 </div>
@@ -237,7 +237,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
                 icon={<IconTile>{soundOn ? <Volume2 className="size-[18px]" /> : <VolumeX className="size-[18px]" />}</IconTile>}
                 title={t("profile.sound")}
                 trailing={
-                  <span className={`relative h-[30px] w-[50px] shrink-0 rounded-full transition-colors ${soundOn ? "bg-cc-pink" : "bg-white/15"}`} aria-hidden>
+                  <span className={`relative h-[30px] w-[50px] shrink-0 rounded-full transition-colors ${soundOn ? "bg-cc-green" : "bg-cc-ink-3"}`} aria-hidden>
                     <span className={`absolute top-[3px] size-6 rounded-full bg-white shadow transition-all ${soundOn ? "left-[23px]" : "left-[3px]"}`} />
                   </span>
                 }

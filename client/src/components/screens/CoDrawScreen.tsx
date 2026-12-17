@@ -351,7 +351,7 @@ export default function CoDrawScreen({
           )}
         </div>
         <div className="min-w-0 flex-1 text-center">
-          <span className="block truncate text-[11px] font-bold uppercase tracking-[0.08em] text-[#B8A2FF]">
+          <span className="block truncate text-[11px] font-bold uppercase tracking-[0.08em] text-[#A8DCCA]">
             {t("game.round")} {roundNumber} · {t("co.title")}
           </span>
           <h2 className={`line-clamp-2 font-display font-bold leading-tight tracking-[-0.01em] ${(word || "").length > 16 ? "text-[18px]" : "text-[24px]"}`}>{word || "???"}</h2>

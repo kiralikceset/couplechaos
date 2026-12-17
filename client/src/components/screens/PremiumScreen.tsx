@@ -185,7 +185,7 @@ export default function PremiumScreen({ sample, reason, onBack, onPurchased }: P
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col px-6">
         <div className="relative flex min-h-0 flex-1 justify-center py-1 [max-height:150px]">
-          <div className="absolute inset-x-[-24px] inset-y-0 bg-[radial-gradient(50%_70%_at_50%_55%,rgba(255,26,108,0.28),transparent_70%)]" aria-hidden />
+          <div className="absolute inset-x-[-24px] inset-y-0 bg-[radial-gradient(50%_70%_at_50%_55%,rgba(247,172,81,0.21),transparent_70%)]" aria-hidden />
           <Muse mood="win" className="premium-muse"/>
         </div>
         <h1 className="mt-2 text-balance text-center font-display text-[24px] font-bold leading-[28px] tracking-[-0.02em]">{title}</h1>
@@ -197,11 +197,11 @@ export default function PremiumScreen({ sample, reason, onBack, onPurchased }: P
         )}
 
         <ul className="mx-auto mt-4 flex w-full max-w-[360px] flex-col gap-2.5">
-          <Perk kind="partner" color="#A78BFA" delay={80} title={t("premium.perk.couple")} text={t("premium.perk.coupleText")} />
-          <Perk kind="unlimited" color="#FF1A6C" delay={130} title={t("premium.perk.unlimited")} text={t("premium.perk.unlimitedText").replace("{n}", String(FREE_DAILY_LIMIT))} />
-          <Perk kind="packs" color="#22C55E" delay={180} title={t("premium.perk.packs")} text={t("premium.perk.packsText")} />
-          <Perk kind="album" color="#F7F3FF" delay={230} title={t("premium.perk.album")} text={t("premium.perk.albumText")} />
-          <Perk kind="weekly" color="#FBBF24" delay={280} title={t("premium.perk.weekly").replace("{n}", String(WEEKLY_BONUS_TOKENS))} text={t("premium.perk.weeklyText")} />
+          <Perk kind="partner" color="#F6B79A" delay={80} title={t("premium.perk.couple")} text={t("premium.perk.coupleText")} />
+          <Perk kind="unlimited" color="#AFDAC9" delay={130} title={t("premium.perk.unlimited")} text={t("premium.perk.unlimitedText").replace("{n}", String(FREE_DAILY_LIMIT))} />
+          <Perk kind="packs" color="#FFD28B" delay={180} title={t("premium.perk.packs")} text={t("premium.perk.packsText")} />
+          <Perk kind="album" color="#F6D3BD" delay={230} title={t("premium.perk.album")} text={t("premium.perk.albumText")} />
+          <Perk kind="weekly" color="#A8D6C4" delay={280} title={t("premium.perk.weekly").replace("{n}", String(WEEKLY_BONUS_TOKENS))} text={t("premium.perk.weeklyText")} />
         </ul>
 
         {selected?.trialDays ? (

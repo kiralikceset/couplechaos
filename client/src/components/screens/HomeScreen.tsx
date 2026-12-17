@@ -149,7 +149,7 @@ export default function HomeScreen({
             <span className="tabular-nums">{tokens}</span>
             {selling && (
               <span
-                className="flex size-6 items-center justify-center rounded-full bg-cc-pink text-white"
+                className="flex size-6 items-center justify-center rounded-full bg-cc-surface-2 text-cc-ink-2"
                 aria-hidden
               >
                 <Plus className="size-3.5" strokeWidth={3} />
@@ -163,7 +163,7 @@ export default function HomeScreen({
               className={
                 premium
                   ? "bg-cc-gold border-cc-gold text-[#07060A]"
-                  : "text-cc-gold"
+                  : "text-cc-ink-2"
               }
             >
               <Crown className="size-5" aria-hidden />

@@ -1,9 +1,10 @@
 # Couple Chaos: design spec
 
-The studio uses warm black surfaces and cream paper. Pink marks the main action,
-mint marks a second way to play, lilac identifies the shared canvas and gold marks
-achievements or Premium. The four original mascot poses belong to welcome, waiting,
-judging and reward moments. Keep the active drawing surface free of decorative art.
+The menus use warm ivory paper and evergreen ink. Strawberry marks selection,
+sage identifies shared play, and honey marks rewards. Dark spruce surrounds
+the black canvas so artists keep their color choices and existing drawings.
+The cream bunny has a strawberry pin, mint scarf and four poses for drawing,
+waiting, judging and celebrating.
 
 ## The one-screen rule
 
@@ -25,23 +26,23 @@ How screens achieve it:
 ### Colour
 | Token | Value | Use |
 |---|---|---|
-| `--cc-bg` | `#14121C` | App canvas |
-| `--cc-surface-1` | `#211E2B` | Cards, grouped lists |
-| `--cc-surface-2` | `#2C2739` | Controls, secondary buttons, inputs |
-| `--cc-surface-3` | `#39324C` | Pressed / selected controls |
-| `--cc-hairline` | `#F9E9FF18` | 1px borders, dividers |
-| `--cc-ink` | `#FFFAF3` | Primary text |
-| `--cc-ink-2` | `#DDD6E2` | Secondary text |
-| `--cc-ink-3` | `#AFA7BF` | Tertiary text, captions |
-| `--cc-pink` | `#EB145A` | Primary action, selection, brand |
-| `--cc-gold` | `#FFD263` | Tokens, rewards, Premium, the jury |
-| `--cc-violet` | `#B299FF` | Shared canvas mode, timers |
-| `--cc-green` | `#73EDBB` | Correct guess |
-| `--cc-red` | `#FF95AA` | Errors, wrong guess (text on dark) |
-| `--cc-paper` | `#FFF4DF` | Signature paper (welcome, result, share) |
+| `--cc-bg` | #FBF8F0 | App canvas |
+| `--cc-surface-1` | #FFFFFC | Cards, grouped lists |
+| `--cc-surface-2` | #F1EFE7 | Controls, secondary buttons, inputs |
+| `--cc-surface-3` | #E5E7DB | Pressed / selected controls |
+| `--cc-hairline` | #22493B1C | 1px borders, dividers |
+| `--cc-ink` | #193D37 | Primary text |
+| `--cc-ink-2` | #425D57 | Secondary text |
+| `--cc-ink-3` | #626F67 | Tertiary text, captions |
+| `--cc-pink` | #C84232 | Selection, strawberry details |
+| `--cc-gold` | #965706 | Tokens, rewards, Premium, the jury |
+| `--cc-violet` | #346E62 | Shared canvas mode, timers |
+| `--cc-green` | #216D52 | Correct guess |
+| `--cc-red` | #AE3627 | Errors and incorrect guesses on paper |
+| `--cc-paper` | #FFFBF0 | Signature paper (welcome, result, share) |
 
-Use `--accent` (#FF94B8) for pink text on dark surfaces. The primary raised
-button pairs #FF86AD with #290D20. The active palette is defined in `mochi.css`.
+Use `--accent` (#C34532) on ivory. The primary raised
+button pairs #1E594F with #FFFCF2. The active palette is defined in `mochi.css`.
 
 ### Type
 Outfit for display, numbers and text, Caveat for handwriting

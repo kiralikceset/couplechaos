@@ -32,3 +32,13 @@ h2{color:#ffd7e5}
 p,li{color:#ddd6e2;overflow-wrap:anywhere}
 .muted,.foot{color:#afa7bf}
 section:target{scroll-margin-top:22px}
+
+:root{color-scheme:only light}
+body{background:#fbf8f0;color:#193d37}
+.top{background:#fffdf8;border-color:#214b3b20}
+.top a.brand,h1,strong,b{color:#193d37}
+.top nav a,a,.foot a{color:#b53f2a}
+h2{color:#24564a}
+p,li{color:#425d57}
+.muted,.foot{color:#626f67}
+hr{border-color:#24483825}

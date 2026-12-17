@@ -22,7 +22,7 @@ export default function HowItWorksScreen({ onBack, onNext }: Props) {
       title: t("how.slide1.title"),
       description: t("how.slide1.desc"),
       funNote: t("how.slide1.fun"),
-      accentColor: "#FF1A6C",
+      accentColor: "#C34532",
       illustration: (
         <div className="w-60 flex flex-col gap-2.5">
           <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/[0.05] border border-white/[0.1]">
@@ -32,7 +32,7 @@ export default function HowItWorksScreen({ onBack, onNext }: Props) {
               <p className="text-white font-black text-lg leading-tight">{t("how.demo.word")}</p>
             </div>
           </div>
-          <div className="self-end px-4 py-2 rounded-2xl rounded-br-sm bg-primary/25 border border-primary/40 text-white text-sm font-semibold">
+          <div className="self-end px-4 py-2 rounded-2xl rounded-br-sm bg-white/15 border border-white/20 text-white text-sm font-semibold">
             {t("how.demo.hint")}
           </div>
           <div className="self-end flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.05] border border-white/[0.12] text-white/85 text-xs font-semibold">
@@ -45,12 +45,12 @@ export default function HowItWorksScreen({ onBack, onNext }: Props) {
       title: t("how.slide2.title"),
       description: t("how.slide2.desc"),
       funNote: t("how.slide2.fun"),
-      accentColor: "#8B5CF6",
+      accentColor: "#357767",
       illustration: (
         <div className="w-60 flex flex-col gap-2.5">
           <div className="relative h-32 rounded-2xl bg-[#0a0a0a] border border-white/[0.08] overflow-hidden">
             {/* A bed, someone asleep, and the Z's doing all the work */}
-            <svg className="w-full h-full" viewBox="0 0 120 64" fill="none" stroke="#FBBF24" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="w-full h-full" viewBox="0 0 120 64" fill="none" stroke="#D48828" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 54 V26 M14 42 H106 V54 M14 49 H106" />
               <circle cx="30" cy="34" r="5.5" />
               <path d="M38 41 C 52 35, 64 39, 78 36 S 96 35, 104 38" />
@@ -75,12 +75,12 @@ export default function HowItWorksScreen({ onBack, onNext }: Props) {
       title: t("how.slide3.title"),
       description: t("how.slide3.desc"),
       funNote: t("how.slide3.fun"),
-      accentColor: "#FBBF24",
+      accentColor: "#D48828",
       illustration: (
         <div className="w-60 flex flex-col gap-2.5">
           <div className="grid grid-cols-2 gap-2.5">
             <div className="aspect-square rounded-2xl bg-[#0a0a0a] border border-white/[0.12] flex items-center justify-center">
-              <svg className="w-3/4 h-3/4" viewBox="0 0 64 64" fill="none" stroke="#FBBF24" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M6 52 V30 M6 44 H58 V52 M6 49 H58" /><circle cx="16" cy="38" r="4.5" /><path d="M22 42 C 32 37, 40 40, 56 39" /><path d="M30 24 h5 l-5 6 h5 M40 13 h7 l-7 8 h7" /></svg>
+              <svg className="w-3/4 h-3/4" viewBox="0 0 64 64" fill="none" stroke="#D48828" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M6 52 V30 M6 44 H58 V52 M6 49 H58" /><circle cx="16" cy="38" r="4.5" /><path d="M22 42 C 32 37, 40 40, 56 39" /><path d="M30 24 h5 l-5 6 h5 M40 13 h7 l-7 8 h7" /></svg>
             </div>
             <div className="aspect-square rounded-2xl bg-gradient-to-br from-secondary/15 to-primary/10 border border-secondary/30 flex items-center justify-center text-5xl">😴</div>
           </div>
@@ -129,7 +129,7 @@ export default function HowItWorksScreen({ onBack, onNext }: Props) {
               aria-current={i === currentSlide ? "step" : undefined}
               className="py-5"
             >
-              <span className="block h-1 rounded-full transition-colors" style={{ backgroundColor: i <= currentSlide ? item.accentColor : "#2A2533" }} />
+              <span className="block h-1 rounded-full transition-colors" style={{ backgroundColor: i <= currentSlide ? item.accentColor : "#DADCD3" }} />
             </button>
           ))}
         </div>

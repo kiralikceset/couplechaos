@@ -22,11 +22,11 @@ export default function Muse({
           className="orbit-path"
           pathLength={1}
           stroke="currentColor"
-          strokeWidth="2.4"
+          strokeWidth="2"
           strokeLinecap="round"
           d="M70 190C-33 203 -7 144 90 96S253 49 221 81Q208 94 197 90Q189 85 204 75"
         />
-        <use href={"#" + uid} x="28" y="69" fill="#fff5c0" />
+        <use href={"#" + uid} x="28" y="69" fill="#eb9551" />
         <use href={"#" + uid} x="208" y="167" fill="currentColor" />
       </svg>
       <img src={`/muse/${pose}.webp`} alt="" draggable={false} />

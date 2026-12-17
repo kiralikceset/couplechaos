@@ -14,21 +14,21 @@ const config: CapacitorConfig = {
     },
     SplashScreen: {
       launchAutoHide: true,
-      backgroundColor: '#07060A',
+      backgroundColor: '#FBF8F0',
       androidSplashResourceName: 'splash',
       showSpinner: false,
     },
     StatusBar: {
-      style: 'DARK',
-      backgroundColor: '#07060A',
+      style: 'LIGHT',
+      backgroundColor: '#FBF8F0',
     },
   },
   android: {
     allowMixedContent: false,
-    backgroundColor: '#07060A',
+    backgroundColor: '#FBF8F0',
   },
   ios: {
-    backgroundColor: '#07060A',
+    backgroundColor: '#FBF8F0',
     contentInset: 'never',
     scrollEnabled: false,
   },
