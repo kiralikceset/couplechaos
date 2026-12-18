@@ -83,13 +83,13 @@ async function waitFor(log: Logged[], event: string, count = 1, timeout = 6000):
 
 const TINY_JPEG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==";
 
-async function startedRoom(hostPremium = false) {
+async function startedRoom(hostPremium = false, guestLocale = "tr") {
   const host = client();
   const guest = client();
   host.socket.emit("create_room", { username: "Yusuf", avatar: "😎", mode: "classic", category: "funny", locale: "tr", premium: hostPremium });
   const created = await waitFor(host.log, "room_created");
   const code = created.data.code as string;
-  guest.socket.emit("join_room", { code: code.toLowerCase(), username: "Elif", avatar: "🦄", locale: "tr" });
+  guest.socket.emit("join_room", { code: code.toLowerCase(), username: "Elif", avatar: "🦄", locale: guestLocale });
   await waitFor(guest.log, "room_joined");
   await waitFor(host.log, "your_role");
   await waitFor(guest.log, "your_role");
@@ -171,6 +171,19 @@ describe("protocol 2 server with the real app transport", () => {
     expect(hostResult.judgedBy).toBe("offline");
     expect(hostResult.aiComment).toBe("Aynı espri iki telefonda");
     expect(guestResult.aiComment).toBe("Aynı espri iki telefonda");
+    host.socket.disconnect();
+    guest.socket.disconnect();
+  }, 20_000);
+
+  it("does not hand an offline comment to a partner who uses another language", async () => {
+    const { host, guest, code } = await startedRoom(false, "en");
+    host.socket.emit("description_done", { code });
+    await waitFor(guest.log, "start_drawing");
+    guest.socket.emit("submit_drawing", { code, imageData: TINY_JPEG, score: 40, comment: "Not bad at all" });
+    const hostResult = (await waitFor(host.log, "show_result")).data;
+    const guestResult = (await waitFor(guest.log, "show_result")).data;
+    expect(guestResult.aiComment).toBe("Not bad at all"); // the artist reads their own comment
+    expect(hostResult.aiComment).toBeUndefined(); // the Turkish host's phone writes its own
     host.socket.disconnect();
     guest.socket.disconnect();
   }, 20_000);
