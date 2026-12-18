@@ -28,6 +28,7 @@ import { sketchToPng } from "./sketch";
 import { AuthError, isProviderConfigured, verifyIdToken } from "./auth";
 import { createEmailAuth } from "./emailAuth";
 import { createWaitlist } from "./waitlist";
+import { createJudgeVoice } from "./judgeVoice";
 
 // ── Tunables (env-overridable, mostly for tests) ───────────────────────────
 const num = (name: string, fallback: number) => {
@@ -50,6 +51,9 @@ const START_DELAY_MS = num("START_DELAY_MS", 650);
 const PHASE_GRACE_MS = num("PHASE_GRACE_MS", 1500); // latency allowance after a client-side timer
 const SUBMIT_GRACE_MS = num("SUBMIT_GRACE_MS", 6000); // wait for the drawing upload after time-up
 const RESULT_MIN_MS = num("RESULT_MIN_MS", 700);
+// How long the result may wait for the spoken judge comment; after that it shows without sound.
+const JUDGE_VOICE_WAIT_MS = num("JUDGE_VOICE_WAIT_MS", 3000);
+const judgeVoice = createJudgeVoice();
 const MAX_SESSIONS = num("MAX_SESSIONS", 20_000);
 const MAX_ROOMS = num("MAX_ROOMS", 10_000);
 /** Random match with strangers: off until there are enough players (RANDOM_MATCH=1 turns it on). */
@@ -866,6 +870,23 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
   }
   if (room.state !== "judging" || room.round !== round) return; // someone left meanwhile
 
+  // Each player reads (and hears) the comment in their own app language. If there is none in
+  // that language, the phone writes its own (offline) comment in that language.
+  const commentFor = (id: string): string | undefined => {
+    const playerLocale = sessions.get(id)?.locale || room.locale;
+    return judgedBy === "ai" ? comments[playerLocale] || (playerLocale === room.locale ? comment : undefined) : undefined;
+  };
+  const voiceIds = new Map<string, string>();
+  if (judgedBy === "ai" && judgeVoice.enabled) {
+    const jobs = room.players
+      .filter((id) => !isBot(id))
+      .map((id) => judgeVoice.speak(commentFor(id)).then((clip) => { if (clip) voiceIds.set(id, clip); }));
+    let voiceTimer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([Promise.all(jobs), new Promise((resolve) => { voiceTimer = setTimeout(resolve, JUDGE_VOICE_WAIT_MS); })]);
+    clearTimeout(voiceTimer);
+    if (room.state !== "judging" || room.round !== round) return;
+  }
+
   const wait = Math.max(0, RESULT_MIN_MS - (Date.now() - startedAt));
   later(room, wait, () => {
     if (room.state !== "judging" || room.round !== round) return;
@@ -889,10 +910,9 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
       ? recordDaily(room, score, correct)
       : null;
     room.players.forEach((id) => {
-      // Each player reads the comment in their own app language. If there is none in
-      // that language, the phone writes its own (offline) comment in that language.
       const playerLocale = sessions.get(id)?.locale || room.locale;
       const sameLanguage = playerLocale === room.locale;
+      const voiceClip = voiceIds.get(id);
       push(id, "show_result", {
       premiumRoom: room.players.some((playerId) => sessions.get(playerId)?.premium === true),
       bet: room.bet,
@@ -903,7 +923,8 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
       wordEmoji: room.wordEmoji,
       imageData: submission.imageData,
       aiScore: score,
-      aiComment: judgedBy === "ai" ? comments[playerLocale] || (sameLanguage ? comment : undefined) : undefined,
+      aiComment: commentFor(id),
+      aiVoice: voiceClip ? `/api/judge-voice/${voiceClip}` : undefined,
       aiGuess: guesses[playerLocale] || (sameLanguage ? guess : undefined),
       judgedBy,
       round,
@@ -1367,6 +1388,7 @@ function createGameServer() {
     next();
   });
   app.use(createWaitlist()); // own small body limit, so it must come before the 6mb parser
+  app.use(judgeVoice.router);
   app.use("/api", express.json({ limit: "6mb" }));
 
   loadBoard();
@@ -1724,7 +1746,7 @@ const isMainModule = process.argv[1] ? path.resolve(process.argv[1]) === fileURL
 if (isMainModule) {
   startServer()
     .then(({ port }) => {
-      console.log(`Couple Chaos server (protocol 2) on port ${port} — AI judge ${isAiJudgeEnabled() ? "ON" : "OFF (offline comments)"}`);
+      console.log(`Couple Chaos server (protocol 2) on port ${port} — AI judge ${isAiJudgeEnabled() ? "ON" : "OFF (offline comments)"}, judge voice ${judgeVoice.enabled ? "ON" : "OFF"}`);
     })
     .catch((error) => {
       console.error(error);
