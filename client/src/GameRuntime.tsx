@@ -16,8 +16,8 @@ export default function GameRuntime(props: GameAppStart) {
         <Toaster
           position="top-center"
           // Keep toasts below the notch / Dynamic Island.
-          offset={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }}
-          mobileOffset={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }}
+          offset={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)", bottom: "calc(env(safe-area-inset-bottom, 0px) + 104px)" }}
+          mobileOffset={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)", bottom: "calc(env(safe-area-inset-bottom, 0px) + 104px)" }}
           toastOptions={{
             style: {
               background: "rgba(10,10,10,0.95)",

@@ -671,3 +671,8 @@
   .cl-then { margin-top: 7px; font-size: 12.5px }
   .cl-premium-foot.cl-premium-foot { padding: 9px var(--cl-gutter) 6px }
 }
+
+/* Hint field: no white box around the text, the rounded container carries a lemon focus ring. */
+.cc-surface .hint-field input:focus,
+.cc-surface .hint-field input:focus-visible { outline: none; box-shadow: none }
+.cc-surface .hint-field:focus-within { border-color: var(--lemon); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lemon) 40%, transparent) }

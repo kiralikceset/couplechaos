@@ -735,7 +735,7 @@ function beginDrawing(room: Room): void {
   // Drawer's phone vanished or never uploaded: finish with an empty canvas so the partner isn't stuck.
   later(room, DRAW_SECONDS * 1000 + PHASE_GRACE_MS + SUBMIT_GRACE_MS, () => {
     if (room.round === round && room.state === "drawing") {
-      void finishRound(room, { imageData: "", score: 1, comment: msg("emptyDrawing", room.locale) });
+      void finishRound(room, { imageData: "", score: 1, comment: msg("emptyDrawing", room.locale), commentLocale: room.locale });
     }
   });
 }
@@ -782,7 +782,7 @@ function coTimeUp(room: Room): void {
   // Neither phone uploaded the canvas (both went offline): still show a result.
   later(room, PHASE_GRACE_MS + SUBMIT_GRACE_MS, () => {
     if (room.round === round && room.state === "co_collecting") {
-      void finishRound(room, { imageData: "", score: 1, comment: msg("emptyDrawing", room.locale) });
+      void finishRound(room, { imageData: "", score: 1, comment: msg("emptyDrawing", room.locale), commentLocale: room.locale });
     }
   });
 }
@@ -841,7 +841,7 @@ function cleanStroke(data: Record<string, unknown>): Record<string, unknown> | n
   };
 }
 
-async function finishRound(room: Room, submission: { imageData: string; score: number; comment: string }): Promise<void> {
+async function finishRound(room: Room, submission: { imageData: string; score: number; comment: string; commentLocale?: Locale }): Promise<void> {
   if (room.state !== "drawing" && room.state !== "co_collecting") return;
   clearRoomTimers(room);
   stopBotHints(room);
@@ -872,9 +872,12 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
 
   // Each player reads (and hears) the comment in their own app language. If there is none in
   // that language, the phone writes its own (offline) comment in that language.
+  // Offline judge: players who use the language the submitted comment is written in read that
+  // same comment, so both phones match. Others get their own phone's comment, as before.
   const commentFor = (id: string): string | undefined => {
     const playerLocale = sessions.get(id)?.locale || room.locale;
-    return judgedBy === "ai" ? comments[playerLocale] || (playerLocale === room.locale ? comment : undefined) : undefined;
+    if (judgedBy !== "ai") return submission.commentLocale && playerLocale === submission.commentLocale && comment ? comment : undefined;
+    return comments[playerLocale] || (playerLocale === room.locale ? comment : undefined);
   };
   const voiceIds = new Map<string, string>();
   if (judgedBy === "ai" && judgeVoice.enabled) {
@@ -1249,10 +1252,12 @@ function handleAction(session: Session, event: string, data: Record<string, unkn
     room.strokes = cleanReplay(data.strokes);
     const aspect = Number(data.aspect);
     room.strokeAspect = Number.isFinite(aspect) ? Math.max(0.3, Math.min(3, aspect)) : 0.75;
+    const drawerComment = cleanText(data.comment, "", 300);
     void finishRound(room, {
       imageData: cleanImage(data.imageData),
       score: cleanScore(data.score),
-      comment: cleanText(data.comment, "Çizim tamamlandı.", 300),
+      comment: drawerComment || "Çizim tamamlandı.",
+      commentLocale: drawerComment ? session.locale || room.locale : undefined,
     });
     return;
   }
@@ -1290,10 +1295,12 @@ function handleAction(session: Session, event: string, data: Record<string, unkn
 
   if (event === "co_draw_submit") {
     if (room.mode !== "co-draw" || room.state !== "co_collecting") return;
+    const coComment = cleanText(data.comment, "", 300);
     void finishRound(room, {
       imageData: cleanImage(data.imageData),
       score: cleanScore(data.score),
-      comment: cleanText(data.comment, "Ortak eser tamamlandı.", 300),
+      comment: coComment || "Ortak eser tamamlandı.",
+      commentLocale: coComment ? session.locale || room.locale : undefined,
     });
     return;
   }
