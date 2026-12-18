@@ -159,12 +159,18 @@ function sampleResult(variant: string): GameResult {
     wordEmoji: variant === "long" ? "🧻" : "😴",
     imageData: doodle(0),
     aiComment: "Sesini bile duydum. Maalesef.",
-    aiScore: variant === "high" ? 94 : variant === "low" ? 28 : 62,
+    aiScore: variant === "high" ? 94 : variant === "low" || variant === "full" ? 28 : 62,
     mode: "classic",
-    guessCorrect: variant !== "wrong",
-    playerGuess: variant === "wrong" ? "Ampul" : "Horlama",
-    tokensEarned: TOKEN_REWARD_ROUND + (variant === "wrong" ? 0 : TOKEN_REWARD_CORRECT),
+    guessCorrect: variant !== "wrong" && variant !== "full",
+    playerGuess: variant === "wrong" || variant === "full" ? "Ampul" : "Horlama",
+    tokensEarned: TOKEN_REWARD_ROUND + (variant === "wrong" || variant === "full" ? 0 : TOKEN_REWARD_CORRECT),
   };
+  // A spoken comment (sample path) shows the voice indicator.
+  if (variant === "high" || variant === "full")
+    base.aiVoice = "/api/judge-voice/" + "0".repeat(32);
+  // Round one of a bet: 94 points + 20 for the correct guess, the partner draws next.
+  if (variant === "high")
+    Object.assign(base, { bet: "coffee", betMine: 114, betPartner: 0, betRounds: 1 });
   if (variant === "bet" || variant === "full")
     Object.assign(base, {
       bet: "coffee",

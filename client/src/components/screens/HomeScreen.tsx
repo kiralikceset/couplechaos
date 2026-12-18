@@ -1,21 +1,25 @@
-import Muse from "@/components/game/Muse";
 import { useFirstView } from "@/lib/motion";
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   ArrowRight,
+  Bot,
+  CalendarDays,
+  ChevronRight,
+  Clock3,
   Crown,
   Flame,
+  Gamepad2,
   Images,
+  PencilRuler,
   Play,
   Plus,
   Trophy,
-  Bot,
-  PencilRuler,
-  Timer,
+  UserRound,
   Users,
 } from "lucide-react";
-import { CoinIcon, IconButton, Screen } from "@/components/ui/cc";
+import { CoinIcon, Screen } from "@/components/ui/cc";
+import { Pill, Plush, Scribble, Shine, Texture } from "@/components/ui/cl";
 import { useLocale } from "@/contexts/LocaleContext";
 import { playTap } from "@/lib/sounds";
 import { getDailyChallenge, getStreakData } from "@/lib/retention";
@@ -115,79 +119,76 @@ export default function HomeScreen({
     String(dailyWord.replace(/\s/g, "").length)
   );
 
+  const classicTitle = t("home.classic");
+  const longestWord = Math.max(...classicTitle.split(/\s+/).map((w) => w.length));
+  const titleSize = longestWord <= 7 ? "" : longestWord <= 9 ? " cl-hero-mid" : " cl-hero-small";
+  const quota = selling && !premium && freeLeft <= 2;
+
   return (
-    <Screen className={first ? "cc-home cc-first" : "cc-home"}>
-      <header className="relative z-10 flex h-[60px] shrink-0 items-center justify-between gap-2 px-5 pt-2">
-        <button
-          onClick={tap(onAchievements)}
-          className="cc-press flex h-11 min-w-0 items-center gap-1.5 rounded-full border border-cc-hairline bg-cc-surface-2 pl-3 pr-3.5 text-[14px] font-semibold"
-        >
-          <Flame
-            className={`size-[18px] shrink-0 ${streak > 0 ? "text-[color:var(--lemon)]" : "text-cc-ink-3"}`}
-            aria-hidden
-          />
-          {streak > 0 ? (
-            <>
-              <span className="tabular-nums">{streak}</span>
-              <span className="truncate font-normal text-cc-ink-3">
-                {t(streak === 1 ? "common.oneDay" : "home.streak")}
-              </span>
-            </>
-          ) : (
-            <span className="truncate font-medium text-cc-ink-2">
-              {t("home.streakStart")}
-            </span>
-          )}
-        </button>
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            onClick={selling ? tap(openTokenShop) : undefined}
-            aria-label={selling ? t("shop.title") : undefined}
-            className={`flex h-11 items-center gap-1.5 rounded-full border border-cc-hairline bg-cc-surface-2 pl-2 text-[14px] font-semibold ${selling ? "cc-press pr-2" : "pr-3.5"}`}
-          >
-            <CoinIcon size={24} />
-            <span className="tabular-nums">{tokens}</span>
-            {selling && (
-              <span
-                className="flex size-6 items-center justify-center rounded-full bg-cc-surface-2 text-cc-ink-2"
-                aria-hidden
-              >
-                <Plus className="size-3.5" strokeWidth={3} />
-              </span>
+    <Screen className={first ? "cc-home cl-home cc-first" : "cc-home cl-home"}>
+      <Texture />
+      <header className="cl-home-head">
+        <button className="cl-me cc-press" onClick={tap(onProfile)} aria-label={t("profile.title")}>
+          <span aria-hidden className="cl-avatar cl-avatar-lg">{profile.avatar || "😎"}</span>
+          <span className="min-w-0 text-left">
+            {name ? (
+              <>
+                <span className="cl-overline">{t("home.welcome")}</span>
+                <b>{name}</b>
+              </>
+            ) : (
+              <b>{t("home.helloAnon")}</b>
             )}
-          </button>
-          {selling && (
-            <IconButton
-              label={t("premium.title")}
-              onClick={tap(onPremium)}
-              className={
-                premium
-                  ? "bg-cc-surface-2 border-cc-pink text-cc-gold"
-                  : "text-cc-ink-2"
-              }
-            >
-              <Crown className="size-5" aria-hidden />
-            </IconButton>
-          )}
-          <IconButton
-            label={t("profile.title")}
-            onClick={tap(onProfile)}
-            className="text-[22px]"
+          </span>
+        </button>
+        <div className="cl-home-chips">
+          <Pill onClick={tap(onAchievements)} aria-label={streak === 1 ? `1 ${t("common.oneDay")}` : `${streak} ${t("home.streak")}`} className="cl-streak">
+            <Flame className="size-[22px]" strokeWidth={2.4} aria-hidden data-on={streak > 0} />
+            <span aria-hidden className="tabular-nums">{streak}</span>
+          </Pill>
+          <Pill
+            onClick={selling ? tap(openTokenShop) : undefined}
+            aria-label={selling ? t("shop.title") : t("shop.tokens").replace("{n}", String(tokens))}
+            className={selling ? "" : "cl-static"}
           >
-            <span aria-hidden>{profile.avatar || "😎"}</span>
-          </IconButton>
+            <CoinIcon size={28} />
+            <span className="tabular-nums">{tokens}</span>
+            {selling && <Plus className="size-4 text-[color:var(--lemon)]" strokeWidth={3} aria-hidden />}
+          </Pill>
+          {selling && (
+            <button className="cl-round cl-crown cc-press" onClick={tap(onPremium)} aria-label={t("premium.title")} data-premium={premium}>
+              <Crown className="size-5" strokeWidth={2.4} aria-hidden />
+            </button>
+          )}
         </div>
       </header>
 
-      <main className="lobby">
-        <div className="hello">
-          <h1>
-            {name
-              ? t("home.hello").replace("{name}", name)
-              : t("home.helloAnon")}
-          </h1>
-          {selling && !premium && freeLeft <= 2 ? (
-            <button className="quota" onClick={tap(onPremium)}>
+      <main className="cl-home-main">
+        <p className="cl-logo" aria-hidden>
+          Couple Chaos
+          <Scribble className="cl-logo-heart" />
+        </p>
+
+        <section className="cl-hero">
+          <button className="cl-hero-hit" onClick={tap(onPlayClassic)} aria-label={`${classicTitle}. ${t("home.play")}`} />
+          <div className="cl-hero-top">
+            <div className="cl-hero-lead">
+              <span className="cl-stamp">
+                <Users className="size-[15px]" strokeWidth={2.4} aria-hidden />
+                {t("home.twoPlayers")}
+              </span>
+              <h1 className={"cl-hero-title" + titleSize}>
+                {classicTitle}
+                <Scribble type="line" className="cl-hero-line" />
+              </h1>
+            </div>
+            <div className="cl-hero-art" aria-hidden>
+              <Shine />
+              <Plush pose="play" />
+            </div>
+          </div>
+          {quota ? (
+            <button className="cl-quota cc-press" onClick={tap(onPremium)}>
               {freeLeft === 1
                 ? t("home.lastFree")
                 : freeLeft > 0
@@ -196,74 +197,64 @@ export default function HomeScreen({
               · {t("home.goUnlimited")} ›
             </button>
           ) : (
-            <p>{t("home.whatToDraw")}</p>
+            <p className="cl-hero-desc">{t("home.classicDesc")}</p>
           )}
-        </div>
-        <button className="duet" onClick={tap(onPlayClassic)}>
-          <span className="duet-copy">
-            <span className="duet-count">
-              <Users size={16} /> 2
-            </span>
-            <strong>{t("home.classic")}</strong>
-            <span>{t("home.classicDesc")}</span>
-          </span>
-          <Muse className="cover-star" />
-          <span className="play-band">
-            <Play size={17} fill="currentColor" />
+          <span className="cl-hero-play cc-e2" aria-hidden>
+            <Play className="size-5" fill="currentColor" aria-hidden />
             {t("home.play")}
-            <ArrowRight size={21} />
+            <ArrowRight className="size-6" strokeWidth={2.4} aria-hidden />
           </span>
-        </button>
-        <div className="side-games">
-          <button onClick={tap(onPlayCoDraw)}>
-            <PencilRuler />
-            <ArrowUpRight />
-            {t("home.coDraw")}
+        </section>
+
+        <div className="cl-modes">
+          <button className="cc-press" onClick={tap(onPlayCoDraw)}>
+            <span aria-hidden className="cl-mode-icon"><PencilRuler className="size-8" strokeWidth={2} /></span>
+            <ArrowUpRight className="cl-mode-arrow" aria-hidden />
+            <b>{t("home.coDraw")}</b>
           </button>
-          <button onClick={tap(onPlaySolo)}>
-            <Bot />
-            <ArrowUpRight />
-            {t("home.solo")}
+          <button className="cc-press" onClick={tap(onPlaySolo)}>
+            <span aria-hidden className="cl-mode-icon cl-mode-bot"><Bot className="size-8" strokeWidth={2} /></span>
+            <ArrowUpRight className="cl-mode-arrow" aria-hidden />
+            <b>{t("home.solo")}</b>
           </button>
         </div>
-        <button
-          className="daily-ticket"
-          onClick={tap(onDailyChallenge)}
-          aria-label={
-            dailyCompleted ? t("home.dailySeeResult") : t("home.dailyPlay")
-          }
-        >
-          <strong>{t("home.dailyTitle")}</strong>
-          <span>
-            <Timer size={15} />
-            {dailyCompleted
-              ? t("home.dailyPlayed")
-              : timeLeft(msLeft, t("home.dailyLeft"))}
+
+        <button className="cl-day cc-press" onClick={tap(onDailyChallenge)} aria-label={dailyCompleted ? t("home.dailySeeResult") : t("home.dailyPlay")}>
+          <span aria-hidden className="cl-day-icon"><CalendarDays className="size-7" strokeWidth={2.2} /></span>
+          <span className="cl-day-copy">
+            <b>{t("home.dailyTitle")}</b>
+            <small>
+              <Clock3 className="size-[15px]" aria-hidden />
+              {dailyCompleted ? t("home.dailyPlayed") : timeLeft(msLeft, t("home.dailyLeft"))}
+            </small>
           </span>
-          <span className="letters" role="img" aria-label={lettersLabel}>
+          <span className="cl-tiles" role="img" aria-label={lettersLabel}>
             {dailyShape.map((c, i) => (
-              <i
-                key={i}
-                className={c === " " ? "gap" : ""}
-                style={{ animationDelay: 300 + i * 40 + "ms" }}
-              />
+              <i key={i} className={c === " " ? "gap" : ""} style={{ animationDelay: 300 + i * 40 + "ms" }} />
             ))}
           </span>
-          <ArrowUpRight />
+          <ChevronRight className="size-6 shrink-0" strokeWidth={2.4} aria-hidden />
         </button>
-        <nav>
-          {onAlbum && (
-            <button onClick={tap(onAlbum)}>
-              <Images />
-              {t("home.album")}
-            </button>
-          )}
-          <button onClick={tap(onLeaderboard)}>
-            <Trophy />
-            {t("home.board")}
-          </button>
-        </nav>
       </main>
+
+      <nav className="cl-dock" aria-label={t("home.tabs")}>
+        <button aria-current="page" className="cl-on">
+          <Gamepad2 aria-hidden />
+          {t("home.play")}
+        </button>
+        <button onClick={onAlbum ? tap(onAlbum) : undefined} disabled={!onAlbum}>
+          <Images aria-hidden />
+          {t("home.album")}
+        </button>
+        <button onClick={tap(onLeaderboard)}>
+          <Trophy aria-hidden />
+          {t("home.board")}
+        </button>
+        <button onClick={tap(onProfile)}>
+          <UserRound aria-hidden />
+          {t("profile.title")}
+        </button>
+      </nav>
     </Screen>
   );
 }
