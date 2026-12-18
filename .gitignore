@@ -122,3 +122,8 @@ android/keystore.properties
 
 # daily leaderboard snapshot
 .data/
+design/cilek-ve-limon/out/
+design/cilek-ve-limon/node_modules/
+design/cilek-ve-limon/.venv/
+apk/
+*.apk

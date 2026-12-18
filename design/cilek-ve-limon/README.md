@@ -2,7 +2,7 @@
 
 Bu klasördeki örnekler tasarım ve hareket referansıdır. Oyunun çalışan sürümü [istemcide](../../client/src/) ve [sunucuda](../../server/). Örnek isimleri, puanları, fiyatları, deneme tekliflerini ve süreleri gerçek oyun verisi olarak kullanma. Gerçek akışta ipucu veren kelimeyi bilir. Çizen kişi ipuçlarını okur, çizer ve dört seçenekten birini işaretler.
 
-[PDF’de ekranlar arasında gez](out/CoupleChaos-Ekranlar.pdf) · [Animasyonu izle](out/CoupleChaos-Akis.mp4) · [Önizleme](out/CoupleChaos-Onizleme.jpg) · [Çalışan oyunun APK’sı](../../apk/CoupleChaos-1.4.3-debug.apk?raw=true)
+PDF, video ve önizleme görseli depoda tutulmaz; aşağıdaki “Yeniden üretim” adımlarıyla `out/` klasörüne üretilir.
 
 ## Claude için ekran eşlemesi
 
