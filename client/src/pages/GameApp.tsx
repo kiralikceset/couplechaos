@@ -611,7 +611,8 @@ export default function GameApp({
       if(badge){
         haptic("medium");
         playAchievement();
-        toast.custom(()=><div className="cc-award" role="status"><span>{badge.emoji}</span>{t(badge.nameKey)}</div>,{duration:time.pulse*1000});
+        // Bottom, above the result buttons: never over the word header or the drawing.
+        toast.custom(()=><div className="cc-award" role="status"><span>{badge.emoji}</span>{t(badge.nameKey)}</div>,{duration:time.pulse*1000,position:"bottom-center"});
       }
 
       setHistory(["home"]);

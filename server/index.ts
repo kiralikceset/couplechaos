@@ -872,9 +872,11 @@ async function finishRound(room: Room, submission: { imageData: string; score: n
 
   // Each player reads (and hears) the comment in their own app language. If there is none in
   // that language, the phone writes its own (offline) comment in that language.
+  // Offline judge: everyone in the room language reads the artist's own comment, so both phones match.
   const commentFor = (id: string): string | undefined => {
     const playerLocale = sessions.get(id)?.locale || room.locale;
-    return judgedBy === "ai" ? comments[playerLocale] || (playerLocale === room.locale ? comment : undefined) : undefined;
+    if (judgedBy !== "ai") return playerLocale === room.locale && comment ? comment : undefined;
+    return comments[playerLocale] || (playerLocale === room.locale ? comment : undefined);
   };
   const voiceIds = new Map<string, string>();
   if (judgedBy === "ai" && judgeVoice.enabled) {

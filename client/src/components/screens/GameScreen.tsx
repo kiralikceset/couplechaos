@@ -175,7 +175,10 @@ export default function GameScreen({
     if (submittedRef.current) return;
     playTap();
     setMyGuess(option);
+    guessRef.current = option;
     socket.emit("submit_guess", { code, guess: option });
+    // Picking an answer ends the turn: show the tap for a moment, then send the drawing.
+    window.setTimeout(() => { void submitDrawing(); }, 350);
   }
 
   function sendLive(op: LiveOp) {
@@ -239,6 +242,7 @@ export default function GameScreen({
           <div className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-cc-hairline bg-cc-surface-1 px-3 py-1.5">
             <span className="text-[26px] leading-none" aria-hidden>{wordEmoji || "🤫"}</span>
             <div className="min-w-0">
+              <p className="text-[12px] font-bold leading-[15px] text-cc-ink">{t("game.roleDescribe")}</p>
               <p className="text-[10.5px] font-bold uppercase leading-[13px] tracking-[0.05em] text-cc-pink">{t("game.dontSay").replace(TRAILING_EMOJI, "")}</p>
               {/* Scenes can be a few words: wrap instead of cutting, the describer must see all of it. */}
               <h1 className={`line-clamp-2 font-display font-bold leading-tight text-cc-ink ${(word || "").length > 18 ? "text-[15px]" : "text-[18px]"}`}>{word || "???"}</h1>
@@ -281,12 +285,12 @@ export default function GameScreen({
 
         {/* Ready hints (tokens) */}
         {hintOptions.some(option => !option.used) && (
-          <div className="cc-scroll-x flex shrink-0 gap-1.5 px-4 pt-2">
+          <div className="flex shrink-0 flex-wrap gap-1.5 px-4 pt-2">
             {hintOptions.filter(option => !option.used).map(option => (
               <button
                 key={option.id}
                 onClick={() => applyReadyHint(option)}
-                className={`cc-press flex h-11 max-w-[220px] shrink-0 items-center gap-2 rounded-full border pl-3.5 pr-2 text-[13px] font-semibold ${
+                className={`cc-press flex h-10 max-w-full min-w-0 items-center gap-1.5 rounded-full border pl-3 pr-1.5 text-[13px] font-semibold ${
                   tokens >= option.cost ? "border-cc-gold/30 bg-cc-gold/[0.08] text-cc-ink" : "border-cc-hairline bg-cc-surface-1 text-cc-ink-3"
                 }`}
               >
@@ -301,7 +305,7 @@ export default function GameScreen({
         {/* Input */}
         <motion.div key={shake} animate={shake ? { x: [0, -10, 10, -6, 6, 0] } : {}} transition={{ duration: 0.35 }} className="shrink-0 px-4 pb-4 pt-2.5">
           {blockedNote && <p className="mb-1.5 px-1 text-[12px] font-semibold text-cc-red" role="alert">{blockedNote}</p>}
-          <div className={`flex items-center gap-2 rounded-2xl border bg-cc-surface-2 py-1.5 pl-4 pr-1.5 focus-within:border-cc-pink/50 ${blockedNote ? "border-cc-red/50" : "border-cc-hairline"}`}>
+          <div className={`hint-field flex items-center gap-2 rounded-2xl border bg-cc-surface-2 py-1.5 pl-4 pr-1.5 ${blockedNote ? "border-cc-red/50" : "border-cc-hairline"}`}>
             <input
               ref={inputRef}
               type="text"
@@ -311,7 +315,7 @@ export default function GameScreen({
               value={hintInput}
               onChange={(e) => setHintInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); sendHint(); } }}
-              className="min-w-0 flex-1 bg-transparent py-2 text-[16px] text-cc-ink placeholder-white/30 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent py-2 text-[16px] text-cc-ink placeholder-white/30"
             />
             <button
               onClick={sendHint}
@@ -336,7 +340,10 @@ export default function GameScreen({
       <Screen className={"cc-game phase-"+phase}>
         <header className="flex shrink-0 items-center gap-2.5 px-4 pt-3">
           <CountdownTimer key={`${phase}-${endsAt}`} endsAt={endsAt} duration={timeLimit} size="sm" onComplete={submitDrawing} onTick={playTick} />
-          <h2 className="min-w-0 flex-1 truncate text-center font-display text-[17px] font-bold">{t("game.drawAndGuess")}</h2>
+          <div className="min-w-0 flex-1 text-center">
+            <h2 className="truncate font-display text-[17px] font-bold leading-tight">{t("game.roleDraw")}</h2>
+            <p className="truncate text-[12px] text-cc-ink-3">{t("game.drawAndGuess")}</p>
+          </div>
           {reportButton}
           <Button size="md" onClick={submitDrawing} disabled={submitting} className="shrink-0 px-4" trailingIcon={<Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}>
             {submitting ? t("game.sending") : t("game.done")}
@@ -400,8 +407,8 @@ export default function GameScreen({
         <header className="flex shrink-0 items-center gap-3 px-4 pt-3">
           <CountdownTimer key={endsAt} endsAt={endsAt} duration={timeLimit} size="sm" />
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-[18px] font-bold leading-tight">{t("game.readHints")}</h2>
-            <p className="text-[13px] text-cc-ink-3">{t("game.canvasSoon")}</p>
+            <h2 className="font-display text-[18px] font-bold leading-tight">{t("game.roleDraw")}</h2>
+            <p className="text-[13px] leading-tight text-cc-ink-3">{t("game.readHints")} · {t("game.canvasSoon")}</p>
           </div>
           {reportButton}
         </header>

@@ -161,6 +161,20 @@ describe("protocol 2 server with the real app transport", () => {
     guest.socket.disconnect();
   }, 20_000);
 
+  it("sends the artist's own comment to both phones when the AI judge is offline", async () => {
+    const { host, guest, code } = await startedRoom();
+    host.socket.emit("description_done", { code });
+    await waitFor(guest.log, "start_drawing");
+    guest.socket.emit("submit_drawing", { code, imageData: TINY_JPEG, score: 40, comment: "Aynı espri iki telefonda" });
+    const hostResult = (await waitFor(host.log, "show_result")).data;
+    const guestResult = (await waitFor(guest.log, "show_result")).data;
+    expect(hostResult.judgedBy).toBe("offline");
+    expect(hostResult.aiComment).toBe("Aynı espri iki telefonda");
+    expect(guestResult.aiComment).toBe("Aynı espri iki telefonda");
+    host.socket.disconnect();
+    guest.socket.disconnect();
+  }, 20_000);
+
   it("finishes the round on the server even if nobody presses anything", async () => {
     const { host, guest } = await startedRoom();
     // Nobody sends description_done or a drawing: server timers must carry the round to a result.
