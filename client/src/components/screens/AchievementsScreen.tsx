@@ -1,3 +1,4 @@
+import {useFirstView} from "@/lib/motion";
 /**
  * Achievements — a compact summary (streak, numbers) and every badge in a 4-column grid.
  * Tapping a badge opens its details in a sheet. Only the grid scrolls, and only if it must.
@@ -17,13 +18,14 @@ interface Props {
 type Achievement = (typeof ACHIEVEMENTS)[number];
 
 const RARITY_RING: Record<string, string> = {
-  common: "#8C8798",
-  rare: "#60A5FA",
-  epic: "#A78BFA",
-  legendary: "#FBBF24",
+  common: "var(--blush)",
+  rare: "var(--powder)",
+  epic: "var(--strawberry)",
+  legendary: "var(--lemon)",
 };
 
 export default function AchievementsScreen({ onBack }: Props) {
+  const first=useFirstView("Achievements");
   const { t } = useLocale();
   const [streak, setStreak] = useState({ currentStreak: 0, longestStreak: 0, lastPlayDate: "" });
   const [stats, setStats] = useState({ totalGames: 0, sharedResults: 0, categoriesPlayed: 0 });
@@ -40,13 +42,13 @@ export default function AchievementsScreen({ onBack }: Props) {
   const openUnlocked = open ? unlockedIds.includes(open.id) : false;
 
   return (
-    <Screen>
+    <Screen className="cc-achievements">
       <ScreenHeader onBack={() => { playTap(); onBack(); }} backLabel={t("common.back")} title={t("ach.title")} />
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 px-5 pt-2">
         {/* Streak */}
-        <Card className="cc-in flex shrink-0 items-center gap-4 p-4">
-          <span className={`flex size-14 shrink-0 items-center justify-center rounded-[18px] ${streak.currentStreak > 0 ? "bg-[#FF8A3D]/15 text-[#FF8A3D]" : "bg-cc-surface-3 text-cc-ink-3"}`} aria-hidden>
+        <Card className="streak-banner cc-in flex shrink-0 items-center gap-3 p-4">
+          <span className={`flex size-14 shrink-0 items-center justify-center rounded-[18px] ${streak.currentStreak > 0 ? "bg-cc-pink/15 text-[color:var(--lemon)]" : "bg-cc-surface-3 text-cc-ink-3"}`} aria-hidden>
             <Flame className="size-7" />
           </span>
           <div className="min-w-0 flex-1">
@@ -74,12 +76,12 @@ export default function AchievementsScreen({ onBack }: Props) {
 
         <h2 className="mt-1 shrink-0 text-[11px] font-bold uppercase tracking-[0.08em] text-cc-ink-3">{t("ach.allBadges")}</h2>
 
-        {/* Badges: 4 columns; scrolls inside only if a phone is too short. */}
-        <ul className="cc-scroll -mx-1 grid min-h-0 flex-1 grid-cols-4 content-start gap-x-1 gap-y-2 px-1 pb-4" aria-label={t("ach.allBadges")}>
+        {/* Badges: 3 columns; scrolls inside only if a phone is too short. */}
+        <ul data-enter={first} className="cc-medals cc-scroll -mx-1 grid min-h-0 flex-1 grid-cols-3 content-start gap-x-2 gap-y-2 px-1 pb-4" aria-label={t("ach.allBadges")}>
           {ACHIEVEMENTS.map((ach) => {
             const unlocked = unlockedIds.includes(ach.id);
             return (
-              <li key={ach.id}>
+              <li key={ach.id} data-earned={unlocked}>
                 <button
                   onClick={() => { playTap(); setOpen(ach); }}
                   aria-label={`${t(ach.nameKey)}${unlocked ? "" : `, ${t("ach.locked")}`}`}
@@ -87,7 +89,7 @@ export default function AchievementsScreen({ onBack }: Props) {
                 >
                   <span
                     className={`relative flex size-[52px] items-center justify-center rounded-full text-[24px] ${unlocked ? "bg-cc-surface-2" : "bg-cc-surface-1"}`}
-                    style={unlocked ? { boxShadow: `inset 0 0 0 2px ${RARITY_RING[ach.rarity] || RARITY_RING.common}` } : { boxShadow: "inset 0 0 0 1px rgba(255,255,255,.07)" }}
+                    style={unlocked ? { boxShadow: `inset 0 0 0 2px ${RARITY_RING[ach.rarity] || RARITY_RING.common}` } : { boxShadow: "inset 0 0 0 1px var(--line)" }}
                     aria-hidden
                   >
                     <span className={unlocked ? "" : "opacity-30 grayscale"}>{ach.emoji}</span>
@@ -108,7 +110,7 @@ export default function AchievementsScreen({ onBack }: Props) {
           <div className="flex flex-col items-center pb-4 pt-2 text-center">
             <span
               className="flex size-24 items-center justify-center rounded-full bg-cc-surface-2 text-[48px]"
-              style={{ boxShadow: `inset 0 0 0 3px ${openUnlocked ? RARITY_RING[open.rarity] || RARITY_RING.common : "rgba(255,255,255,.07)"}` }}
+              style={{ boxShadow: `inset 0 0 0 3px ${openUnlocked ? RARITY_RING[open.rarity] || RARITY_RING.common : "var(--line)"}` }}
               aria-hidden
             >
               <span className={openUnlocked ? "" : "opacity-30 grayscale"}>{open.emoji}</span>

@@ -1,18 +1,20 @@
+import Muse from "@/components/game/Muse";
+import {ScoreReveal,VerdictLine} from "@/components/game/ScoreReveal";
+import {haptic,time,useReducedMotion,springs} from "@/lib/motion";
 /**
- * Result — the brand's signature moment, on one screen: the word and verdict, the drawing
- * taped onto paper with the real thing pinned beside it, the score stamped on, the jury's
- * line in handwriting, your progress, the bet, and the actions.
+ * Result — the brand's signature moment, on one screen: the word and verdict, the drawing,
+ * the jury’s comment and score, the bet and the actions.
  */
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, ChevronRight, Clapperboard, Flag, Palette, RotateCcw, Share, Ticket, Timer, Trophy, X } from "lucide-react";
 import { Badge, Button, CoinIcon, IconButton, ProgressOverlay, Screen, StatGroup } from "@/components/ui/cc";
 import { m as motion } from "framer-motion";
 import type { GameResult } from "@/pages/GameApp";
 import { useLocale } from "@/contexts/LocaleContext";
 import { track } from "@/lib/analytics";
-import { playConfetti, playSuccess, playTap, playWordReveal, playError } from "@/lib/sounds";
-import { getRoast, getScoreLabel, getScoreColor } from "@/lib/aiRoast";
+import { playSuccess, playTap, playWordReveal, playError } from "@/lib/sounds";
+import { getRoast, getScoreLabel } from "@/lib/aiRoast";
 import { shareOrDownloadFile, shareOrDownloadImage } from "@/lib/imageUtils";
 import { canMakeVideo, makeReplayVideo, makeResultCard } from "@/lib/replayVideo";
 import { maybeAskForReview } from "@/lib/review";
@@ -41,28 +43,18 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
   const { t, locale } = useLocale();
   const score = useRef(Number.isFinite(result.aiScore) ? Math.max(1, Math.min(100, Math.round(result.aiScore!))) : 3).current;
   const comment = useRef(result.aiComment || getRoast(score, result.word)).current;
-  const [shownScore, setShownScore] = useState(0);
+  const quiet = useReducedMotion();
   const classic = result.mode !== "co-draw" && result.guessCorrect !== undefined;
   const correct = classic && !!result.guessCorrect;
-  const color = getScoreColor(score);
   // Your progress: average of recent rounds, best ever, daily streak. Rounds the AI drew don't count.
   const stats = useRef(result.botDrew ? null : recordScore(score, `${result.word}|${result.imageData?.length || 0}|${(result.imageData || "").slice(-24)}`)).current;
   const streak = useRef(getStreakData().currentStreak).current;
 
   useEffect(() => {
-    if (correct) { playSuccess(); window.setTimeout(playConfetti, 250); }
+    if (correct) { playSuccess(); if(score<80 && score>=40) haptic("success"); }
     else if (classic) playError();
     else if (score >= 60) playSuccess();
     else playWordReveal();
-    const started = performance.now();
-    let frame = 0;
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - started) / 600);
-      setShownScore(Math.round(score * (1 - Math.pow(1 - progress, 3))));
-      if (progress < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
   }, [score, classic, correct]);
 
   // Ask for a store rating right after a happy moment (rate-limited inside).
@@ -156,16 +148,16 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
 
   const verdict = classic
     ? correct
-      ? { icon: <Check className="size-4" strokeWidth={3} />, title: result.botDrew ? t("result.aiRight") : t("result.guessCorrect").replace(/\s*🎯\s*$/, ""), box: "bg-cc-green text-[#07240F]", sub: "text-[#07240F]/75" }
+      ? { icon: <Check className="size-4" strokeWidth={3} />, title: result.botDrew ? t("result.aiRight") : t("result.guessCorrect").replace(/\s*🎯\s*$/, ""), box: "bg-cc-green text-white", sub: "text-white" }
       : result.playerGuess
-        ? { icon: <X className="size-4" strokeWidth={3} />, title: result.botDrew ? t("result.aiWrong") : t("result.guessWrong").replace(/\s*❌\s*$/, ""), box: "bg-cc-surface-2 text-cc-red", sub: "text-cc-ink-3" }
+        ? { icon: <X className="size-4" strokeWidth={3} />, title: result.botDrew ? t("result.aiWrong") : t("result.guessWrong").replace(/\s*❌\s*$/, ""), box: "bg-cc-surface-2 text-cc-red", sub: "text-cc-red" }
         : { icon: <Timer className="size-4" />, title: t("result.guessNone").replace(/\s*🤷\s*$/, ""), box: "bg-cc-surface-2 text-cc-ink", sub: "text-cc-ink-3" }
     : null;
   const drawingLabel = result.botDrew ? t("result.aiDrawing") : t("result.yourDrawing");
   const longWord = result.word.length > 16;
 
   return (
-    <Screen>
+    <Screen className="cc-result">
       <header className="relative z-10 flex h-[60px] shrink-0 items-center gap-2 px-4 pt-2">
         <div className="flex min-w-11">
           {!peak && (
@@ -174,12 +166,14 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
             </IconButton>
           )}
         </div>
-        <div className="flex-1" />
+        <p className="flex-1 truncate text-center text-[12px] font-semibold uppercase tracking-[0.08em] text-cc-ink-3">
+          {result.mode === "co-draw" ? t("co.resultTitle") : t("result.wordWas")}
+        </p>
         <div className="flex min-w-11 items-center justify-end gap-2">
           {result.dailyRank && (
             <button
               onClick={() => { playTap(); onLeaderboard?.(); }}
-              className="cc-press flex h-11 items-center gap-1.5 rounded-full bg-cc-gold/15 pl-3 pr-2.5 text-[13px] font-bold text-cc-gold"
+              className="cc-press flex h-11 items-center gap-1.5 rounded-full bg-cc-surface-2 pl-3 pr-2.5 text-[13px] font-bold text-cc-gold"
             >
               <Trophy className="size-4" aria-hidden />
               {t("board.rank").replace("{rank}", String(result.dailyRank)).replace("{total}", String(result.dailyTotal || result.dailyRank))}
@@ -196,18 +190,15 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-2.5 px-5 pb-1">
         {/* Word + verdict */}
-        <div className="cc-in -mt-1 shrink-0 text-center">
-          <p className="truncate text-[12px] font-semibold uppercase tracking-[0.08em] text-cc-ink-3">
-            {result.mode === "co-draw" ? t("co.resultTitle") : t("result.wordWas")}
-          </p>
-          <h1 className={`line-clamp-2 break-words font-display font-bold leading-[1.05] tracking-[-0.02em] ${longWord ? "text-[26px]" : "text-[34px]"}`}>
+        <div className="verdict-title cc-in -mt-1 shrink-0 text-center">
+          <h1 data-correct={classic?correct:undefined} className={`line-clamp-2 break-words font-display font-bold leading-[1.05] tracking-[-0.02em] ${longWord ? "text-[26px]" : "text-[34px]"}`}>
             {result.word}
           </h1>
           {verdict && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.94 }}
+              initial={{ opacity: 0, scale: quiet?1:0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ type: "spring", damping: 16, stiffness: 260, delay: 0.1 }}
+              transition={quiet?{duration:time.fast}:{...springs.bouncy,delay:time.reveal+time.slow}}
               className={`mx-auto mt-2 flex h-9 max-w-full items-center gap-2 rounded-full pl-2 pr-1.5 ${verdict.box} w-fit`}
             >
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-black/15" aria-hidden>{verdict.icon}</span>
@@ -216,7 +207,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
                 {result.playerGuess && <span className={`font-medium ${verdict.sub}`}> · {t("result.guessLabel")}: {result.playerGuess}</span>}
               </span>
               {!!result.tokensEarned && (
-                <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#07060A] py-0.5 pl-1 pr-2 text-[12px] font-bold text-cc-gold">
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--ink)] py-0.5 pl-1 pr-2 text-[12px] font-bold text-cc-gold">
                   <CoinIcon size={16} />+{result.tokensEarned}
                 </span>
               )}
@@ -224,46 +215,30 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
           )}
         </div>
 
-        {/* Signature: the drawing taped onto paper, the real thing pinned beside it, the score stamped on. */}
-        <div className="relative flex min-h-0 flex-1 items-center justify-center" style={{ containerType: "size" }}>
-          <figure
-            className="cc-paper cc-drop relative flex max-h-full flex-col rounded-[6px] p-3 pb-2.5"
-            style={{ width: "min(100cqw, calc(100cqh - 40px))", "--r": "-1.5deg" } as CSSProperties}
-          >
-            <span className="cc-tape -top-2.5 left-1/2 -ml-9 -rotate-3" aria-hidden />
-            {/* The drawing stays square while there is room, and gives way (never the jury's line) when there isn't. */}
-            <div className="relative aspect-square min-h-0 w-full shrink">
-              <div className="relative size-full overflow-hidden rounded-[3px] bg-[#0A0A0A]">
-                {result.imageData
-                  ? <img src={result.imageData} alt={drawingLabel} className="size-full object-contain" />
-                  : <div className="flex size-full items-center justify-center text-cc-ink-3"><Palette className="size-10" aria-hidden /></div>}
-                <span className="cc-hand absolute left-2.5 top-1.5 text-[17px] leading-none text-white/60">{drawingLabel}</span>
-              </div>
-              {/* Score stamp */}
-              <div
-                className="cc-stamp absolute -bottom-4 -right-4 flex size-[76px] flex-col items-center justify-center rounded-full border-[3px] bg-[#07060A] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.9)]"
-                style={{ borderColor: color }}
-                role="img"
-                aria-label={`${t("result.drawingScore")}: ${score}/100, ${getScoreLabel(score)}`}
-              >
-                <span className="font-display text-[28px] font-bold leading-none tabular-nums" style={{ color }}>{shownScore}</span>
-                <span className="text-[10px] font-bold text-white/55">/100</span>
-              </div>
+        {/* Keep every stroke visible, including strokes along the edges. */}
+        <figure className="result-print cc-paper cc-masterpiece">
+          <div className="print-meta">
+            <span>{drawingLabel}</span>
+            <span>{t("result.reality")} <span role="img" aria-label={result.word}>{result.wordEmoji || "❓"}</span></span>
+          </div>
+          <div className="print-art">
+            {result.imageData
+              ? <img src={result.imageData} alt={drawingLabel} className="size-full object-contain" />
+              : <Palette className="size-10 text-cc-ink-3" aria-hidden />}
+          </div>
+          <figcaption>
+            <Muse className="verdict-muse" mood={score >= 70 ? "win" : score < 40 ? "low" : "judge"} />
+            <div className="cc-hand cc-scroll"><VerdictLine text={comment} /></div>
+            <div className="print-score">
+              <ScoreReveal value={score} label={t("result.drawingScore") + " " + score + "/100, " + getScoreLabel(score)} />
             </div>
-            {/* The real thing */}
-            <div className="absolute -right-3 top-6 flex w-[27%] rotate-[5deg] flex-col items-center rounded-[14px] border border-white/10 bg-[#1C1824] px-1 pb-1.5 pt-2 shadow-[0_14px_24px_-12px_rgba(0,0,0,0.8)]">
-              <span className="text-[clamp(26px,9cqw,44px)] leading-none" role="img" aria-label={result.word}>{result.wordEmoji || "❓"}</span>
-              <span className="cc-hand mt-1 line-clamp-2 max-w-full px-0.5 text-center text-[14px] leading-[13px] text-white/65">{t("result.reality")}</span>
-            </div>
-            {/* The jury, handwritten */}
-            <figcaption className="cc-hand mt-3.5 shrink-0 pr-8 text-[20px] leading-[21px] text-[#07060A]">{comment}</figcaption>
-          </figure>
-        </div>
+          </figcaption>
+        </figure>
 
         {/* Score label + your progress */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="shrink-0">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay:quiet?0:time.reveal }} className="shrink-0">
           <div className="mb-1.5 flex items-center justify-center gap-2">
-            <span className="text-[13px] font-bold" style={{ color }}>{getScoreLabel(score)}</span>
+            <span className="text-[13px] font-bold">{getScoreLabel(score)}</span>
             {stats?.newBest && <Badge>{t("result.newBest")}</Badge>}
           </div>
           {stats && (
@@ -272,7 +247,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
                 items={[
                   { label: t("result.average"), value: String(stats.average) },
                   { label: t("result.best"), value: String(stats.best) },
-                  { label: t("result.streak"), value: t("result.days").replace("{n}", String(streak)) },
+                  { label: t("result.streak"), value: streak===1?"1 "+t("common.oneDay"):t("result.days").replace("{n}", String(streak)) },
                 ]}
               />
             </dl>
@@ -282,9 +257,9 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
         {/* Bet ticket */}
         {betText && (
           <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35 }}
+            initial={{ opacity: 0, rotateX:quiet?0:80 }}
+            animate={{ opacity: 1, rotateX: 0 }}
+            transition={quiet?{duration:time.fast}:{...springs.smooth,delay:time.reveal+time.slow+time.base}}
             role="status"
             aria-label={t("bet.ticket")}
             className={`flex shrink-0 items-center gap-3 rounded-[18px] border border-dashed bg-cc-surface-1 px-3.5 py-2.5 ${bet.kind === "lose" ? "border-cc-red/50" : "border-cc-gold/50"}`}
@@ -306,7 +281,7 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
               {t("result.tomorrow")}
             </Button>
           )}
-          <Button variant="secondary" size="md" onClick={() => void handleVideo()} disabled={videoProgress !== null} className="text-cc-gold" icon={<Clapperboard className="size-4 shrink-0" aria-hidden />}>
+          <Button variant="secondary" size="md" onClick={() => void handleVideo()} disabled={videoProgress !== null} icon={<Clapperboard className="size-4 shrink-0" aria-hidden />}>
             {t("result.video")}
           </Button>
           <Button variant="secondary" size="md" onClick={() => void handleSave()} disabled={!result.imageData || cardBusy} icon={<Share className="size-4 shrink-0 text-cc-ink-2" aria-hidden />}>
@@ -318,3 +293,4 @@ export default function ResultScreen({ result, onPlayAgain, onHome, onReport, on
     </Screen>
   );
 }
+

@@ -129,7 +129,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
   const accountLabel = account ? (account.name || account.email || (account.provider === "apple" ? "Apple" : account.provider === "google" ? "Google" : "E-mail")) : t("profile.guest");
 
   return (
-    <Screen>
+    <Screen className="cc-profile">
       <ScreenHeader
         onBack={() => { playTap(); onBack(); }}
         backLabel={t("common.back")}
@@ -138,7 +138,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
           onPremium && premiumOffered() ? (
             <button
               onClick={() => { playTap(); onPremium(); }}
-              className={`cc-press flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold ${premium ? "bg-cc-gold text-[#07060A]" : "border border-cc-hairline bg-cc-surface-2 text-cc-gold"}`}
+              className={`cc-press flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold ${premium ? "bg-cc-surface-2 text-cc-gold" : "border border-cc-hairline bg-cc-surface-2 text-cc-gold"}`}
             >
               <Crown className="size-4" aria-hidden />
               {t("premium.short")}
@@ -149,7 +149,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 px-5 pb-3 pt-2">
         {/* Who you are */}
-        <Card className="flex shrink-0 items-center gap-3.5 p-3.5">
+        <Card className="cc-person identity flex shrink-0 items-center gap-3.5 p-3.5">
           <button
             onClick={() => { if (!editing) { playTap(); setEditing(true); } }}
             aria-label={t("profile.editProfile")}
@@ -157,7 +157,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
           >
             {editing ? editData.avatar : profile.avatar}
             {!editing && (
-              <span className="absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full border-2 border-cc-surface-1 bg-cc-ink text-[#07060A]" aria-hidden>
+              <span className="absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full border-2 border-cc-surface-1 bg-cc-ink text-[color:var(--ink)]" aria-hidden>
                 <Pencil className="size-3" strokeWidth={3} />
               </span>
             )}
@@ -168,7 +168,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
               {t("profile.level")} {level.level}{partnerName ? ` · 💞 ${partnerName}` : ""}
             </p>
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level.progress * 100)} aria-label={`${t("profile.level")} ${level.level}`}>
-              <div className="h-full rounded-full bg-cc-gold" style={{ width: `${Math.round(level.progress * 100)}%` }} />
+              <div className="xp-fill h-full rounded-full bg-cc-gold" style={{ width: `${Math.round(level.progress * 100)}%` }} />
             </div>
           </div>
           <div className="flex shrink-0 flex-col items-center gap-0.5 pl-1">
@@ -193,7 +193,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
                     trailing={history.length > 0 ? (
                       <span className="flex shrink-0 -space-x-2" aria-label={t("profile.recent")}>
                         {history.slice(0, 3).map((item) => (
-                          <span key={item.id} className="size-7 overflow-hidden rounded-lg border-2 border-cc-surface-1 bg-[#0a0a0a]">
+                          <span key={item.id} className="size-7 overflow-hidden rounded-lg border-2 border-cc-surface-1 bg-[var(--board)]">
                             {item.imageData ? <img src={item.imageData} alt={item.word} className="size-full object-cover" /> : <span className="flex size-full items-center justify-center text-sm">{item.emoji || "🎨"}</span>}
                           </span>
                         ))}
@@ -224,7 +224,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
                       aria-pressed={locale === l.code}
                       className="cc-press flex size-11 items-center justify-center"
                     >
-                      <span className={`flex size-9 items-center justify-center rounded-[10px] text-[20px] transition-colors ${locale === l.code ? "bg-cc-surface-3 ring-1 ring-white/40" : "opacity-45"}`}>{l.flag}</span>
+                      <span className={`flex size-9 items-center justify-center rounded-[10px] text-[20px] transition-colors ${locale === l.code ? "bg-cc-surface-3 ring-1 ring-white/40" : "opacity-70"}`}>{l.flag}</span>
                     </button>
                   ))}
                 </div>
@@ -237,7 +237,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
                 icon={<IconTile>{soundOn ? <Volume2 className="size-[18px]" /> : <VolumeX className="size-[18px]" />}</IconTile>}
                 title={t("profile.sound")}
                 trailing={
-                  <span className={`relative h-[30px] w-[50px] shrink-0 rounded-full transition-colors ${soundOn ? "bg-cc-pink" : "bg-white/15"}`} aria-hidden>
+                  <span className={`relative h-[30px] w-[50px] shrink-0 rounded-full transition-colors ${soundOn ? "bg-cc-green" : "bg-cc-ink-3"}`} aria-hidden>
                     <span className={`absolute top-[3px] size-6 rounded-full bg-white shadow transition-all ${soundOn ? "left-[23px]" : "left-[3px]"}`} />
                   </span>
                 }
@@ -251,7 +251,7 @@ export default function ProfileScreen({ onBack, partnerName, onPremium, onSignIn
                 {account ? (
                   <button onClick={() => void handleSignOut()} className="cc-press -mr-2 h-11 shrink-0 rounded-full px-3 text-[13px] font-semibold text-cc-ink-2">{t("profile.signOut")}</button>
                 ) : onSignIn ? (
-                  <Button variant="light" size="md" onClick={() => { playTap(); onSignIn(); }} className="h-9 shrink-0 rounded-full px-3.5 text-[13px]">{t("profile.signIn")}</Button>
+                  <Button variant="secondary" size="md" onClick={() => { playTap(); onSignIn(); }} className="h-9 shrink-0 rounded-full px-3.5 text-[13px]">{t("profile.signIn")}</Button>
                 ) : null}
               </div>
             </Card>

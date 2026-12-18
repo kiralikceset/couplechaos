@@ -132,7 +132,7 @@ function Startup() {
   if (loadError) throw loadError;
   if (runtime) return <GameRuntime {...runtime} />;
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-body overflow-hidden">
+    <div className="min-h-screen bg-cc-bg text-white font-body overflow-hidden">
       {instructions ? (
         <HowItWorksScreen
           onBack={() => {
@@ -186,7 +186,7 @@ export default function App() {
         <LocaleProvider>
           <Suspense
             fallback={
-              <div className="h-screen bg-[#050505]" aria-busy="true" />
+              <div className="h-screen bg-cc-bg" aria-busy="true" />
             }
           >
             <Startup />

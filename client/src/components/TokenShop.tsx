@@ -12,7 +12,7 @@ function CoinStack({ count }: { count: number }) {
       {Array.from({ length: count }, (_, i) => (
         <span
           key={i}
-          className="absolute size-[30px] rounded-full bg-[#FBBF24] border-[3px] border-[#07060A] text-[#5B3A00] font-black text-sm flex items-center justify-center"
+          className="cc-coin absolute size-[30px] rounded-full bg-[var(--lemon)] border-[3px] border-[var(--ink)] text-[color:var(--ink)] font-black text-sm flex items-center justify-center"
           style={{ left: i * 12, bottom: i % 2 ? 6 : 0 }}
         >
           J
@@ -23,14 +23,14 @@ function CoinStack({ count }: { count: number }) {
 }
 
 /** Bottom sheet for buying hint tokens. Opened from anywhere with openTokenShop(). */
-export default function TokenShop() {
+export default function TokenShop({sample}: {sample?: StoreProduct[]} = {}) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const [tokens, setTokens] = useState(getTokens());
-  const [products, setProducts] = useState<StoreProduct[] | null>(null);
+  const [products, setProducts] = useState<StoreProduct[] | null>(sample ?? null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const native = canBuyTokens();
+  const native = !!sample || canBuyTokens();
 
   useEffect(() => {
     const show = () => setOpen(true);
@@ -52,7 +52,7 @@ export default function TokenShop() {
   }, [open, native, products]);
 
   async function buy(pack: TokenPack) {
-    if (busy) return;
+    if (sample || busy) return;
     playTap();
     setBusy(pack.id);
     const result = await buyPack(pack);
@@ -78,31 +78,32 @@ export default function TokenShop() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[90] bg-black/70 flex items-end"
+          className="fixed inset-0 z-[90] studio-veil bg-black/70 flex items-end"
           onClick={() => !busy && setOpen(false)}
         >
           <motion.div
-            role="dialog"
+            role="dialog" aria-modal="true"
             aria-label={t("shop.title")}
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
             onClick={(event) => event.stopPropagation()}
-            className="w-full bg-[#121016] rounded-t-[28px] border-t border-white/[0.07] px-5 pt-5 text-[#F7F3FF]"
+            className="w-full studio-panel bg-cc-bg rounded-t-[28px] border-t border-white/[0.07] px-5 pt-5 text-cc-ink"
             style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)" }}
           >
+            <div className="token-art" aria-hidden><CoinStack count={4}/></div>
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="font-display text-[1.9rem] leading-none font-bold tracking-[-0.02em]">{t("shop.title")}</h2>
-                <p className="mt-2 text-sm text-[#B9B3C7]">
-                  {t("shop.balance")} <span className="font-bold text-[#FBBF24] tabular-nums">{tokens}</span>
+                <p className="mt-2 text-sm text-cc-ink-2">
+                  {t("shop.balance")} <span className="font-bold text-cc-gold tabular-nums">{tokens}</span>
                 </p>
               </div>
               <button
                 onClick={() => !busy && setOpen(false)}
                 aria-label={t("common.close")}
-                className="size-11 rounded-full bg-[#1A1720] text-white/60 text-xl leading-none"
+                className="size-11 rounded-full bg-cc-surface-2 text-cc-ink-2 text-xl leading-none"
               >
                 ×
               </button>
@@ -114,10 +115,10 @@ export default function TokenShop() {
                 return (
                   <button
                     key={pack.id}
-                    disabled={!price || Boolean(busy)}
+                    disabled={!!sample || !price || Boolean(busy)}
                     onClick={() => void buy(pack)}
                     className={`cc-press relative flex items-center gap-4 rounded-[22px] px-4 py-3.5 text-left disabled:opacity-100 ${
-                      pack.badge === "popular" ? "bg-[#FF1A6C]" : "bg-[#17141D]"
+                      pack.badge === "popular" ? "studio-bestseller" : "bg-cc-surface-2"
                     }`}
                   >
                     <CoinStack count={index + 1} />
@@ -126,13 +127,13 @@ export default function TokenShop() {
                         {t("shop.tokens").replace("{n}", String(pack.tokens))}
                       </span>
                       {pack.badge && (
-                        <span className={`block text-xs font-semibold ${pack.badge === "popular" ? "text-white/85" : "text-[#FBBF24]"}`}>
+                        <span className={`block text-xs font-semibold ${pack.badge === "popular" ? "text-[color:var(--lemon)]" : "text-cc-gold"}`}>
                           {t(pack.badge === "popular" ? "shop.popular" : "shop.best")}
                         </span>
                       )}
                     </span>
                     {(
-                      <span className="min-w-[88px] h-10 px-3 rounded-full bg-[#F7F3FF] text-[#07060A] text-sm font-bold flex items-center justify-center tabular-nums">
+                      <span className="min-w-[88px] h-10 px-3 rounded-full bg-[var(--powder)] text-[color:var(--ink)] text-sm font-bold flex items-center justify-center tabular-nums">
                         {busy === pack.id ? "…" : price ?? (failed ? "—" : "…")}
                       </span>
                     )}
@@ -141,7 +142,7 @@ export default function TokenShop() {
               })}
             </div>}
 
-            <p className="mt-4 text-xs leading-relaxed text-[#8C8798]">
+            <p className="mt-4 text-xs leading-relaxed text-cc-ink-3">
               {!native
                 ? t("shop.appOnly")
                 : failed

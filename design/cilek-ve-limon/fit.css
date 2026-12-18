@@ -1,0 +1,363 @@
+@media screen and (max-width: 370px) {
+  :root {
+    --pad: 16px;
+    --gap: 10px;
+  }
+  .screen {
+    width: 360px;
+    height: 740px;
+    padding-bottom: 27px;
+  }
+  .os {
+    height: 29px;
+    padding: 5px 7px 0;
+  }
+  .bar {
+    bottom: 7px;
+    height: 4px;
+  }
+  .btn.gold {
+    min-height: 51px;
+  }
+  .btn {
+    min-height: 46px;
+  }
+  .head {
+    height: 44px;
+  }
+  .dock {
+    height: 62px;
+  }
+  .intro {
+    margin: 3px 0;
+  }
+  .intro h1 {
+    font-size: 30px;
+  }
+  .intro p {
+    margin-top: 5px;
+    font-size: 14px;
+  }
+  .homeTitle {
+    margin: 7px 0 10px;
+  }
+  .homeTitle .logo {
+    font-size: 34px;
+  }
+  .modes {
+    height: 105px;
+  }
+  .modes .card {
+    padding: 6px 12px 12px;
+  }
+  .feature {
+    padding: 14px;
+    gap: 9px;
+  }
+  .heroArt {
+    right: -18px;
+    top: -14px;
+    bottom: -7px;
+    width: 62%;
+  }
+  .feature p {
+    font-size: 13px;
+  }
+  .day {
+    padding: 8px 9px;
+  }
+  .lead h1 {
+    font-size: 41px;
+    margin: 11px 0 14px;
+  }
+  .lead h1 svg {
+    width: 91px;
+  }
+  .modes .card:last-child h3 {
+    font-size: 14.5px;
+  }
+  .titleMark {
+    font-size: 64px;
+  }
+  .splash .halo {
+    width: 223px;
+  }
+  .splash h2 {
+    font-size: 28px;
+  }
+  .how .intro h1 {
+    font-size: 34px;
+  }
+  .howpiece,
+  .lastpiece {
+    padding: 14px;
+    gap: 13px;
+  }
+  .howpiece p,
+  .lastpiece p,
+  .bot p {
+    font-size: 13px;
+  }
+  .howpiece h3,
+  .lastpiece h3 {
+    font-size: 18px;
+  }
+  .howart {
+    width: 39%;
+  }
+  .wager {
+    padding: 7px 11px;
+  }
+  .wager h3 {
+    font-size: 15px;
+  }
+  .topics .card {
+    gap: 1px;
+  }
+  .topics .toy {
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .bot .toy {
+    width: 68px !important;
+    height: 68px !important;
+  }
+  .premiumrow .card {
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .bigbet {
+    padding: 5px 17px;
+  }
+  .rows > .row {
+    font-size: 14px;
+  }
+  .bet .intro h1 {
+    font-size: 28px;
+  }
+  .bigbet h2 {
+    font-size: 26px;
+  }
+  .ticket {
+    padding: 14px 21px;
+  }
+  .code b {
+    width: 42px;
+    height: 47px;
+  }
+  .couplet .halo {
+    width: 178px;
+  }
+  .await h1 {
+    font-size: 33px;
+  }
+  .phase h2 {
+    font-size: 20px;
+  }
+  .phase .btn.gold {
+    min-height: 43px;
+    padding: 0 12px;
+    font-size: 15px;
+  }
+  .phase {
+    gap: 9px;
+  }
+  .hints span {
+    font-size: 12px;
+  }
+  .answers button {
+    height: 47px;
+  }
+  .compose {
+    padding: 6px 6px 6px 15px;
+    min-height: 54px;
+  }
+  .secret {
+    padding: 15px 12px;
+  }
+  .secret h1 {
+    font-size: 39px;
+  }
+  .secret p {
+    font-size: 12px;
+  }
+  .ready {
+    gap: 5px;
+  }
+  .ready button {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .bubble {
+    padding: 11px 16px;
+    font-size: 17px;
+  }
+  .readyNote {
+    margin-top: 9px;
+  }
+  .readyTitle {
+    margin-top: 10px;
+  }
+  .readhero {
+    gap: 18px;
+  }
+  .readhero h1 {
+    font-size: 28px;
+  }
+  .readhero .mascot {
+    width: 171px;
+  }
+  .typing {
+    margin-bottom: 3px;
+  }
+  .judgeHead {
+    padding: 1px 14px 2px 3px;
+  }
+  .judgeHead .halo {
+    width: 109px;
+  }
+  .judgeHead h1 {
+    font-size: 35px;
+  }
+  .steps {
+    gap: 8px;
+    padding: 13px 16px;
+  }
+  .entry {
+    gap: 8px;
+    padding: 10px;
+  }
+  .response .hand {
+    font-size: 19px;
+  }
+  .entry .response {
+    gap: 7px;
+  }
+  .response .muse {
+    height: 68px;
+    width: 60px;
+  }
+  .resultTitle {
+    padding: 0;
+    gap: 6px;
+  }
+  .resultTitle h1 {
+    font-size: 40px;
+  }
+  .betinfo {
+    padding: 9px 12px;
+    gap: 10px;
+  }
+  .betinfo small {
+    font-size: 12px;
+  }
+  .endrow .btn {
+    gap: 4px;
+  }
+  .endrow .btn.gold {
+    font-size: 15px;
+  }
+  .profileHead {
+    padding: 15px 12px;
+  }
+  .stats {
+    padding-top: 10px;
+    margin-top: 15px;
+  }
+  .upgrade {
+    padding: 9px 15px;
+  }
+  .albumTitle .toy {
+    width: 54px !important;
+    height: 54px !important;
+  }
+  .movie {
+    padding: 11px;
+  }
+  .gallery {
+    gap: 10px;
+  }
+  .ranking {
+    gap: 8px;
+  }
+  .rankTop .toy {
+    width: 49px !important;
+    height: 49px !important;
+  }
+  .rankTop h1 {
+    font-size: 28px;
+  }
+  .rankTop p {
+    font-size: 13px;
+  }
+  .ranking .podium {
+    margin-top: 26px;
+  }
+  .podium > .card {
+    height: 95px;
+    gap: 6px;
+  }
+  .podium > .card:nth-child(2) {
+    height: 108px;
+  }
+  .ranklist .row {
+    gap: 9px;
+  }
+  .streak {
+    padding: 12px;
+  }
+  .subtop {
+    padding: 9px 13px 13px;
+    gap: 8px;
+  }
+  .vip .toy {
+    width: 46px !important;
+    height: 46px !important;
+  }
+  .subhead h1 {
+    font-size: 25px;
+  }
+  .subhead p {
+    font-size: 13px;
+  }
+  .perks {
+    gap: 3px;
+    padding-top: 8px;
+  }
+  .perks .row {
+    font-size: 13px;
+    gap: 8px;
+  }
+  .offer .card {
+    padding: 13px;
+  }
+  .fine {
+    gap: 6px;
+  }
+  .fine b {
+    font-size: 12.5px;
+  }
+  .offer h2 {
+    font-size: 22px;
+    margin: 5px 0 2px;
+  }
+  .packs .card {
+    min-height: 71px;
+    padding: 13px;
+  }
+  .pile {
+    height: 125px;
+  }
+  .pile .toy:last-child {
+    top: 9%;
+  }
+  .pile .toy:nth-child(3) {
+    top: 4%;
+  }
+  .earn {
+    padding: 13px;
+  }
+  .earn h3 {
+    margin-bottom: 8px;
+  }
+}

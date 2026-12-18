@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { LazyMotion, domAnimation, MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/sonner";
 import { initNotifications } from "@/lib/notifications";
+import {time} from "@/lib/motion";
 import GameApp, { type GameAppStart } from "./pages/GameApp";
 
 // Full animation engine and game services are prepared after first paint.
@@ -11,7 +12,7 @@ export default function GameRuntime(props: GameAppStart) {
   }, []);
   return (
     <LazyMotion features={domAnimation} strict>
-      <MotionConfig reducedMotion="user" transition={{ duration: 0.16 }}>
+      <MotionConfig reducedMotion="user" transition={{ duration: time.fast }}>
         <Toaster
           position="top-center"
           // Keep toasts below the notch / Dynamic Island.

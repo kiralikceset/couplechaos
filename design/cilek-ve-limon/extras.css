@@ -1,0 +1,596 @@
+.albumTitle h1,
+.rankTop h1 {
+  font-size: 33px;
+}
+.albumTitle p {
+  margin-top: 5px;
+}
+.movie {
+  padding: 14px 15px;
+  gap: 12px;
+  border-radius: 21px;
+}
+.movie h3 {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+.movie small {
+  font-size: 12px;
+}
+.filmIcon {
+  background: var(--lemon);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 11px;
+}
+.albumSub {
+  margin: 5px 0 1px;
+}
+.albumSub b {
+  font-size: 20px;
+}
+.albumSub span {
+  font-size: 14px;
+  font-weight: 700;
+  gap: 5px;
+}
+.gallery {
+  grid-template-rows: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 3px;
+}
+.print {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 0;
+  padding: 9px;
+  border-radius: 20px;
+}
+.print .board {
+  border-radius: 13px;
+}
+.print .spread {
+  padding: 0 4px;
+}
+.print b {
+  letter-spacing: -0.02em;
+}
+.print small {
+  display: block;
+  font-size: 11px;
+  margin-top: 2px;
+}
+.rankTop {
+  gap: 4px;
+}
+.rankTop h1 {
+  margin-top: 4px;
+}
+.rankTop p {
+  font-size: 14px;
+}
+.podium {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  margin-top: 50px;
+}
+.podium > .card {
+  flex: 1;
+  height: 112px;
+  border-radius: 20px;
+  gap: 9px;
+  justify-content: flex-end;
+  padding-bottom: 11px;
+}
+.podium > .card:nth-child(2) {
+  height: 134px;
+  background-image: radial-gradient(
+    ellipse at 50% 0%,
+    var(--pinkglow),
+    transparent 78%
+  );
+}
+.podium .player {
+  position: absolute;
+  top: -21px;
+  width: 50px;
+  height: 50px;
+  background: var(--blush);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 17px;
+  font-weight: 800;
+  border: 3px solid var(--ink);
+  color: var(--ink);
+}
+.player i {
+  position: absolute;
+  bottom: -6px;
+  right: -5px;
+  background: var(--white);
+  color: var(--ink);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+}
+.podium .card:nth-child(2) .player,
+.podium .card:nth-child(2) .player i {
+  background: var(--lemon);
+}
+.podium .card:nth-child(2) .player {
+  width: 60px;
+  height: 60px;
+}
+.podium h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.podium b {
+  font-size: 25px;
+}
+.podium .card:nth-child(2) b {
+  color: var(--lemon);
+  font-size: 30px;
+}
+.ranklist {
+  padding: 0;
+}
+.ranklist .row {
+  padding: 0 15px;
+  gap: 11px;
+}
+.ranklist b {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+.ranklist b:last-child {
+  color: var(--lemon);
+  font-size: 19px;
+}
+.ranklist .row:first-child {
+  background: var(--berrylight);
+}
+.ranklist em {
+  display: inline-block;
+  font-style: normal;
+  font-size: 9px;
+  background: var(--blush);
+  color: var(--ink);
+  padding: 4px 6px;
+  font-weight: 800;
+  margin-left: 8px;
+  border-radius: 7px;
+  vertical-align: 2px;
+}
+.ranklist .row span:first-child {
+  width: 18px;
+  color: var(--blush);
+}
+.ranklist i {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tint);
+  font-size: 14px;
+}
+.dailyHero {
+  justify-content: space-evenly;
+  padding: 10px 14px;
+}
+.deto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  flex-shrink: 1;
+}
+.deto .toy {
+  transform: rotate(-8deg);
+}
+.deto .shine {
+  inset: -9% -35%;
+}
+.secretTiles {
+  display: flex;
+  gap: 8px;
+}
+.secretTiles i {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 42px;
+  border-radius: 9px;
+  background: var(--blush);
+  color: var(--ink);
+  box-shadow: inset 0 -4px var(--pinkglow);
+  font-size: 25px;
+  font-weight: 800;
+}
+.dailyHero h1 {
+  letter-spacing: -0.04em;
+  font-size: 31px;
+}
+.dailyHero p {
+  margin-top: 10px;
+}
+.stats {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.stats .stack {
+  gap: 4px;
+}
+.stats .stack + .stack {
+  border-left: 1px solid var(--line);
+}
+.stats small {
+  font-size: 12px;
+}
+.profileHead,
+.streak {
+  padding: 20px 14px;
+}
+.profileHead > .row {
+  padding: 0 5px;
+  gap: 16px;
+}
+.profileHead p {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.upgrade {
+  padding: 12px 17px;
+  gap: 13px;
+}
+.upgrade b {
+  color: var(--lemon);
+  font-size: 17px;
+}
+.upgrade small {
+  display: block;
+  margin-top: 4px;
+}
+.prefs .row > svg:first-child {
+  margin: 0 5px;
+}
+.prefs .row > svg:last-child {
+  color: var(--white);
+}
+.switch {
+  background: var(--success);
+  padding: 3px;
+  border-radius: 25px;
+  width: 45px;
+  display: flex;
+  justify-content: flex-end;
+}
+.switch:after {
+  content: "";
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  background: var(--white);
+}
+.links {
+  font-size: 12px;
+  padding: 5px 0;
+}
+.streak {
+  padding-top: 15px;
+}
+.streak > .spread {
+  padding: 0 10px;
+}
+.streak h1 {
+  font-size: 45px;
+  margin: 4px 0 6px;
+}
+.streak p {
+  font-size: 13px;
+}
+.relative {
+  position: relative;
+}
+.relative .shine {
+  inset: -2px -10px;
+}
+.badgesGrid {
+  grid-template-rows: repeat(3, 1fr);
+}
+.badgesGrid .card {
+  justify-content: center;
+  gap: 12px;
+  border-radius: 19px;
+}
+.badgesGrid .card b {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.locked .toy {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.locked svg {
+  color: var(--lemon);
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.premium .head {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+}
+.restore {
+  font-size: 14px;
+  justify-self: end;
+}
+.subtop {
+  padding: 13px 18px 16px;
+  gap: 13px;
+  justify-content: space-evenly;
+  margin-bottom: 3px;
+}
+.vip {
+  position: relative;
+  min-height: 0;
+  max-height: 158px;
+  flex: 1;
+  aspect-ratio: 1.05;
+  margin-top: 13px;
+}
+.vip .muse {
+  transform: rotate(5deg);
+}
+.vip .toy {
+  position: absolute;
+  top: -17%;
+  left: 21%;
+  transform: rotate(-14deg);
+}
+.vip .shine {
+  inset: -15% -27%;
+}
+.subhead h1 {
+  font-size: 28px;
+  letter-spacing: -0.04em;
+}
+.subhead p {
+  font-size: 14px;
+  margin-top: 7px;
+}
+.perks {
+  width: 100%;
+  text-align: left;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.perks .row {
+  font-size: 14px;
+  line-height: 1.21;
+  gap: 11px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.offer {
+  gap: 12px;
+  margin: 1px 0 4px;
+}
+.offer .card {
+  padding: 15px;
+  border-radius: 19px;
+}
+.offer b {
+  font-size: 15px;
+}
+.offer h2 {
+  font-size: 24px;
+  margin: 6px 0 3px;
+}
+.offer small {
+  font-size: 12.5px;
+}
+.offer .check,
+.offer .radio {
+  position: absolute;
+  right: 13px;
+  top: 13px;
+}
+.fine {
+  font-size: 12px;
+  margin-top: 4px;
+  gap: 9px;
+}
+.fine b {
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.shopHero {
+  justify-content: space-evenly;
+  gap: 10px;
+}
+.shopHero p {
+  margin-top: 7px;
+}
+.pile {
+  width: 230px;
+  position: relative;
+  height: 160px;
+  min-height: 0;
+  flex-shrink: 1;
+  background: var(--ink);
+  border-radius: 120px;
+  transform: rotate(-7deg);
+}
+.pile .toy {
+  position: absolute;
+  left: 12px;
+  top: 15%;
+  transform: rotate(-29deg);
+}
+.pile .toy:last-child {
+  left: calc(50% - 60px);
+  top: 20%;
+  transform: rotate(5deg);
+}
+.pile .toy:nth-child(3) {
+  left: auto;
+  right: 13px;
+  top: 10%;
+  transform: rotate(34deg);
+}
+.pile .shine {
+  inset: -13% -5%;
+}
+.packs {
+  gap: 12px;
+}
+.packs .card {
+  padding: 17px 15px;
+  min-height: 81px;
+  gap: 12px;
+}
+.coinGroup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 65px;
+}
+.coinGroup .toy + .toy {
+  margin-left: -23px;
+}
+.packs .card > b {
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--powder);
+  color: var(--ink);
+  font-size: 15px;
+}
+.packs .chosen > b {
+  background: var(--lemon);
+}
+.packs small {
+  display: block;
+  font-size: 12px;
+  color: var(--blush);
+  margin-top: 4px;
+}
+.earn {
+  padding: 16px 18px;
+}
+.earn h3 {
+  margin-bottom: 12px;
+}
+.earn .spread {
+  margin-top: 6px;
+}
+.earn .coin {
+  height: 33px;
+  font-size: 14px;
+}
+.ranking {
+  gap: 10px;
+}
+.rankTop .toy {
+  width: 66px !important;
+  height: 66px !important;
+}
+.ranking .btn.gold {
+  min-height: 49px;
+  font-size: 16px;
+}
+.ranking .podium {
+  margin-top: 37px;
+}
+.podium > .card {
+  height: 103px;
+}
+.podium > .card:nth-child(2) {
+  height: 119px;
+}
+.together .pens button:last-child {
+  border: 0;
+}
+.together .emotes {
+  gap: 5px;
+}
+.emotes button {
+  border-radius: 15px;
+  font-size: 22px;
+  height: 46px;
+}
+.emotes button i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--white);
+}
+.howpiece,
+.bot {
+  padding: 19px 14px;
+  gap: 17px;
+}
+.howpiece h3,
+.lastpiece h3 {
+  font-size: 21px;
+  margin: 5px 0 7px;
+}
+.howpiece p,
+.lastpiece p,
+.bot p {
+  font-size: 14px;
+}
+.howpiece .small,
+.lastpiece .small {
+  color: var(--lemon);
+}
+.lastpiece {
+  padding: 16px 18px;
+  gap: 4px;
+}
+.howart {
+  width: 42%;
+  position: relative;
+}
+.howart .shine {
+  inset: -11%;
+}
+.how .intro h1 {
+  font-size: 39px;
+}
+.bot {
+  padding: 12px;
+  gap: 13px;
+}
+.bot p {
+  margin-top: 5px;
+}
+.solo .intro {
+  margin: 2px 0;
+}
+.premium .vip .toy {
+  top: -20%;
+  left: 26%;
+}
+.howart {
+  flex: 0 0 38%;
+}
+.how .lastpiece .fill {
+  flex: 1 1 0;
+}
+.ranking .ranklist .row {
+  min-height: 35px;
+}

@@ -17,3 +17,28 @@ hr{border:0;border-top:1px solid #241F2A;margin:56px 0}
 .foot{max-width:760px;margin:0 auto;padding:0 22px 48px;color:#77707F;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px}
 .foot a{color:#B9B3C7;text-decoration:none}
 .foot a:hover{text-decoration:underline}
+
+/* Studio reading surfaces */
+body{background:#14121c;color:#fffaf3}
+.top{background:#211e2b;border-color:#39324c}
+.top div{flex-wrap:wrap;padding:13px 20px;gap:10px}
+.top a.brand,h1,h2{font-family:Outfit,system-ui,sans-serif}
+.top a.brand img{display:none}
+.top a.brand:before{content:"";width:36px;height:38px;background:url(/muse/play.webp) center/contain no-repeat}
+.top nav a,a{color:#ffacc9}
+.top nav a{margin:0 12px 0 0}
+h1{color:#fff4df;line-height:1.1;letter-spacing:-.045em}
+h2{color:#ffd7e5}
+p,li{color:#ddd6e2;overflow-wrap:anywhere}
+.muted,.foot{color:#afa7bf}
+section:target{scroll-margin-top:22px}
+
+:root{color-scheme:only light}
+body{background:#fbf8f0;color:#193d37}
+.top{background:#fffdf8;border-color:#214b3b20}
+.top a.brand,h1,strong,b{color:#193d37}
+.top nav a,a,.foot a{color:#b53f2a}
+h2{color:#24564a}
+p,li{color:#425d57}
+.muted,.foot{color:#626f67}
+hr{border-color:#24483825}

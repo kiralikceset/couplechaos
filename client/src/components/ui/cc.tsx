@@ -13,6 +13,7 @@ import {
 } from "react";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { springs } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /* ── Screen ─────────────────────────────────────────────────────────── */
@@ -21,7 +22,7 @@ import { cn } from "@/lib/utils";
 export function Screen({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("relative flex flex-col h-[100dvh] w-full overflow-hidden bg-cc-bg text-cc-ink", className)}
+      className={cn("cc-surface relative flex flex-col h-[100dvh] w-full overflow-hidden bg-cc-bg text-cc-ink", className)}
       {...rest}
     >
       {children}
@@ -78,7 +79,7 @@ export function ScreenHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("relative z-10 flex h-[60px] shrink-0 items-center gap-2 px-4 pt-2", className)}>
+    <header className={cn("app-title relative z-10 flex h-[60px] shrink-0 items-center gap-2 px-4 pt-2", className)}>
       <div className="flex min-w-11 items-center">
         {leading ??
           (onBack ? (
@@ -119,11 +120,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       className={cn(
         "cc-press relative inline-flex min-w-0 items-center justify-center gap-2 rounded-2xl font-semibold disabled:opacity-40",
         size === "lg" ? "h-[54px] px-4 text-[16px]" : "h-[46px] gap-1.5 px-3 text-[14.5px]",
-        variant === "primary" && "bg-cc-pink text-white font-bold cc-e2",
+        variant === "primary" && "font-bold cc-e2",
         variant === "secondary" && "bg-cc-surface-2 text-cc-ink border border-cc-hairline cc-e1",
         variant === "ghost" && "min-h-11 bg-transparent text-cc-ink-2",
-        variant === "gold" && "bg-cc-gold text-[#07060A] font-bold",
-        variant === "light" && "bg-cc-ink text-[#07060A] font-bold",
+        variant === "gold" && "bg-cc-gold text-[color:var(--ink)] font-bold cc-e2",
+        variant === "light" && "bg-cc-ink text-cc-bg font-bold",
         className,
       )}
       {...rest}
@@ -156,7 +157,7 @@ export function IconTile({ children, tone = "neutral", className }: { children: 
         tone === "neutral" && "bg-cc-surface-3 text-cc-ink-2",
         tone === "pink" && "bg-cc-pink/15 text-cc-pink",
         tone === "gold" && "bg-cc-gold/15 text-cc-gold",
-        tone === "violet" && "bg-cc-violet/18 text-[#B8A2FF]",
+        tone === "violet" && "bg-cc-violet/18 text-cc-ink-2",
         tone === "green" && "bg-cc-green/15 text-cc-green",
         className,
       )}
@@ -222,10 +223,10 @@ export function Badge({ tone = "gold", className, children }: { tone?: "gold" | 
     <span
       className={cn(
         "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[10.5px] font-bold uppercase tracking-[0.06em]",
-        tone === "gold" && "bg-cc-gold text-[#07060A]",
+        tone === "gold" && "bg-cc-gold text-[color:var(--ink)]",
         tone === "pink" && "bg-cc-pink text-white",
         tone === "neutral" && "bg-cc-surface-3 text-cc-ink-2",
-        tone === "green" && "bg-cc-green text-[#07240F]",
+        tone === "green" && "bg-cc-green text-white",
         className,
       )}
     >
@@ -256,11 +257,11 @@ export function StatGroup({ items, className }: { items: Array<{ label: ReactNod
 export function CoinIcon({ size = 22 }: { size?: number }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-cc-gold shadow-[inset_0_-2px_0_rgba(91,58,0,0.35)]"
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--lemon)] shadow-[inset_0_-2px_0_rgba(91,58,0,0.35)]"
       style={{ width: size, height: size }}
       aria-hidden
     >
-      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 24 24" fill="none" stroke="#5B3A00" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 5.5l1.9 4 4.4.5-3.3 3 .9 4.3L12 15.2l-3.9 2.1.9-4.3-3.3-3 4.4-.5z" />
       </svg>
     </span>
@@ -318,7 +319,7 @@ export function Sheet({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 flex items-end justify-center bg-[rgba(4,3,6,0.72)]"
+          className="studio-veil fixed inset-0 flex items-end justify-center bg-[var(--veil)]"
           style={{ zIndex }}
           onClick={onClose}
         >
@@ -331,15 +332,15 @@ export function Sheet({
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 32, stiffness: 340 }}
+            transition={springs.smooth}
             onClick={(event) => event.stopPropagation()}
             className={cn(
-              "flex max-h-[85dvh] w-full max-w-[520px] flex-col rounded-t-[28px] border-t border-cc-hairline bg-cc-surface-1 text-cc-ink shadow-[0_-24px_60px_rgba(0,0,0,0.6)] outline-none",
+              "studio-panel flex max-h-[85dvh] w-full max-w-[520px] flex-col rounded-t-[28px] border-t border-cc-hairline bg-cc-surface-1 text-cc-ink shadow-[0_-24px_60px_rgba(0,0,0,0.6)] outline-none",
               className,
             )}
             style={{ paddingBottom: "calc(var(--sab) + 16px)" }}
           >
-            <div className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-white/15" aria-hidden />
+            <div className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-cc-hairline" aria-hidden />
             <div className="flex shrink-0 items-start gap-3 px-5 pt-3">
               <div className="min-w-0 flex-1 pt-1.5">
                 <h2 id={titleId} className="font-display text-[22px] font-bold leading-[26px] tracking-[-0.02em]">
@@ -367,7 +368,7 @@ export function ProgressOverlay({ label, progress }: { label: string; progress: 
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/80 px-10" role="status" aria-live="polite">
       <p className="font-display text-[17px] font-bold text-white">{label}</p>
       <div className="h-1.5 w-full max-w-[240px] overflow-hidden rounded-full bg-white/10">
-        <div className="h-full rounded-full bg-cc-gold transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />
+        <div className="h-full rounded-full bg-cc-gold origin-left transition-transform" style={{ transform: "scaleX("+progress+")" }} />
       </div>
       <p className="font-display text-sm tabular-nums text-cc-ink-3">{Math.round(progress * 100)}%</p>
     </div>

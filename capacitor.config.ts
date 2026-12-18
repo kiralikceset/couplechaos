@@ -1,3 +1,4 @@
+import { palette } from './client/src/theme';
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
@@ -14,21 +15,21 @@ const config: CapacitorConfig = {
     },
     SplashScreen: {
       launchAutoHide: true,
-      backgroundColor: '#07060A',
+      backgroundColor: palette.strawberry,
       androidSplashResourceName: 'splash',
       showSpinner: false,
     },
     StatusBar: {
-      style: 'DARK',
-      backgroundColor: '#07060A',
+      style: 'LIGHT',
+      backgroundColor: palette.strawberry,
     },
   },
   android: {
     allowMixedContent: false,
-    backgroundColor: '#07060A',
+    backgroundColor: palette.strawberry,
   },
   ios: {
-    backgroundColor: '#07060A',
+    backgroundColor: palette.strawberry,
     contentInset: 'never',
     scrollEnabled: false,
   },

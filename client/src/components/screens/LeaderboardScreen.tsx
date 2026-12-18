@@ -1,3 +1,4 @@
+import Muse from "@/components/game/Muse";
 /**
  * Today's daily-challenge leaderboard. Scores come from the AI judge on the server.
  */
@@ -6,7 +7,7 @@ import socket from "@/lib/socket";
 import { useLocale } from "@/contexts/LocaleContext";
 import { getProfile } from "@/lib/gameData";
 import { playTap } from "@/lib/sounds";
-import { CalendarDays, CloudOff, Heart, Target, Trophy } from "lucide-react";
+import { CalendarDays, Heart, Target } from "lucide-react";
 import { Button, Card, Screen, ScreenHeader } from "@/components/ui/cc";
 
 interface Entry {
@@ -32,7 +33,7 @@ function avatarSize(avatars: string, first: boolean): string {
   return first ? "text-[30px]" : "text-[22px]";
 }
 
-const MEDAL_COLORS = ["#FBBF24", "#CBD5E1", "#F59E0B99"];
+const MEDAL_COLORS = ["var(--lemon)", "var(--blush)", "var(--strawberry)"];
 
 export default function LeaderboardScreen({ onBack, onPlayDaily }: Props) {
   const { t } = useLocale();
@@ -67,14 +68,14 @@ export default function LeaderboardScreen({ onBack, onPlayDaily }: Props) {
   const podiumOrder = [2, 1, 3].map((rank) => podium.find((entry) => entry.rank === rank)).filter(Boolean) as Entry[];
 
   return (
-    <Screen>
+    <Screen className="cc-leaderboard">
       <ScreenHeader onBack={() => { playTap(); onBack(); }} backLabel={t("common.back")} title={t("board.title")} />
       <p className="shrink-0 px-6 text-center text-[13px] leading-[18px] text-cc-ink-3">{t("board.sub")}</p>
 
       <main className="flex min-h-0 flex-1 flex-col px-5 pt-4">
         {failed ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-            <span className="flex size-14 items-center justify-center rounded-full bg-cc-surface-2 text-cc-ink-3"><CloudOff className="size-6" aria-hidden /></span>
+            <Muse mood="wait" className="studio-empty"/>
             <p className="text-[15px] text-cc-ink-2">{t("board.error")}</p>
           </div>
         ) : entries === null ? (
@@ -84,18 +85,18 @@ export default function LeaderboardScreen({ onBack, onPlayDaily }: Props) {
           </div>
         ) : entries.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-            <span className="flex size-14 items-center justify-center rounded-full bg-cc-surface-2 text-cc-gold"><Trophy className="size-6" aria-hidden /></span>
+            <Muse mood="win" className="studio-empty"/>
             <p className="max-w-[260px] text-[15px] text-cc-ink-2">{t("board.empty")}</p>
           </div>
         ) : (
           <>
             {/* Top three */}
-            <ol className="grid shrink-0 grid-cols-3 items-end gap-2" aria-label="Top 3">
+            <ol className="cc-podium grid shrink-0 grid-cols-3 items-end gap-2" aria-label="Top 3">
               {podiumOrder.map((entry) => {
                 const mine = isMine(entry);
                 const first = entry.rank === 1;
                 return (
-                  <li key={`${entry.rank}-${entry.names}`} className="flex min-w-0 flex-col items-center text-center">
+                  <li data-rank={entry.rank} key={`${entry.rank}-${entry.names}`} className="flex min-w-0 flex-col items-center text-center">
                     <span className={`flex items-center justify-center whitespace-nowrap rounded-full bg-cc-surface-2 leading-none tracking-[-0.12em] ${first ? "size-16" : "size-12"} ${avatarSize(entry.avatars, first)}`} style={{ boxShadow: `inset 0 0 0 2px ${MEDAL_COLORS[entry.rank - 1]}` }} aria-hidden>
                       {entry.avatars || "😎"}
                     </span>

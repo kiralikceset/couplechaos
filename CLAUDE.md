@@ -1,5 +1,15 @@
 # Couple Chaos: working rules
 
+## Çilek ve Limon design (merged)
+
+For UI work read the [22-screen implementation map](design/cilek-ve-limon/README.md) first. Never commit APKs, PDFs or videos: the repo is public.
+
+- The real app lives in `client/src`. The files under `design/cilek-ve-limon` are a visual reference with sample data. Keep them separate from the runtime. For UI work, preserve real handlers, navigation, sockets and localized copy.
+- Keep the hint giver and the artist distinct. The hint giver knows the word and writes clues. The artist draws and chooses one of four guesses. Preserve solo AI, daily play, ranking, tokens, weekly Premium rewards and the token multiplier.
+- Follow [DESIGN.md](client/src/components/ui/DESIGN.md), `client/src/theme.ts` and `client/src/surfaces.css`. The Diva assets are in `client/public/muse`. Keep the drawing visible on the result screen.
+- Keep `playJudgeVoice` in `client/src/pages/GameApp.tsx`. Playback depends on the server returning a voice path. The server voice code lives in `server/judgeVoice.ts`.
+- Test only the requested changes. Run all three checks and investigate any drop in the passing test count (195 after the merge).
+
 ## Project
 - Capacitor 8 + React/Vite client (`client/`), Node server (`server/`) on Render.
 - Checks before every commit: `pnpm -s check`, `pnpm -s test`, `pnpm -s run build`.

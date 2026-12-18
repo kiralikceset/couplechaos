@@ -1,3 +1,4 @@
+import { palette, pens } from "@/theme";
 import { useRef, useEffect, useState, forwardRef, useImperativeHandle, useCallback } from "react";
 import { playTap } from "@/lib/sounds";
 import { Eraser, Trash2, Undo2 } from "lucide-react";
@@ -26,8 +27,8 @@ export type LiveOp =
   | { t: "u" }
   | { t: "x" };
 
-export const LIVE_BG = "#0a0a0a";
-const COLORS = ["#FFFFFF", "#FF1A6C", "#FBBF24", "#4ADE80", "#60A5FA", "#8B5CF6"];
+export const LIVE_BG = palette.board;
+const COLORS = pens;
 const PEN_WIDTH = 5;
 const ERASER_WIDTH = 22;
 const FLUSH_MS = 150;
@@ -62,7 +63,7 @@ const DrawingCanvas = forwardRef<DrawingCanvasRef, { disabled?: boolean; onLive?
   const pendingRef = useRef<number[][]>([]);
   const onLiveRef = useRef(onLive);
   onLiveRef.current = onLive;
-  const [color, setColor] = useState("#FFFFFF");
+  const [color, setColor] = useState<string>(palette.white);
   const [tool, setTool] = useState<Tool>("pen");
   const [strokeCount, setStrokeCount] = useState(0);
 
@@ -290,10 +291,10 @@ const DrawingCanvas = forwardRef<DrawingCanvasRef, { disabled?: boolean; onLive?
 
   return (
     <div className="flex flex-col gap-1.5 flex-1 min-h-0">
-      <div className="flex-1 rounded-[22px] overflow-hidden border border-cc-hairline relative min-h-0 bg-[#0a0a0a]">
+      <div className="ink-board flex-1 rounded-[22px] overflow-hidden border border-cc-hairline relative min-h-0 bg-[var(--board)]">
         <canvas
           ref={canvasRef}
-          className="w-full h-full touch-none cursor-none"
+          className="cc-drawing w-full h-full touch-none cursor-none"
           onPointerDown={startDraw}
           onPointerMove={draw}
           onPointerUp={endDraw}
@@ -301,6 +302,10 @@ const DrawingCanvas = forwardRef<DrawingCanvasRef, { disabled?: boolean; onLive?
           onLostPointerCapture={endDraw}
           onPointerLeave={() => moveCursor(null)}
         />
+        {!strokeCount && <div className="cc-sketch-hint" aria-hidden>
+          <svg viewBox="0 0 130 80"><path d="M9 51C23 8 51 10 35 48S58 78 72 38S101 30 88 49Q76 73 117 41" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="4 7" strokeLinecap="round"/></svg>
+          <PenIcon size={26}/>
+        </div>}
         <div ref={cursorRef} className="pointer-events-none absolute left-0 top-0 opacity-0 will-change-transform">
           {tool === "pen" ? (
             <span style={{ color }} className="block drop-shadow-[0_0_4px_rgba(0,0,0,0.9)]"><PenIcon size={22} /></span>
@@ -332,10 +337,10 @@ const DrawingCanvas = forwardRef<DrawingCanvasRef, { disabled?: boolean; onLive?
               className="cc-press flex size-11 shrink-0 items-center justify-center rounded-full"
             >
               <span
-                className={`flex size-[30px] items-center justify-center rounded-full transition-shadow ${active ? "shadow-[0_0_0_2px_#07060A,0_0_0_4px_#F7F3FF]" : ""}`}
+                className={`flex size-[30px] items-center justify-center rounded-full ${active ? "cc-selected-brush" : ""}`}
                 style={{ backgroundColor: c }}
               >
-                {active && <span className={c === "#FFFFFF" ? "text-black" : "text-white"}><PenIcon size={13} /></span>}
+                {active && <span className={c === palette.white ? "text-black" : "text-white"}><PenIcon size={13} /></span>}
               </span>
             </button>
           );
@@ -344,7 +349,7 @@ const DrawingCanvas = forwardRef<DrawingCanvasRef, { disabled?: boolean; onLive?
           aria-label="eraser"
           aria-pressed={tool === "eraser"}
           onClick={() => { playTap(); setTool("eraser"); }}
-          className={`cc-press flex size-11 shrink-0 items-center justify-center rounded-full ${tool === "eraser" ? "bg-cc-ink text-[#07060A]" : "border border-cc-hairline bg-cc-surface-2 text-cc-ink-2"}`}
+          className={`cc-press flex size-11 shrink-0 items-center justify-center rounded-full ${tool === "eraser" ? "bg-cc-ink text-[color:var(--ink)]" : "border border-cc-hairline bg-cc-surface-2 text-cc-ink-2"}`}
         >
           <Eraser className="size-[18px]" aria-hidden />
         </button>

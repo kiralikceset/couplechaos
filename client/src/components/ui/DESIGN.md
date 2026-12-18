@@ -1,16 +1,14 @@
-# Couple Chaos: design spec
+# Couple Chaos · Çilek ve Limon
 
-Dark, calm, precise. One pink accent for action, gold only for rewards and Premium,
-violet only for the shared-canvas mode. The playful, hand-made part of the brand
-(cream paper, tape, handwriting) is saved for three signature moments: the welcome
-hero, the result card and the share card. Everywhere else the app is quiet so those
-moments land.
+One palette for all players. The Diva wears a strawberry clip and a pink bow.
+Use her pencil pose before play, glasses and notepad during judging, reluctant
+applause at 70 or above and a facepalm below 40.
 
 ## The one-screen rule
 
 Every main screen fits **one phone screen without vertical scrolling** at
 **390×844** (iPhone 14, insets 47/34) and **360×740** (small Android, insets 24/16),
-with safe areas respected. Long collections (badges, album, leaderboard, bet list,
+with safe areas respected. Long collections (badges, album, bet list,
 "our words") may scroll **inside a contained area**, but the screen always leads with
 a compact summary and keeps its primary action visible.
 
@@ -24,35 +22,30 @@ How screens achieve it:
 ## Tokens
 
 ### Colour
-| Token | Value | Use |
-|---|---|---|
-| `--cc-bg` | `#07060A` | App canvas |
-| `--cc-surface-1` | `#121016` | Cards, grouped lists |
-| `--cc-surface-2` | `#1A1720` | Controls, secondary buttons, inputs |
-| `--cc-surface-3` | `#24202C` | Pressed / selected controls |
-| `--cc-hairline` | `rgba(255,255,255,.07)` | 1px borders, dividers |
-| `--cc-ink` | `#F7F3FF` | Primary text (17.9:1 on bg) |
-| `--cc-ink-2` | `#B9B3C7` | Secondary text (9.6:1) |
-| `--cc-ink-3` | `#8C8798` | Tertiary text, captions (5.6:1 on bg, 5.0:1 on surface-2) |
-| `--cc-pink` | `#FF1A6C` | Primary action, selection, brand |
-| `--cc-gold` | `#FBBF24` | Tokens, rewards, Premium, the jury |
-| `--cc-violet` | `#8B5CF6` | Shared canvas mode, timers |
-| `--cc-green` | `#22C55E` | Correct guess |
-| `--cc-red` | `#FCA5A5` | Errors, wrong guess (text on dark) |
-| `--cc-paper` | `#FFF9F2` | Signature paper (welcome, result, share) |
 
-Rules: pink text on dark only at ≥ 18px bold; white text on pink at any size (4.0:1 is
-used only for ≥ 15px bold labels). Never put two saturated blocks side by side.
+Define colours in `client/src/theme.ts`. Use the matching custom properties in
+components. Use literal pen colours from the theme on the shared canvas.
+
+| Token | Use |
+|---|---|
+| `--strawberry` | Home, judging, results, active accents |
+| `--ink` | Cards, secondary actions, all small text on strawberry and powder |
+| `--lemon` | One primary action, errors on ink, score ring 70–100 |
+| `--berry` | Hover, score ring below 40 |
+| `--white` | Text on ink, score ring 40–69, headings over 32px on strawberry |
+| `--blush` | Supporting text on ink |
+| `--powder` | Long lists, settings, profile, Premium |
+| `--success` | Correct guesses with white text |
 
 ### Type
-Space Grotesk for display and numbers, Outfit for text, Caveat for handwriting
+Outfit for display, numbers and text, Caveat for handwriting
 (signature moments only, never for UI controls).
 
 | Style | Font / size / line / weight | Use |
 |---|---|---|
-| Display | Space Grotesk 34/36 700, -0.03em | Welcome wordmark |
-| Title 1 | Space Grotesk 28/32 700, -0.02em | Screen titles |
-| Title 2 | Space Grotesk 22/26 700, -0.02em | Card titles, sheet titles |
+| Display | Outfit 900, fluid size | Welcome wordmark |
+| Title 1 | Outfit 28/32 800, -0.02em | Screen titles |
+| Title 2 | Outfit 22/26 700, -0.02em | Card titles, sheet titles |
 | Headline | Outfit 16/21 600 | Row titles, button labels |
 | Body | Outfit 15/21 400 | Leads, descriptions |
 | Callout | Outfit 13/18 500 | Secondary row text |
@@ -67,23 +60,21 @@ inside cards 12–16. Headers are 52px tall below the safe area.
 
 ### Radii
 `8` tiny tags · `12` small controls, swatches · `16` buttons, inputs, list rows ·
-`22` cards · `28` sheets and the hero card · full for chips and avatars.
+`22` cards · `28` hero card · `32` sheets · full for chips and avatars.
 Radii nest: inner radius = outer radius − padding.
 
 ### Elevation
-Flat by default; depth comes from tone (bg → surface-1 → surface-2) plus a 1px hairline.
-- `e0` none
-- `e1` hairline + inset top highlight `inset 0 1px 0 rgba(255,255,255,.04)`
-- `e2` primary CTA only: `0 12px 28px -12px rgba(255,26,108,.65)`
-- `e3` sheets: `0 -24px 60px rgba(0,0,0,.6)`; scrim `rgba(4,3,6,.72)`
-No glows, no gradient washes on surfaces.
+Use fine borders on cards. A short bottom edge gives raised actions depth.
+Reserve soft radial light for the mascot, paper and the shared canvas.
 
 ### Motion
-- Press: scale .97 in 120ms (`cc-press`).
-- Enter: 240ms `cubic-bezier(.2,.8,.2,1)`, 8–12px rise, stagger ≤ 60ms.
-- Sheets: spring (damping 32, stiffness 340) from the bottom.
-- Signature moments may use longer, playful choreography (paper drop, stamp).
-- `prefers-reduced-motion`: every animation becomes an instant state change.
+- A keyed page enters over 400ms. Direction follows navigation history. Unmount the
+  previous page immediately so game clocks and live subscriptions end with the page.
+- Sheets rise on a damped spring. The panel title follows the initial movement.
+- The ink stroke, orbit, mascot and glints have independent timing.
+- Reveal a score in 950ms. Trigger one celebration at 80 points or above.
+- Respect reduced motion. Use a short fade for page changes, show the final score
+  immediately and omit the orbit drawing, glints and celebration.
 
 ## Components (`components/ui/cc.tsx`)
 
@@ -91,7 +82,7 @@ No glows, no gradient washes on surfaces.
 - **ScreenHeader**: 52px row. Leading 44px icon button (back/close), centred title
   (Headline, truncates) or none, trailing slot. Large titles live in the content.
 - **IconButton**: 44×44 circle on surface-2, 20px lucide icon, `aria-label` required.
-- **Button**: `primary` (pink, white, e2), `secondary` (surface-2, hairline),
+- **Button**: `primary` (lemon, ink, e2), `secondary` (surface-2, hairline),
   `ghost` (text only), `gold` (reward actions). Sizes `lg` 54px, `md` 46px.
   Min tap area 44px always. Disabled = 40% opacity.
 - **Card**: surface-1, radius 22, hairline. Used for grouped content, not decoration;
@@ -100,9 +91,9 @@ No glows, no gradient washes on surfaces.
   trailing value or chevron. Rows inside a Card are separated by inset hairlines.
 - **Chip**: pill, 32px visual height inside a 44px hit area; neutral or selected (pink).
 - **Badge**: tiny pill (Overline type) for "Premium", "New best", counts.
-- **Stat**: value (Space Grotesk 20 700, tabular) over a Caption label; three in a row
+- **Stat**: value (Outfit 20 700, tabular) over a Caption label; three in a row
   divided by hairlines inside one Card, not three separate cards.
-- **Sheet**: bottom sheet, radius 28, grabber, title + optional subtitle, close button,
+- **Sheet**: bottom sheet, radius 32, grabber, title + optional subtitle, close button,
   Escape and scrim tap close, `role="dialog" aria-modal`, focus moves in on open and
   returns on close, content scrolls inside (max 85dvh).
 
@@ -112,8 +103,74 @@ Emoji only where they are content: word emoji, theme emoji, bet cards, avatars,
 co-draw reactions, achievement badges.
 
 ## Signature moments
-- **Welcome hero**: taped cream paper with the self-drawing doodle, the real thing on a
-  dark card, the score stamp and the jury's handwritten verdict.
-- **Result card**: the drawing taped onto cream paper, score stamp in the corner, the
-  jury's line in Caveat underneath.
-- **Share card**: rendered by `lib/replayVideo` from the same scene.
+- **Welcome hero** pairs a tilted wordmark with a pencil-carrying mascot.
+- **Room code** appears on a perforated ticket. Tapping the ticket copies the code.
+- **Jury** scans the drawing on an easel, then hands off to a scored print.
+- **Album** collects the prints in two columns with handwritten captions.
+
+## Preview coverage
+
+Run the development client and append a query below to its URL. Sample data is
+isolated in memory. Store prices, e-mail responses and scores are examples.
+The preview is excluded from the production bundle.
+
+- Açılış · `?preview=launch&lang=tr`
+- Karşılama · `?preview=onboarding&lang=tr`
+- Anlatmayı öğren · `?preview=how&lang=tr`
+- Çizmeyi öğren · `?preview=how&panel=step2&lang=tr`
+- Puanlamayı öğren · `?preview=how&panel=step3&lang=tr`
+- Giriş · `?preview=login&lang=tr`
+- E-posta · `?preview=email&lang=tr`
+- Kod doğrulama · `?preview=email&variant=code&lang=tr`
+- İlk profil · `?preview=profile&name=&lang=tr`
+- Ana ekran · `?preview=home&lang=tr`
+- Klasik oyun · `?preview=connect&lang=tr`
+- Tek kişilik oyun · `?preview=connect&variant=solo&lang=tr`
+- Ortak oyun kur · `?preview=connect&variant=codraw&lang=tr`
+- Günlük oyun · `?preview=connect&variant=daily&lang=tr`
+- İddia seç · `?preview=connect&panel=bet&lang=tr`
+- Kendi kelimelerin · `?preview=connect&cat=custom&panel=words&premiumUser=1&lang=tr`
+- Kodla katıl · `?preview=connect&panel=join&lang=tr`
+- Rastgele eşleş · `?preview=connect&panel=rules&lang=tr`
+- Davet kodu · `?preview=waiting&lang=tr`
+- Davet al · `?preview=invite&lang=tr`
+- Kapanmış oda · `?preview=invite&variant=closed&lang=tr`
+- Tur başlangıcı · `?preview=game&variant=start&lang=tr`
+- İpucu ver · `?preview=game&variant=describing&lang=tr`
+- İpuçlarını oku · `?preview=game&variant=describing&role=drawer&lang=tr`
+- Çiz ve tahmin et · `?preview=game&lang=tr`
+- Çizimi izle · `?preview=game&variant=watch_drawing&lang=tr`
+- Ortak tuval · `?preview=codraw&lang=tr`
+- Jüri · `?preview=judging&lang=tr`
+- Yüksek puan · `?preview=result&variant=high&lang=tr`
+- Düşük puan · `?preview=result&variant=low&lang=tr`
+- Yanlış tahmin · `?preview=result&variant=wrong&lang=tr`
+- İddia sonucu · `?preview=result&variant=full&lang=tr`
+- Ortak sonuç · `?preview=result&variant=codraw&lang=tr`
+- Anı albümü · `?preview=album&lang=tr`
+- Çizim detayı · `?preview=album&panel=detail&lang=tr`
+- Boş albüm · `?preview=album&album=0&lang=tr`
+- Albüm istatistikleri · `?preview=album&premiumUser=1&lang=tr`
+- Başarılar · `?preview=achievements&lang=tr`
+- Kazanılan rozet · `?preview=achievements&panel=earned&lang=tr`
+- Kilitli rozet · `?preview=achievements&panel=locked&lang=tr`
+- Günün sıralaması · `?preview=leaderboard&lang=tr`
+- İlk yarışmacı · `?preview=leaderboard&variant=empty&lang=tr`
+- Bağlantı hatası · `?preview=leaderboard&variant=offline&lang=tr`
+- Profil ve ayarlar · `?preview=profile&lang=tr`
+- Profili düzenle · `?preview=profile&panel=edit&lang=tr`
+- Jeton mağazası · `?preview=shop&lang=tr`
+- Premium · `?preview=premium&lang=tr`
+- Oyun limiti · `?preview=premium&variant=limit&lang=tr`
+- Üyelik · `?preview=premium&premiumUser=1&lang=tr`
+- Gizlilik · `?preview=legal&variant=privacy&lang=tr`
+- Kullanım koşulları · `?preview=legal&variant=terms&lang=tr`
+- Destek · `?preview=legal&variant=support&lang=tr`
+- Hesap silme bilgileri · `?preview=legal&variant=delete-account&lang=tr`
+- Yeniden dene · `?preview=error&lang=tr`
+- Sayfa bulunamadı · `?preview=missing&lang=tr`
+- Ortak geri sayım · `?preview=codraw&variant=count&lang=tr`
+- Ortak odaya katıl · `?preview=connect&variant=codraw&panel=join&lang=tr`
+- Günlük sonuç · `?preview=result&variant=daily&lang=tr`
+- İddia puanı · `?preview=result&variant=bet&lang=tr`
+- Puan animasyonu · `?preview=reveal&lang=tr`

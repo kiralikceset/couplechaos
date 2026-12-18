@@ -1,3 +1,4 @@
+import { palette, sharedPens } from "@/theme";
 /**
  * "Ortak Tuval" — both partners draw on ONE canvas at the same time.
  *
@@ -41,12 +42,12 @@ interface FloatingEmoji {
   x: number;
 }
 
-const COLORS = ["#FF1A6C", "#60A5FA", "#FFFFFF", "#FBBF24", "#4ADE80", "#8B5CF6", "#F87171"];
-const SEAT_COLORS = ["#FF1A6C", "#60A5FA"];
+const COLORS = sharedPens;
+const SEAT_COLORS = [palette.strawberry, palette.lemon];
 const WIDTHS = [0.008, 0.016, 0.03];
 const REACTIONS = ["😂", "🔥", "😱", "😍", "🤡", "👏"];
 const FLUSH_MS = 50;
-const BG = "#0a0a0a";
+const BG = palette.board;
 
 export default function CoDrawScreen({
   word,
@@ -340,7 +341,7 @@ export default function CoDrawScreen({
   const partnerLabel = partnerName || "Partner";
 
   return (
-    <Screen className="select-none">
+    <Screen className="cc-codraw select-none">
       {/* Header: timer · word · done */}
       <header className="relative z-20 flex shrink-0 items-center gap-3 px-4 pt-3">
         <div className="flex size-11 shrink-0 items-center justify-center">
@@ -351,7 +352,7 @@ export default function CoDrawScreen({
           )}
         </div>
         <div className="min-w-0 flex-1 text-center">
-          <span className="block truncate text-[11px] font-bold uppercase tracking-[0.08em] text-[#B8A2FF]">
+          <span className="block truncate text-[11px] font-bold uppercase tracking-[0.08em] text-cc-ink-2">
             {t("game.round")} {roundNumber} · {t("co.title")}
           </span>
           <h2 className={`line-clamp-2 font-display font-bold leading-tight tracking-[-0.01em] ${(word || "").length > 16 ? "text-[18px]" : "text-[24px]"}`}>{word || "???"}</h2>
@@ -368,7 +369,7 @@ export default function CoDrawScreen({
       </header>
 
       {/* Players strip */}
-      <div className="relative z-10 mt-3 flex shrink-0 items-center justify-center gap-2 px-4">
+      <div className="duo-players relative z-10 mt-3 flex shrink-0 items-center justify-center gap-2 px-4">
         <div className="flex min-w-0 items-center gap-1.5 rounded-full border border-cc-hairline bg-cc-surface-1 px-2.5 py-1">
           <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
           <span className="text-[14px]" aria-hidden>{myAvatar}</span>
@@ -399,7 +400,7 @@ export default function CoDrawScreen({
       </p>
 
       {/* Shared canvas */}
-      <main ref={wrapRef} className="relative z-10 flex-1 mx-3 my-2 min-h-0 flex items-center justify-center">
+      <main ref={wrapRef} className="shared-board relative z-10 flex-1 mx-3 my-2 min-h-0 flex items-center justify-center">
         <canvas
           ref={canvasRef}
           className="rounded-[22px] border border-cc-hairline touch-none"
@@ -478,7 +479,7 @@ export default function CoDrawScreen({
             onClick={() => setColor(c)}
             className="cc-press flex size-11 shrink-0 items-center justify-center rounded-full"
           >
-            <span className={`size-7 rounded-full transition-shadow ${color === c ? "shadow-[0_0_0_2px_#07060A,0_0_0_4px_#F7F3FF]" : ""}`} style={{ backgroundColor: c }} />
+            <span className={`size-7 rounded-full transition-shadow ${color === c ? "cc-selected-brush" : ""}`} style={{ backgroundColor: c }} />
           </button>
         ))}
       </div>

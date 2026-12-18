@@ -1,3 +1,4 @@
+import Muse from "@/components/game/Muse";
 /**
  * Connect: pick a theme (all on one screen), an optional bet, then create / join / play.
  * Bets, "our words" and the random-match rules open in sheets.
@@ -310,7 +311,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
         aria-checked={active}
         aria-label={locked ? `${t(`cat.${chip.id}`)}, ${t("pack.lockedLabel")}` : undefined}
         onClick={() => pickCategory(chip.id)}
-        className={`cc-press relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 text-center transition-colors ${
+        className={`theme-pick cc-press relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 text-center transition-colors ${
           rail ? "w-[calc((100%-16px)/3)] shrink-0" : ""
         } ${active ? "border-cc-pink bg-cc-pink/12 shadow-[inset_0_0_0_1px_var(--cc-pink)]" : "border-cc-hairline bg-cc-surface-1"}`}
       >
@@ -329,7 +330,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
   };
 
   return (
-    <Screen>
+    <Screen className="cc-connect">
       <ScreenHeader
         onBack={() => { playTap(); onBack(); }}
         backLabel={t("common.back")}
@@ -348,7 +349,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
               <div className="relative mb-3 flex size-28 items-center justify-center">
                 <span className="absolute inset-0 rounded-full border-2 border-cc-gold/40 motion-safe:animate-ping" />
                 <span className="absolute inset-3 rounded-full border-2 border-cc-gold/60" />
-                <Dices className="size-10 text-cc-gold" aria-hidden />
+                <Muse mood="wait" className="w-24"/>
               </div>
               <h2 className="font-display text-[22px] font-bold leading-[26px]">{t("match.searching")}</h2>
               <p className="text-[15px] text-cc-ink-2">{t("match.searchingSub")}</p>
@@ -360,10 +361,16 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
           ) : mode === "choose" ? (
             <motion.div key="choose" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex min-h-0 flex-1 flex-col">
               {isDaily ? (
+                <>
+                <div className="studio-daily">
+                  <Muse mood="win" className="daily-star"/>
+                  <h2 style={{ color: "var(--ink)" }}>{t("home.dailyPlay")}</h2>
+                </div>
                 <Card className="flex items-start gap-3 p-4">
                   <IconTile tone="gold"><CalendarDays className="size-[18px]" /></IconTile>
                   <p className="text-[15px] leading-[21px] text-cc-ink-2">{t("connect.dailyInfo")}</p>
                 </Card>
+                </>
               ) : (
                 <>
                   <h2 className="font-display text-[26px] font-bold leading-[30px] tracking-[-0.02em]">{t("connect.pickTheme")}</h2>
@@ -371,7 +378,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
 
                   {/* All themes on one screen: free ones in a 3×3 grid, Premium packs in one row. */}
                   <div role="radiogroup" aria-label={t("connect.pickTheme")} className="mt-3">
-                    <div className="grid grid-cols-3 gap-2">{freeThemes.map((chip) => themeTile(chip))}</div>
+                    <div className="topic-grid grid grid-cols-3 gap-2">{freeThemes.map((chip) => themeTile(chip))}</div>
                     {premiumThemes.length > 0 && (
                       <>
                         <div className="mb-2 mt-3 flex items-center justify-between gap-2">
@@ -410,6 +417,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
               {!solo && (
                 <Card className={`overflow-hidden ${isDaily ? "mt-3" : "mt-1"}`}>
                   <ListRow
+                    data-wager
                     onClick={() => { playTap(); setBetTab(BETS.find((c) => c.id === bet)?.premium ? "pro" : "free"); setBetOpen(true); }}
                     aria-haspopup="dialog"
                     icon={bet ? <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-cc-gold/15 text-[18px]" aria-hidden>{betCard?.emoji ?? "🎟️"}</span> : <IconTile><Ticket className="size-[18px]" /></IconTile>}
@@ -430,6 +438,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
           ) : (
             <motion.div key="join" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex flex-col gap-5">
               <div>
+                <Muse mood="wait" className="studio-join"/>
                 <h2 className="font-display text-[28px] font-bold leading-8 tracking-[-0.02em]">{t("connect.enterCode")}</h2>
                 <p className="mt-1 text-[15px] text-cc-ink-2">{t("connect.askPartner")}</p>
               </div>
@@ -444,7 +453,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
                 maxLength={6}
                 placeholder="• • • • • •"
                 aria-label={t("connect.enterCode")}
-                className="h-20 w-full rounded-[22px] border border-cc-hairline bg-cc-surface-1 px-4 text-center font-display text-[34px] font-bold tracking-[0.3em] tabular-nums text-cc-ink placeholder-white/15 transition-colors focus:border-cc-pink focus:outline-none"
+                className="room-input h-20 w-full rounded-[22px] border border-cc-hairline bg-cc-surface-1 px-4 text-center font-display text-[34px] font-bold tracking-[0.3em] tabular-nums text-cc-ink placeholder-white/15 transition-colors focus:border-cc-pink focus:outline-none"
                 autoFocus
                 autoComplete="off"
                 autoCorrect="off"
@@ -509,6 +518,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
                     key={tab}
                     role="tab"
                     aria-selected={betTab === tab}
+                    data-wager
                     onClick={() => { playTap(); setBetTab(tab); }}
                     className={`cc-press flex min-h-[44px] items-center justify-center gap-1.5 rounded-[11px] text-[14px] font-semibold ${betTab === tab ? "bg-cc-surface-3 text-cc-ink" : "text-cc-ink-2"}`}
                   >
@@ -536,6 +546,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
                         {isLocked && <Lock className="absolute -bottom-1 -right-1.5 size-3 text-cc-gold" />}
                       </span>
                       <span className={`line-clamp-3 min-w-0 flex-1 ${isLocked ? "text-cc-ink-2" : ""}`}>{card.label}</span>
+                      {active && <Check aria-hidden className="size-4 shrink-0 text-cc-pink"/>}
                     </button>
                   );
                 })}
@@ -614,7 +625,7 @@ export default function ConnectScreen({ onBack, onProfile, selectedCategory, mod
               key={value}
               onClick={() => { playTap(); setGender(value); }}
               aria-pressed={gender === value}
-              className={`cc-press h-[46px] rounded-2xl border text-[15px] font-semibold transition-colors ${gender === value ? "border-cc-ink bg-cc-ink text-[#07060A]" : "border-cc-hairline bg-cc-surface-2 text-cc-ink-2"}`}
+              className={`cc-press h-[46px] rounded-2xl border text-[15px] font-semibold transition-colors ${gender === value ? "border-cc-ink bg-cc-ink text-[color:var(--ink)]" : "border-cc-hairline bg-cc-surface-2 text-cc-ink-2"}`}
             >
               {value === "f" ? `👩 ${t("profile.female")}` : `👨 ${t("profile.male")}`}
             </button>

@@ -1,3 +1,5 @@
+import Muse from "@/components/game/Muse";
+
 /**
  * Game screen, one phase at a time: describing → drawing → watch_drawing → generating.
  * Every phase fits one screen; the canvas takes the spare height.
@@ -54,7 +56,7 @@ interface Message {
 export function Coin({ size = 16 }: { size?: number }) {
   return (
     <span
-      className="inline-flex items-center justify-center rounded-full bg-[#FBBF24] text-[#5B3A00] font-black flex-shrink-0"
+      className="inline-flex items-center justify-center rounded-full bg-[var(--lemon)] text-[color:var(--ink)] font-black flex-shrink-0"
       style={{ width: size, height: size, fontSize: size * 0.55 }}
     >
       J
@@ -231,7 +233,7 @@ export default function GameScreen({
     const sent = messages.filter(m => m.mine).slice().reverse();
     const drawingNow = phase === "watch_drawing";
     return (
-      <Screen>
+      <Screen className={"cc-game phase-"+phase}>
         <header className="flex shrink-0 items-center gap-2.5 px-4 pt-3">
           <CountdownTimer key={`${phase}-${endsAt}`} endsAt={endsAt} duration={timeLimit} size="sm" onComplete={phase === "describing" ? handleDescriptionDone : undefined} onTick={playTick} />
           <div className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-cc-hairline bg-cc-surface-1 px-3 py-1.5">
@@ -254,12 +256,12 @@ export default function GameScreen({
               <div className="absolute left-6 top-5 flex max-w-[calc(100%-48px)] items-center gap-1.5 rounded-full border border-white/10 bg-black/70 px-3 py-1.5 text-[12px] backdrop-blur-sm" aria-live="polite">
                 <span className="size-1.5 shrink-0 rounded-full bg-red-500 motion-safe:animate-pulse" aria-hidden />
                 <span className="truncate text-white/60">{t("game.partnerGuess").replace("{name}", partner)}</span>
-                <span className={`shrink-0 font-bold ${partnerGuess ? "text-cc-gold" : "text-white/55"}`}>{partnerGuess || t("game.noGuessYet")}</span>
+                <span key={partnerGuess} className={`cc-guess shrink-0 font-bold ${partnerGuess ? "text-cc-gold" : "text-white/55"}`}>{partnerGuess || t("game.noGuessYet")}</span>
               </div>
             </>
           ) : (
-            <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-[22px] border border-dashed border-white/12 px-6 text-center">
-              <span className="flex size-12 items-center justify-center rounded-full bg-cc-surface-2 text-cc-ink-2" aria-hidden><MessageCircle className="size-6" /></span>
+            <div className="studio-describe flex flex-1 flex-col items-center justify-center gap-4 rounded-[22px] border border-dashed border-white/12 px-6 text-center">
+              <Muse mood="wait" className="studio-empty"/>
               <p className="text-[15px] font-medium leading-[21px] text-cc-ink-2">{t("game.hintFirst").replace("{name}", partner)}</p>
               <Button variant="gold" size="md" onClick={() => { playTap(); handleDescriptionDone(); }} icon={<Pencil className="size-4 shrink-0" aria-hidden />}>
                 {t("game.startDrawingNow").replace("{name}", partner)}
@@ -315,7 +317,7 @@ export default function GameScreen({
               onClick={sendHint}
               disabled={!hintInput.trim()}
               aria-label={t("game.sendHint")}
-              className="cc-press flex size-11 shrink-0 items-center justify-center rounded-xl bg-cc-pink text-white disabled:opacity-30"
+              className="cc-press flex size-11 shrink-0 items-center justify-center rounded-xl studio-send bg-cc-gold text-[color:var(--ink)] disabled:opacity-30"
             >
               <SendHorizontal className="size-[18px]" aria-hidden />
             </button>
@@ -331,7 +333,7 @@ export default function GameScreen({
   if (phase === "drawing") {
     const latest = messages.filter(m => !m.mine).slice().reverse();
     return (
-      <Screen>
+      <Screen className={"cc-game phase-"+phase}>
         <header className="flex shrink-0 items-center gap-2.5 px-4 pt-3">
           <CountdownTimer key={`${phase}-${endsAt}`} endsAt={endsAt} duration={timeLimit} size="sm" onComplete={submitDrawing} onTick={playTick} />
           <h2 className="min-w-0 flex-1 truncate text-center font-display text-[17px] font-bold">{t("game.drawAndGuess")}</h2>
@@ -342,7 +344,7 @@ export default function GameScreen({
         </header>
 
         {/* Hints from the partner (newest first) */}
-        <div className="cc-scroll-x flex min-h-[44px] shrink-0 items-center gap-1.5 px-4 pt-2" aria-live="polite">
+        <div className="clues cc-scroll-x flex min-h-[44px] shrink-0 items-center gap-1.5 px-4 pt-2" aria-live="polite">
           {latest.length === 0 ? (
             <span className="flex items-center gap-1.5 text-[13px] text-cc-ink-3"><MessageCircle className="size-4" aria-hidden />{t("game.waitHints")}</span>
           ) : latest.map((m, index) => (
@@ -350,7 +352,7 @@ export default function GameScreen({
               key={m.id}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
-              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold ${index === 0 ? "bg-cc-pink text-white" : "bg-cc-surface-2 text-cc-ink-2"}`}
+              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold ${index === 0 ? "bg-cc-pink text-[color:var(--ink)]" : "bg-cc-surface-2 text-cc-ink-2"}`}
             >
               {m.text}
             </motion.span>
@@ -358,13 +360,14 @@ export default function GameScreen({
         </div>
 
         <main className="flex min-h-0 flex-1 flex-col px-4 py-2">
+
           <DrawingCanvas ref={canvasRef} disabled={submitting} onLive={sendLive} />
         </main>
 
         {guessOptions.length > 0 && (
           <div className="shrink-0 px-4 pb-4">
             <p className="mb-1.5 text-center text-[12px] text-cc-ink-3">{t("game.guessTitle")}</p>
-            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("game.guessTitle")}>
+            <div className="cc-options grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("game.guessTitle")}>
               {guessOptions.map(option => {
                 const selected = myGuess === option;
                 return (
@@ -375,7 +378,7 @@ export default function GameScreen({
                     onClick={() => chooseGuess(option)}
                     disabled={submitting}
                     className={`cc-press flex min-h-[46px] items-center justify-center gap-1.5 rounded-2xl border px-2 py-1.5 text-center text-[14px] font-semibold leading-tight transition-colors ${
-                      selected ? "border-cc-gold bg-cc-gold text-[#07060A]" : "border-cc-hairline bg-cc-surface-1 text-cc-ink"
+                      selected ? "border-cc-gold bg-cc-gold text-[color:var(--ink)]" : "border-cc-hairline bg-cc-surface-1 text-cc-ink"
                     }`}
                   >
                     {selected && <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}
@@ -393,7 +396,7 @@ export default function GameScreen({
   // Drawer before the canvas opens: read the first hints
   if (phase === "watch_drawing" || phase === "describing") {
     return (
-      <Screen>
+      <Screen className={"cc-game phase-"+phase}>
         <header className="flex shrink-0 items-center gap-3 px-4 pt-3">
           <CountdownTimer key={endsAt} endsAt={endsAt} duration={timeLimit} size="sm" />
           <div className="min-w-0 flex-1">
@@ -402,13 +405,14 @@ export default function GameScreen({
           </div>
           {reportButton}
         </header>
-        <div className="cc-scroll flex min-h-0 flex-1 flex-col gap-2 px-4 py-5">
+        <div className="studio-chat cc-scroll flex min-h-0 flex-1 flex-col gap-2 px-4 py-5">
+          <Muse className="studio-empty self-center" mood="wait"/>
           {messages.map((m, index) => (
             <motion.div
               key={m.id}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`max-w-[88%] self-start rounded-[20px] rounded-tl-md px-4 py-3 text-[16px] font-semibold ${index === messages.length - 1 ? "bg-cc-pink text-white" : "bg-cc-surface-2 text-cc-ink"}`}
+              className={`max-w-[88%] self-start rounded-[20px] rounded-tl-md px-4 py-3 text-[16px] font-semibold ${index === messages.length - 1 ? "bg-cc-pink text-[color:var(--ink)]" : "bg-cc-surface-2 text-cc-ink"}`}
             >
               {m.text}
             </motion.div>
@@ -448,6 +452,7 @@ export default function GameScreen({
   return (
     <Screen className="items-center justify-center">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center" role="status">
+        <Muse mood="play" className="studio-empty mx-auto"/>
         <div className="mb-5 flex justify-center gap-2" aria-hidden>
           {[0, 1, 2].map(i => (
             <motion.div key={i} animate={{ scale: [1, 1.4, 1] }} transition={{ duration: 1.2, delay: i * 0.2, repeat: Infinity }} className="size-2.5 rounded-full bg-cc-pink" />

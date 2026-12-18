@@ -1,0 +1,14 @@
+{
+  "name": "couple-chaos-design-reference",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "screens": "node build.cjs && node qa.cjs && node board.cjs",
+    "pdf": "node build.cjs && node pdf.cjs && python3 link.py && python3 stream.py",
+    "video": "node build.cjs && node video.cjs && python3 sound.py && bash encode.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "sharp": "0.35.6"
+  }
+}

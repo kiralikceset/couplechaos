@@ -1,3 +1,4 @@
+import { haptic } from "@/lib/motion";
 import { useEffect, useState, useRef } from "react";
 
 export interface CountdownTimerProps {
@@ -34,9 +35,9 @@ export default function CountdownTimer({ duration, endsAt, size = "md", onComple
 
   // Color transitions based on time
   const getColor = () => {
-    if (progress > 0.5) return "#8B5CF6"; // purple - safe
-    if (progress > 0.25) return "#FBBF24"; // gold - warning
-    return "#FF1A6C"; // magenta - danger
+    if (progress > 0.5) return "var(--white)";
+    if (progress > 0.25) return "var(--lemon)";
+    return "var(--strawberry)";
   };
 
   useEffect(() => {
@@ -54,6 +55,7 @@ export default function CountdownTimer({ duration, endsAt, size = "md", onComple
       const displayedSecond = Math.ceil(remaining);
       if (displayedSecond <= 5 && displayedSecond > 0 && displayedSecond !== lastTickSecondRef.current) {
         lastTickSecondRef.current = displayedSecond;
+        haptic("light");
         onTickRef.current?.(displayedSecond);
       }
       if (remaining <= 0 && !completedRef.current) {
@@ -68,10 +70,10 @@ export default function CountdownTimer({ duration, endsAt, size = "md", onComple
     };
   }, [safeDuration, endsAt]);
 
-  const isUrgent = timeLeft <= 3;
+  const isUrgent = timeLeft <= 5 && timeLeft > 0;
 
   return (
-    <div className={`relative flex shrink-0 items-center justify-center ${isUrgent ? 'motion-safe:animate-pulse' : ''}`} role="timer" aria-label={`${Math.ceil(timeLeft)}`}>
+    <div className={`relative flex shrink-0 items-center justify-center ${isUrgent ? 'cc-urgent' : ''}`} role="timer" aria-label={`${Math.ceil(timeLeft)}`}>
       <svg width={outer} height={outer} className="-rotate-90">
         {/* Background ring */}
         <circle
@@ -88,15 +90,15 @@ export default function CountdownTimer({ duration, endsAt, size = "md", onComple
           cy={outer / 2}
           r={radius}
           fill="none"
-          stroke={getColor()}
+          stroke={isUrgent ? "var(--strawberry)" : getColor()}
           strokeWidth={stroke}
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
           strokeLinecap="round"
-          className="transition-all duration-300"
+          
         />
       </svg>
-      <span className={`absolute font-display font-bold tabular-nums ${fontSize === 'text-xs' ? 'text-[15px]' : fontSize} ${isUrgent ? 'text-cc-pink' : 'text-white'}`} aria-hidden>
+      <span className={`absolute font-display font-bold tabular-nums ${fontSize === 'text-xs' ? 'text-[15px]' : fontSize} ${isUrgent ? 'text-cc-red' : 'text-cc-ink'}`} aria-hidden>
         {Math.ceil(timeLeft)}
       </span>
     </div>
