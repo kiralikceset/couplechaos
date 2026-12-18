@@ -1,0 +1,439 @@
+.home header {
+  height: 47px;
+}
+.home header .small {
+  font-size: 9px;
+  display: block;
+  line-height: 1.6;
+}
+.home header h3 {
+  font-size: 18px;
+}
+.home header .row {
+  gap: 7px;
+}
+.home header > .row:first-child {
+  gap: 11px;
+}
+.home header .round {
+  width: 40px;
+  height: 40px;
+}
+.homeTitle {
+  margin: 9px 0 11px 2px;
+}
+.homeTitle .logo {
+  font-size: 37px;
+}
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 17px 16px 16px;
+  border-radius: 30px;
+  box-shadow:
+    0 5px 0 var(--depth),
+    inset 0 1px 0 var(--line);
+}
+.featureTop {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.lead {
+  position: relative;
+  z-index: 2;
+  padding-left: 4px;
+}
+.lead h1 {
+  margin: 12px 0 13px;
+  font-size: 48px;
+  line-height: 0.89;
+  letter-spacing: -0.054em;
+  position: relative;
+}
+.lead h1 svg {
+  left: 1px;
+  width: 110px;
+  bottom: -15px;
+  transform: rotate(-4deg);
+}
+.heroArt {
+  position: absolute;
+  right: -25px;
+  top: -25px;
+  bottom: -7px;
+  width: 67%;
+}
+.heroArt .muse {
+  transform: rotate(6deg);
+  object-position: 50% 65%;
+}
+.heroArt .shine {
+  inset: -8px 0 -10px -9px;
+  transform: rotate(-4deg);
+}
+.feature p {
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+.feature .gold {
+  font-size: 20px;
+  gap: 8px;
+}
+.feature .gold svg:last-child {
+  position: absolute;
+  right: 18px;
+}
+.modes {
+  height: 121px;
+  gap: 12px;
+  margin-top: 3px;
+}
+.modes .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 10px 14px 14px;
+  background-image: radial-gradient(
+    ellipse at 18% -30%,
+    var(--pinkglow),
+    transparent 80%
+  );
+}
+.modes .card:last-child {
+  background-image: radial-gradient(
+    ellipse at 20% -35%,
+    rgb(244 192 209/0.33),
+    transparent 78%
+  );
+}
+.modes svg {
+  color: var(--blush);
+  position: absolute;
+  top: 16px;
+  right: 14px;
+}
+.modes h3 {
+  font-size: 17px;
+  letter-spacing: -0.027em;
+}
+.modes .card:last-child h3 {
+  font-size: 15px;
+}
+.modes .toy {
+  margin-left: -4px;
+}
+.day {
+  padding: 11px 12px;
+  gap: 11px;
+  margin: 1px 0 3px;
+}
+.day h3 {
+  font-size: 17px;
+}
+.day small {
+  margin-top: 6px;
+  gap: 5px;
+  font-size: 12px;
+}
+.tiles {
+  display: flex;
+  gap: 3px;
+}
+.tiles i {
+  width: 11px;
+  height: 15px;
+  background: var(--blush);
+  border-radius: 3.5px;
+  box-shadow: inset 0 -3px var(--pinkglow);
+}
+.splash,
+.await {
+  justify-content: space-evenly;
+  gap: 4px;
+}
+.titleMark {
+  font-size: 77px;
+  line-height: 0.83;
+  font-weight: 800;
+  letter-spacing: -0.069em;
+  transform: rotate(-6deg);
+  position: relative;
+}
+.titleMark span {
+  color: var(--lemon);
+  text-shadow: 0 5px 0 var(--ink);
+  -webkit-text-stroke: 4px var(--ink);
+  paint-order: stroke fill;
+}
+.titleMark .scribble {
+  right: -26px;
+  top: 57px;
+  transform: rotate(17deg);
+}
+.halo {
+  width: 270px;
+  aspect-ratio: 1;
+  position: relative;
+  display: block;
+  background:
+    radial-gradient(ellipse at 53% 38%, var(--pinkglow), transparent 68%),
+    var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 6px 0 var(--inkline);
+}
+.halo .muse {
+  transform: scale(1.12) rotate(6deg);
+}
+.halo .shine {
+  inset: -13%;
+}
+.splash h2 {
+  font-size: 31px;
+}
+.splash p {
+  margin: 6px 0;
+}
+.intro {
+  margin: 9px 0 7px;
+}
+.intro p,
+.await p {
+  margin-top: 7px;
+}
+.topics {
+  grid-template-rows: repeat(3, 1fr);
+}
+.topics .card {
+  border-radius: 18px;
+  font-size: 13px;
+  gap: 5px;
+  justify-content: center;
+  font-weight: 600;
+}
+.topics .chosen,
+.choice {
+  outline: 3px solid var(--strawberry);
+  outline-offset: -2px;
+  background-image: linear-gradient(145deg, var(--pinkglow), transparent);
+}
+.check,
+.radio {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+.check {
+  background: var(--lemon);
+  color: var(--ink);
+  position: absolute;
+  right: 7px;
+  top: 7px;
+}
+.premiumrow .card {
+  height: 44px;
+  gap: 6px;
+  font-size: 12px;
+  border-radius: 14px;
+}
+.premiumrow svg {
+  color: var(--lemon);
+}
+.wager {
+  padding: 12px;
+  gap: 14px;
+  margin: 4px 0;
+}
+.wager h3 {
+  font-size: 16px;
+  margin-top: 4px;
+}
+.wager .small {
+  color: var(--blush);
+  font-size: 10px;
+}
+.host .two .btn {
+  min-height: 46px;
+  font-size: 14px;
+}
+.bigbet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 22px;
+}
+.bigbet h2 {
+  font-size: 30px;
+}
+.betart {
+  position: relative;
+}
+.betart .shine {
+  inset: -8px -17px -8px -22px;
+}
+.betart .toy {
+  transform: rotate(8deg);
+}
+.tabs {
+  padding: 4px;
+  gap: 4px;
+  border-radius: 17px;
+  background: var(--ink);
+}
+.tabs button {
+  height: 42px;
+  border-radius: 13px;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--white);
+}
+.tabs button:first-child {
+  color: var(--ink);
+  background: var(--blush);
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 17px;
+  overflow: hidden;
+}
+.rows > .row {
+  flex: 1;
+  gap: 13px;
+  min-height: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.rows > .row + .row {
+  border-top: 1px solid var(--line);
+}
+.rows > .row > svg {
+  color: var(--blush);
+}
+.radio {
+  border: 2px solid var(--line);
+}
+.picked .radio {
+  background: var(--lemon);
+  color: var(--ink);
+  border: 0;
+}
+.rows > .picked,
+.rows > .picked > svg {
+  color: var(--lemon);
+}
+.await h1 {
+  font-size: 39px;
+}
+.couplet {
+  position: relative;
+}
+.couplet .halo {
+  width: min(220px, 26dvh);
+}
+.couplet > .scribble {
+  right: -33px;
+  top: 14px;
+  transform: rotate(13deg);
+}
+.couplet > .scribble:last-child {
+  left: -38px;
+  top: 68%;
+  width: 34px;
+  transform: rotate(-13deg);
+}
+.ticket {
+  padding: 18px 21px;
+}
+.ticket .spread:first-child {
+  color: var(--blush);
+  font-size: 13px;
+}
+.ticket .spread:first-child .row {
+  color: var(--lemon);
+  gap: 5px;
+}
+.code {
+  display: flex;
+  justify-content: space-between;
+  margin: 13px 0 18px;
+}
+.code b {
+  font-size: 33px;
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 51px;
+  border-radius: 11px;
+  background: var(--tint);
+}
+.tear {
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--blush) 0 6px,
+    transparent 6px 11px
+  );
+  position: relative;
+  margin-bottom: 16px;
+}
+.tear:before,
+.tear:after {
+  content: "";
+  position: absolute;
+  width: 23px;
+  height: 23px;
+  top: -11px;
+  left: -33px;
+  background: var(--strawberry);
+  border-radius: 50%;
+}
+.tear:after {
+  left: auto;
+  right: -33px;
+}
+.ticket .scribble {
+  width: 25px;
+  left: calc(50% - 12px);
+}
+.dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  background: var(--tint);
+  border: 1px dashed var(--blush);
+}
+.dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--blush);
+}
+.ticket .row:last-child {
+  font-size: 14px;
+  color: var(--blush);
+}
+.betnote {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+.modes .card:last-child h3 {
+  font-size: 15.5px;
+}
+.heroArt .shine {
+  inset: -2px 1px -7px 2px;
+}
+.lead h1 svg {
+  bottom: -17px;
+}
