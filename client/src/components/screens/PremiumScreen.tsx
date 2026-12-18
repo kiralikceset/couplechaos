@@ -1,4 +1,3 @@
-import Muse from "@/components/game/Muse";
 /**
  * Premium — the paywall and, for subscribers, their status.
  * Shows what Premium adds, two plans (yearly preselected), the price and renewal terms the
@@ -8,13 +7,17 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import PrivacySheet from "@/components/PrivacySheet";
-import { Check, Crown } from "lucide-react";
-import { Badge, Button, Screen, ScreenHeader } from "@/components/ui/cc";
+import { Camera, Check, Crown, Layers, Ticket, X } from "lucide-react";
+import { Button, CoinIcon, IconButton, Screen } from "@/components/ui/cc";
+import { Plush, Shine } from "@/components/ui/cl";
+import { BETS } from "@/lib/bets";
+import { PREMIUM_ALBUM_LIMIT } from "@/lib/album";
 import { track } from "@/lib/analytics";
 import { playError, playTap } from "@/lib/sounds";
 import {
   FREE_DAILY_LIMIT,
   PREMIUM_EVENT,
+  PREMIUM_TOKEN_MULTIPLIER,
   TERMS_URL,
   WEEKLY_BONUS_TOKENS,
   buyPremium,
@@ -36,26 +39,11 @@ interface Props {
 }
 
 
-const PERK_ICONS: Record<string, ReactNode> = {
-  unlimited: <path d="M7 12c0-2.2 1.6-4 3.6-4 3.6 0 4.2 8 7.8 8 2 0 3.6-1.8 3.6-4s-1.6-4-3.6-4c-3.6 0-4.2 8-7.8 8C8.6 16 7 14.2 7 12z" transform="translate(-3 0)" />,
-  partner: <path d="M9 19s-6-3.6-6-8.2C3 8.6 4.6 7 6.6 7 7.8 7 9 7.8 9 9c0-1.2 1.2-2 2.4-2 2 0 3.6 1.6 3.6 3.8M15 21s-4.5-2.7-4.5-6.1c0-1.6 1.2-2.9 2.7-2.9.9 0 1.8.6 1.8 1.5 0-.9.9-1.5 1.8-1.5 1.5 0 2.7 1.3 2.7 2.9 0 3.4-4.5 6.1-4.5 6.1z" />,
-  packs: <path d="M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4" />,
-  album: <><rect x="4" y="5" width="16" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M4 16l5-4 4 3 3-2 4 3" /></>,
-  weekly: <><circle cx="12" cy="12" r="8" /><path d="M12 7.5l1.4 2.9 3.2.4-2.4 2.2.6 3.1L12 14.6l-2.8 1.5.6-3.1-2.4-2.2 3.2-.4z" /></>,
-  double: <path d="M5 8l5 8M10 8l-5 8M14.5 9.5c0-1.4 1.1-2.5 2.6-2.5s2.6 1 2.6 2.4c0 2.6-5.2 3.9-5.2 6.6h5.4" />,
-};
-
-function Perk({ kind, color, title, text, delay }: { kind: string; color: string; title: string; text: string; delay: number }) {
+function Perk({ icon, tone, children }: { icon: ReactNode; tone: string; children: ReactNode }) {
   return (
-    <li className="cc-rise flex items-center gap-3" style={{ animationDelay: `${delay}ms` }}>
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: color }} aria-hidden>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">{PERK_ICONS[kind]}</svg>
-      </span>
-      <span className="min-w-0">
-        <span className="block text-[14.5px] font-semibold leading-[18px] text-cc-ink">{title}</span>
-        {/* Details only where there is room (tall phones); the titles carry the offer. */}
-        <span className="mt-0.5 hidden text-[12.5px] leading-4 text-cc-ink-3 [@media(min-height:860px)]:block">{text}</span>
-      </span>
+    <li>
+      <span className="cl-perk-icon" style={{ background: tone }} aria-hidden>{icon}</span>
+      <span className="min-w-0">{children}</span>
     </li>
   );
 }
@@ -148,12 +136,12 @@ export default function PremiumScreen({ sample, reason, onBack, onPurchased }: P
     ? t("premium.activeTitle")
     : limited
       ? t("premium.limitTitle").replace("{n}", String(FREE_DAILY_LIMIT))
-      : t("premium.title");
+      : t("premium.heroTitle");
   const lead = status.isPremium
     ? (status.willRenew ? t("premium.renews") : t("premium.ends")).replace("{date}", renewDate)
     : limited
       ? t("premium.limitLead").replace("{n}", String(FREE_DAILY_LIMIT))
-      : t("premium.lead");
+      : t("premium.heroLead");
 
   const ctaLabel = selected?.trialDays
     ? t("premium.ctaTrial").replace("{n}", String(selected.trialDays))
@@ -162,60 +150,60 @@ export default function PremiumScreen({ sample, reason, onBack, onPurchased }: P
     ? (selected.plan === "yearly" ? t("premium.perYear") : t("premium.perMonth")).replace("{price}", selected.price)
     : "";
 
+  const premiumBets = BETS.filter((bet) => bet.premium).length;
+
   return (
-    <Screen className="cc-premium">
-      <ScreenHeader
-        onBack={() => { playTap(); onBack(); }}
-        backLabel={t("common.close")}
-        backIcon="close"
-        title={
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-cc-gold">
-            <Crown className="size-4" aria-hidden />
-            Premium
-          </span>
-        }
-        trailing={
-          native && !status.isPremium ? (
-            <button onClick={() => void restore()} className="-mr-1 h-11 max-w-[120px] truncate rounded-full px-2 text-[13px] font-semibold text-cc-ink-2">
+    <Screen className="cc-premium cl-premium">
+      <header className="cl-head">
+        <div className="cl-head-side">
+          <IconButton label={t("common.close")} className="cl-round" onClick={() => { playTap(); onBack(); }}>
+            <X className="size-[22px]" strokeWidth={2.5} aria-hidden />
+          </IconButton>
+        </div>
+        <p className="cl-head-title">{t("premium.short")}</p>
+        <div className="cl-head-side cl-head-end">
+          {native && !status.isPremium && (
+            <button onClick={() => void restore()} className="cl-restore">
               {busy === "restore" ? "…" : t("premium.restore")}
             </button>
-          ) : null
-        }
-      />
-
-      <main className="relative z-10 flex min-h-0 flex-1 flex-col px-6">
-        <div className="relative flex min-h-0 flex-1 justify-center py-1 [max-height:150px]">
-          <Muse mood="win" className="premium-muse"/>
+          )}
         </div>
-        <h1 className="mt-2 text-balance text-center font-display text-[24px] font-bold leading-[28px] tracking-[-0.02em]">{title}</h1>
-        <p className="mt-1.5 text-balance text-center text-[15px] leading-[20px] text-cc-ink-2">{lead}</p>
-        {limited && !status.isPremium && (
-          <p className="mt-1 text-center text-[13px] font-semibold text-cc-gold">
-            {t("premium.refill").replace("{h}", String(hours)).replace("{m}", String(minutes))}
-          </p>
-        )}
+      </header>
 
-        <ul className="mx-auto mt-4 flex w-full max-w-[360px] flex-col gap-2.5">
-          <Perk kind="partner" color="var(--blush)" delay={80} title={t("premium.perk.couple")} text={t("premium.perk.coupleText")} />
-          <Perk kind="unlimited" color="var(--powder)" delay={130} title={t("premium.perk.unlimited")} text={t("premium.perk.unlimitedText").replace("{n}", String(FREE_DAILY_LIMIT))} />
-          <Perk kind="packs" color="var(--lemon)" delay={180} title={t("premium.perk.packs")} text={t("premium.perk.packsText")} />
-          <Perk kind="album" color="var(--strawberry)" delay={230} title={t("premium.perk.album")} text={t("premium.perk.albumText")} />
-          <Perk kind="weekly" color="var(--blush)" delay={280} title={t("premium.perk.weekly").replace("{n}", String(WEEKLY_BONUS_TOKENS))} text={t("premium.perk.weeklyText")} />
-        </ul>
-
-        {!native && !status.isPremium && (
-          <p className="mt-4 rounded-[18px] border border-cc-hairline bg-cc-surface-1 px-4 py-3 text-center text-[14px] text-cc-ink-2">{t("premium.appOnly")}</p>
-        )}
+      <main className="cl-premium-main">
+        <section className="cl-vip-card">
+          <div className="cl-vip" aria-hidden>
+            <Shine />
+            <Plush pose="win" />
+            <Crown className="cl-vip-crown" strokeWidth={2} />
+          </div>
+          <div className="cl-vip-head">
+            <h1>{title}</h1>
+            <p>{lead}</p>
+            {limited && !status.isPremium && (
+              <p className="cl-vip-refill">{t("premium.refill").replace("{h}", String(hours)).replace("{m}", String(minutes))}</p>
+            )}
+          </div>
+          <ul className="cl-perks">
+            <Perk tone="var(--lemon)" icon={<Layers className="size-[18px]" strokeWidth={2.2} />}>{t("premium.perk.packs")}</Perk>
+            <Perk tone="var(--blush)" icon={<Ticket className="size-[18px]" strokeWidth={2.2} />}>{t("premium.perk.bets").replace("{n}", String(premiumBets))}</Perk>
+            <Perk tone="var(--strawberry)" icon={<Camera className="size-[18px]" strokeWidth={2.2} />}>{t("premium.perk.memories").replace("{n}", String(PREMIUM_ALBUM_LIMIT))}</Perk>
+            <Perk tone="transparent" icon={<CoinIcon size={30} />}>
+              {t("premium.perk.tokens").replace("{n}", String(WEEKLY_BONUS_TOKENS)).replace("{x}", String(PREMIUM_TOKEN_MULTIPLIER))}
+            </Perk>
+          </ul>
+        </section>
+        {!native && !status.isPremium && <p className="cl-app-only">{t("premium.appOnly")}</p>}
       </main>
 
-      <footer className="relative z-10 shrink-0 px-5 pb-3 pt-3">
+      <footer className="cl-premium-foot">
         {status.isPremium ? (
-          <Button variant="secondary" onClick={() => { if (!sample) {playTap(); void manageSubscription();} }} className="w-full">
+          <Button variant="secondary" onClick={() => { if (!sample) {playTap(); void manageSubscription();} }} className="cl-manage w-full">
             {t("premium.manage")}
           </Button>
         ) : native ? (
           <>
-            <div className="mb-2.5 grid grid-cols-2 gap-2.5" role="radiogroup" aria-label={t("premium.plans")}>
+            <div className="cl-offer" role="radiogroup" aria-label={t("premium.plans")}>
               {(["yearly", "monthly"] as PlanId[]).map((id) => {
                 const product = byPlan(id);
                 const active = plan === id;
@@ -225,41 +213,34 @@ export default function PremiumScreen({ sample, reason, onBack, onPurchased }: P
                     role="radio"
                     aria-checked={active}
                     onClick={() => { playTap(); setPlan(id); }}
-                    className={`cc-press relative rounded-[18px] border-2 px-3 pb-2.5 pt-3 text-left transition-colors ${
-                      active ? "border-cc-pink bg-cc-pink/10" : "border-cc-hairline bg-cc-surface-1"
-                    }`}
+                    className="cl-plan cc-press"
                   >
-                    {id === "yearly" && (
-                      <span className="absolute -top-2.5 left-3"><Badge>{savings > 0 ? t("premium.save").replace("{n}", String(savings)) : t("premium.bestValue")}</Badge></span>
-                    )}
-                    <span className={`absolute right-2.5 top-2.5 flex size-5 items-center justify-center rounded-full border-2 ${active ? "border-cc-pink bg-cc-pink" : "border-[var(--blush)]"}`} aria-hidden>
-                      {active && <Check className="size-3 text-white" strokeWidth={4} />}
-                    </span>
-                    <span className="block pr-6 text-[13px] font-semibold text-cc-ink-2">{t(id === "yearly" ? "premium.yearly" : "premium.monthly")}</span>
-                    <span className="mt-0.5 block font-display text-[19px] font-bold tabular-nums">{product?.price ?? (failed ? "—" : "…")}</span>
-                    <span className="block min-h-4 truncate text-[12px] leading-4 text-cc-ink-3">
+                    <span className="cl-plan-mark" aria-hidden>{active && <Check className="size-[15px]" strokeWidth={3.2} />}</span>
+                    <b>{t(id === "yearly" ? "premium.yearly" : "premium.monthly")}</b>
+                    <span className="cl-plan-price tabular-nums">{product?.price ?? (failed ? "—" : "…")}</span>
+                    <small>
                       {product
                         ? product.trialDays
                           ? t("premium.trialDays").replace("{n}", String(product.trialDays))
                           : id === "yearly"
-                            ? t("premium.perMonthShort").replace("{price}", formatMoney(product.amount / 12, product.currency, locale))
+                            ? (savings > 0 ? t("premium.save").replace("{n}", String(savings)) : t("premium.perMonthShort").replace("{price}", formatMoney(product.amount / 12, product.currency, locale)))
                             : t("premium.monthlyDetail")
                         : ""}
-                    </span>
+                    </small>
                   </button>
                 );
               })}
             </div>
             {failed && (
-              <button onClick={load} className="-mt-1 mb-1 h-11 w-full text-[13px] text-cc-ink-2 underline underline-offset-4">
+              <button onClick={load} className="cl-retry">
                 {t("premium.retry")}
               </button>
             )}
-            <Button onClick={() => void subscribe()} disabled={!selected || busy !== null} className="cc-trial w-full text-[17px]">
+            <Button onClick={() => void subscribe()} disabled={!selected || busy !== null} className="cc-trial cl-cta w-full">
               {busy === "buy" ? "…" : ctaLabel}
             </Button>
             {selected && (
-              <p className="mt-1.5 text-center text-[12px] text-cc-ink-2">
+              <p className="cl-then">
                 {selected.trialDays ? t("premium.thenPrice").replace("{price}", afterTrial) : afterTrial}
                 {" · "}{t("premium.cancelAnytime")}
               </p>
@@ -267,7 +248,7 @@ export default function PremiumScreen({ sample, reason, onBack, onPurchased }: P
           </>
         ) : null}
         {native && !status.isPremium && (
-          <p className="mt-1.5 text-center text-[10.5px] leading-[14px] text-cc-ink-3">
+          <p className="cl-legal">
             {t("premium.legal")}{" "}
             <a href={TERMS_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2">{t("premium.terms")}</a>
             {" · "}
