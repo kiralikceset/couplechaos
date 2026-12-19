@@ -513,8 +513,6 @@
 .cl-home-chips { display: flex; align-items: center; gap: 7px; flex: none }
 .cc-home .cl-home-chips .cl-pill { height: 40px; padding: 0 12px 0 6px; font-size: 16px }
 .cc-home .cl-home-chips .cl-streak { padding-left: 10px; gap: 5px }
-.cl-streak svg { color: var(--blush) }
-.cl-streak svg[data-on="true"] { color: var(--lemon); fill: color-mix(in srgb, var(--strawberry) 70%, transparent) }
 .cl-pill.cl-static { cursor: default }
 .cc-home .cl-crown { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; background: var(--ink); color: var(--lemon); box-shadow: inset 0 1px var(--line) }
 .cc-home .cl-crown[data-premium="true"] { box-shadow: inset 0 0 0 2px var(--lemon) }
@@ -555,14 +553,11 @@
 }
 .cl-modes button:last-child { background: radial-gradient(ellipse at 20% -35%, color-mix(in srgb, var(--blush) 33%, transparent), transparent 78%), var(--ink) }
 .cl-modes b { font-size: 17px; line-height: 1.04; letter-spacing: -.027em; text-wrap: balance; overflow-wrap: anywhere }
-.cl-mode-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--lemon); color: var(--ink); rotate: -8deg; box-shadow: 0 3px 0 var(--inkline) }
-.cl-mode-bot { background: var(--blush); rotate: 6deg }
 .cl-mode-arrow { position: absolute; top: 16px; right: 14px; width: 22px; height: 22px; color: var(--blush) }
 .cl-day {
   display: flex; align-items: center; gap: 11px; padding: 11px 14px 11px 12px; border-radius: 24px; text-align: left; color: var(--white);
   background: var(--ink); box-shadow: inset 0 1px var(--line), 0 3px 0 var(--inkline);
 }
-.cl-day-icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 16px; background: var(--strawberry); color: var(--white); rotate: -6deg; box-shadow: inset 0 -4px var(--inkline) }
 .cl-day-copy { flex: 1; min-width: 0 }
 .cl-day b { display: block; font-size: 17px; letter-spacing: -.035em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .cl-day small { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 12px; color: var(--blush); white-space: nowrap; overflow: hidden }
@@ -596,10 +591,7 @@
   .cl-modes { height: 105px }
   .cl-modes button { padding: 8px 12px 12px }
   .cl-modes b { font-size: 15.5px }
-  .cl-mode-icon { width: 44px; height: 44px; border-radius: 14px }
-  .cl-mode-icon svg { width: 26px; height: 26px }
   .cl-day { padding: 8px 12px 8px 9px }
-  .cl-day-icon { width: 44px; height: 44px }
   .cl-dock { height: 62px; margin: 10px var(--cl-gutter) 6px }
 }
 @media (max-width: 374px) {
@@ -676,3 +668,14 @@
 .cc-surface .hint-field input:focus,
 .cc-surface .hint-field input:focus-visible { outline: none; box-shadow: none }
 .cc-surface .hint-field:focus-within { border-color: var(--lemon); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lemon) 40%, transparent) }
+
+/* 3D item icons from the design sheet (client/public/items) */
+.cl-toy { display: block; flex: none; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(42, 14, 61, 0.21)) }
+.cl-toy-mode { width: 68px; height: 68px; margin: -6px 0 -4px -6px }
+.cl-toy-day { width: 54px; height: 54px }
+.cl-toy-chip { width: 27px; height: 27px }
+.cl-toy-chip[data-on="false"] { filter: grayscale(1) opacity(0.55) }
+@media (max-height: 760px) {
+  .cl-toy-mode { width: 56px; height: 56px }
+  .cl-toy-day { width: 46px; height: 46px }
+}

@@ -789,13 +789,17 @@ export default function GameApp({
 
   // === FLOW HANDLERS ===
 
-  // Onboarding complete → Login
+  // Onboarding complete → Login (or straight Home when already signed in, e.g. after replaying the intro)
   function handleOnboardingDone() {
     track("onboarding_completed");
     try {
       localStorage.setItem("cc_onboarded", "true");
     } catch {
       /* Continue in memory. */
+    }
+    if (isSignedIn()) {
+      handleSignedIn(); // same path as a fresh sign-in, so a missing profile is still set up
+      return;
     }
     setHistory([]);
     setScreen("login");

@@ -450,7 +450,8 @@ export default function GameScreen({
   // GENERATING PHASE
   // ═══════════════════════════════════════════
   if (phase === "generating") {
-    return <JudgingView image={judgedImage} />;
+    // The describer knows the word and watched the partner draw; the artist only learns the word on the result.
+    return <JudgingView image={judgedImage} word={isDescriber ? word || undefined : undefined} artist={isDescriber ? partner : undefined} />;
   }
 
   // ═══════════════════════════════════════════
