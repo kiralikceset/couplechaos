@@ -797,8 +797,12 @@ export default function GameApp({
     } catch {
       /* Continue in memory. */
     }
+    if (isSignedIn()) {
+      handleSignedIn(); // same path as a fresh sign-in, so a missing profile is still set up
+      return;
+    }
     setHistory([]);
-    setScreen(isSignedIn() ? "home" : "login");
+    setScreen("login");
   }
 
   // Signed in → Home (or profile setup the first time)
