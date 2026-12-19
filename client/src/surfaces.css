@@ -676,3 +676,14 @@
 .cc-surface .hint-field input:focus,
 .cc-surface .hint-field input:focus-visible { outline: none; box-shadow: none }
 .cc-surface .hint-field:focus-within { border-color: var(--lemon); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lemon) 40%, transparent) }
+
+/* 3D item icons from the design sheet (client/public/items) */
+.cl-toy { display: block; flex: none; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(42, 14, 61, 0.21)) }
+.cl-toy-mode { width: 68px; height: 68px; margin: -6px 0 -4px -6px }
+.cl-toy-day { width: 54px; height: 54px }
+.cl-toy-chip { width: 27px; height: 27px }
+.cl-toy-chip[data-on="false"] { filter: grayscale(1) opacity(0.55) }
+@media (max-height: 760px) {
+  .cl-toy-mode { width: 56px; height: 56px }
+  .cl-toy-day { width: 46px; height: 46px }
+}

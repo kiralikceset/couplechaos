@@ -789,7 +789,7 @@ export default function GameApp({
 
   // === FLOW HANDLERS ===
 
-  // Onboarding complete → Login
+  // Onboarding complete → Login (or straight Home when already signed in, e.g. after replaying the intro)
   function handleOnboardingDone() {
     track("onboarding_completed");
     try {
@@ -798,7 +798,7 @@ export default function GameApp({
       /* Continue in memory. */
     }
     setHistory([]);
-    setScreen("login");
+    setScreen(isSignedIn() ? "home" : "login");
   }
 
   // Signed in → Home (or profile setup the first time)

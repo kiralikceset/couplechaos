@@ -3,15 +3,10 @@ import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   ArrowRight,
-  Bot,
-  CalendarDays,
   ChevronRight,
   Clock3,
-  Crown,
-  Flame,
   Gamepad2,
   Images,
-  PencilRuler,
   Play,
   Plus,
   Trophy,
@@ -143,7 +138,7 @@ export default function HomeScreen({
         </button>
         <div className="cl-home-chips">
           <Pill onClick={tap(onAchievements)} aria-label={streak === 1 ? `1 ${t("common.oneDay")}` : `${streak} ${t("home.streak")}`} className="cl-streak">
-            <Flame className="size-[22px]" strokeWidth={2.4} aria-hidden data-on={streak > 0} />
+            <img src="/items/flame.webp" alt="" aria-hidden className="cl-toy cl-toy-chip" width={27} height={27} decoding="async" data-on={streak > 0} />
             <span aria-hidden className="tabular-nums">{streak}</span>
           </Pill>
           <Pill
@@ -157,7 +152,7 @@ export default function HomeScreen({
           </Pill>
           {selling && (
             <button className="cl-round cl-crown cc-press" onClick={tap(onPremium)} aria-label={t("premium.title")} data-premium={premium}>
-              <Crown className="size-5" strokeWidth={2.4} aria-hidden />
+              <img src="/items/crown.webp" alt="" aria-hidden className="cl-toy" width={30} height={30} decoding="async" />
             </button>
           )}
         </div>
@@ -208,19 +203,19 @@ export default function HomeScreen({
 
         <div className="cl-modes">
           <button className="cc-press" onClick={tap(onPlayCoDraw)}>
-            <span aria-hidden className="cl-mode-icon"><PencilRuler className="size-8" strokeWidth={2} /></span>
+            <img src="/items/pencils.webp" alt="" aria-hidden className="cl-toy cl-toy-mode" width={68} height={68} decoding="async" />
             <ArrowUpRight className="cl-mode-arrow" aria-hidden />
             <b>{t("home.coDraw")}</b>
           </button>
           <button className="cc-press" onClick={tap(onPlaySolo)}>
-            <span aria-hidden className="cl-mode-icon cl-mode-bot"><Bot className="size-8" strokeWidth={2} /></span>
+            <img src="/items/robot.webp" alt="" aria-hidden className="cl-toy cl-toy-mode" width={68} height={68} decoding="async" />
             <ArrowUpRight className="cl-mode-arrow" aria-hidden />
             <b>{t("home.solo")}</b>
           </button>
         </div>
 
         <button className="cl-day cc-press" onClick={tap(onDailyChallenge)} aria-label={dailyCompleted ? t("home.dailySeeResult") : t("home.dailyPlay")}>
-          <span aria-hidden className="cl-day-icon"><CalendarDays className="size-7" strokeWidth={2.2} /></span>
+          <img src="/items/calendar.webp" alt="" aria-hidden className="cl-toy cl-toy-day" width={54} height={54} decoding="async" />
           <span className="cl-day-copy">
             <b>{t("home.dailyTitle")}</b>
             <small>
