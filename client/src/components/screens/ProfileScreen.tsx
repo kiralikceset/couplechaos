@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { Crown, Globe, Volume2, VolumeX, UserRound, Trophy, Lock, FileText, MessageCircle, Gamepad2, Target, Flame, Images, Pencil } from "lucide-react";
 import { Button, Card, CoinIcon, IconTile, ListRow, Screen, ScreenHeader, StatGroup } from "@/components/ui/cc";
 
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.5.0";
 import { getPlayerStats, getStreakData } from "@/lib/retention";
 import { getTokens } from "@/lib/tokens";
 

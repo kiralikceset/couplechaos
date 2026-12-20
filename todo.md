@@ -1,19 +1,25 @@
-# Couple Chaos - 17 Güncelleme Listesi
+# Couple Chaos - Yapılacaklar
 
-- [ ] 1. Login ekranı (Google + Apple giriş UI)
-- [ ] 2. Giriş/splash ekranını daha profesyonel yap
-- [x] 3. Klasik modu iki oyuncu arasında gerçek zamanlı çalıştır
-- [ ] 4. Akış: Onboard → Giriş → Premium → Ana Sayfa
-- [ ] 5. Profile premium satın alma ekle
-- [ ] 6. Gerçek ses efektleri (komik, oyuna özel)
-- [ ] 7. AI skor sistemi + skora göre ses efekti
-- [ ] 8. Normal akış: Login → Ana Sayfa (her girişte tanıtım yok)
-- [ ] 9. Ana sayfa alt kısımda oynama geçmişi
-- [ ] 10. Telefon geri tuşu düzeltmesi (çıkış yerine navigasyon)
-- [ ] 11. "Oyuna geri dön" amatör kısmını kaldır
-- [ ] 12. Onboard 3. sayfadaki AI görselini profesyonelleştir
-- [x] 13. Klasik dışı oyun modlarını kaldır
-- [ ] 14. AI Roast (acımasız ama eğlenceli eleştiri)
-- [x] 15. Uygulamayı yalnızca Klasik Mod akışına indir
-- [ ] 16. Streak, challenge, başarımlar
-- [ ] 17. Çizimlerden duvar kağıdı yapma
+Son güncelleme: 20 Aralık 2026. Sürüm 1.5.0 (Android 25, iOS 25).
+
+## Kod (bitti)
+- [x] Google, Apple ve e-posta ile giriş ekranı
+- [x] Açılış ve tanıtım ekranları (Çilek ve Limon tasarımı)
+- [x] Klasik mod iki oyuncu arasında gerçek zamanlı
+- [x] Premium satın alma, 7 gün deneme ekranı, jetonlar
+- [x] Yapay zekâ jüri ve diva yorumları; jüri sesi (ElevenLabs, anahtar girilince açılır)
+- [x] Seri, günlük kelime, rozetler, sıralama, anı albümü
+- [x] Rol başlıkları, tahmin seçilince tur biter, iki telefonda aynı yorum
+
+## Senin yapacakların (çıkış için şart)
+- [ ] Kart sorunu çözülsün → Apple Developer hesabı (99 $)
+- [ ] Render: GEMINI faturalandırma, BREVO_API_KEY, ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID
+- [ ] Google Cloud: Android OAuth istemcisi (paket com.couplechaos.app + mağaza anahtarının SHA-1'i)
+- [ ] App Store / Play Store sayfası: ekran görüntüleri, açıklama, gizlilik bilgileri
+- [ ] Repoları private yap
+
+## Çıkıştan sonra
+- [ ] Kadın/erkek jüri sesi seçimi
+- [ ] İkinci jüri karakteri (Maestro)
+- [ ] Partnerin ana ekranında çizim widget'ı
+- [ ] Çizimlerden duvar kağıdı

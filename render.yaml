@@ -17,6 +17,10 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_IDS
         sync: false
+      - key: ELEVENLABS_API_KEY # Diva'nın sesi (elevenlabs.io); boşsa jüri sadece yazıyla yorum yapar
+        sync: false
+      - key: ELEVENLABS_VOICE_ID
+        sync: false
       - key: BREVO_API_KEY      # e-posta ile giriş kodları (brevo.com, ücretsiz: günde 300)
         sync: false
       - key: MAIL_FROM          # Brevo'da doğrulanmış gönderen adresi
